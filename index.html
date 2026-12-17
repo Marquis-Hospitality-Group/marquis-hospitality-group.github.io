@@ -161,7 +161,9 @@ p{max-width:44ch;text-wrap:pretty}
 .lugares button[aria-pressed=true] span{font-style:italic}
 .indice{display:none}
 @media (min-width:900px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
-  .recorrido{height:460vh}
+  .recorrido{height:570vh}
+  .cap~.indice{column-gap:clamp(10px,1.1vw,28px)}
+  .cap~.indice button{font-size:clamp(.68rem,.82vw,.84rem);white-space:nowrap}
   .escenario{position:sticky;top:0;height:100vh;overflow:clip}
   .cap{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
   .cap .cuadro{position:absolute;inset:0 50% 0 0;height:auto;clip-path:inset(calc((1 - var(--k,0))*100%) 0 0)}
@@ -596,7 +598,6 @@ footer .marca svg{height:3.4em}
           <p>No one looks at the time here.</p>
           <ul class="lugares">
             <li><button type="button" data-plan="movida"><span>La Movida</span><small>Walled City</small></button></li>
-            <li><button type="button" data-plan="conao"><span>Patio Conao</span><small>Cartagena</small></button></li>
             <li><button type="button" data-plan="apogeo"><span>Apogeo</span><small>Rooftop</small></button></li>
           </ul>
         </div>
@@ -615,7 +616,17 @@ footer .marca svg{height:3.4em}
           </ul>
         </div>
       </article>
-      <nav class="indice" id="indice" aria-label="At your disposal"><button type="button">On the road</button><button type="button">At the table</button><button type="button">After midnight</button><button type="button">By the shore</button></nav>
+      <article class="cap" aria-labelledby="cap-hotel">
+        <div class="cuadro"><img class="foto" style="object-position:50% 62%" src="fotos/v/corao.jpg" alt="Lantern-lit arches leading into a courtyard"></div>
+        <div class="texto">
+          <h3 id="cap-hotel">Behind the door</h3>
+          <p>A courtyard, a few rooms, and the city gone quiet.</p>
+          <ul class="lugares">
+            <li><button type="button" data-plan="corao"><span>Patio Corao</span><small>Walled City</small></button></li>
+          </ul>
+        </div>
+      </article>
+      <nav class="indice" id="indice" aria-label="At your disposal"><button type="button">On the road</button><button type="button">At the table</button><button type="button">After midnight</button><button type="button">By the shore</button><button type="button">Behind the door</button></nav>
     </div>
   </div>
 </section>
@@ -816,7 +827,7 @@ footer .marca svg{height:3.4em}
 const WHATSAPP = '17864436990';
 const CORREO = 'info@grupomonarc.com';
 
-/* clave: nombre, que es, precio en USD, unidad (day, guest o vacia), categoria. Foto: fotos/v/clave.jpg
+/* clave: nombre, que es, precio en USD, unidad (day, night, guest o vacia), categoria. Foto: fotos/v/clave.jpg
    PRECIOS DE MUESTRA: cambiar por los reales antes de vender */
 const PLAN = {
   isla:['Private island','Only your people',6500,'day','Islands'],
@@ -824,11 +835,11 @@ const PLAN = {
   cadillac:['Cadillac Escalade','Black, with driver',450,'day','Cars'],
   nadar:['Swim stop','From the boat',150,'','On the water'],
   yate:['The long lunch','Two-deck yacht',3800,'day','On the water'],
-  movida:['La Movida','Table, Walled City',600,'','Nights'],
+  movida:['La Movida','Table, Walled City',600,'','Nightlife'],
   makani:['Makani','Tierra Bomba',95,'guest','Beach clubs'],
   celele:['Celele','Getsemaní',130,'guest','Dinner'],
   proa:['The bow','Classic yacht',2400,'day','On the water'],
-  conao:['Patio Conao','Table, Cartagena',500,'','Nights'],
+  corao:['Patio Corao','Boutique hotel, Walled City',180,'night','Hotels'],
   explorer:['Ford Explorer','White, with driver',280,'day','Cars'],
   cubierta:['Sunset on deck','On the water',350,'','On the water'],
   lobo:['Lobo de Mar','Centro',110,'guest','Dinner'],
@@ -836,7 +847,7 @@ const PLAN = {
   arena:['A beach for two','Just the two of you',420,'','Islands'],
   lancha:['The quiet deck','Day boat',1600,'day','On the water'],
   tropical:['Salón Tropical','Getsemaní',100,'guest','Dinner'],
-  apogeo:['Apogeo','Table, rooftop',350,'','Nights'],
+  apogeo:['Apogeo','Table, rooftop',350,'','Nightlife'],
   bora:['Bora Bora','Rosario Islands',140,'guest','Beach clubs'],
   concierge:['Your concierge','In Cartagena',200,'day','Cars'],
   rapido:['The fast one','Speed yacht',2100,'day','On the water'],
@@ -888,7 +899,7 @@ function tallas(p){
   $$('.tallas').forEach(t => t.remove()); if (abierta) return;
   if (!u) return agregar(k, 1);
   const ops = u === 'guest' ? [2,4,6,8,10] : [1,2,3,5,7];
-  p.querySelector('.p-foto').insertAdjacentHTML('beforeend', `<div class="tallas" role="group" aria-label="How many ${u}s"><p>${u === 'guest' ? 'Guests' : 'Days'}</p>${ops.map(n => `<button type="button" data-n="${n}" aria-label="${n} ${u}${n > 1 ? 's' : ''}">${n}</button>`).join('')}<button type="button" data-tallas data-cerrar-t class="suave">Close</button></div>`);
+  p.querySelector('.p-foto').insertAdjacentHTML('beforeend', `<div class="tallas" role="group" aria-label="How many ${u}s"><p>${u === 'guest' ? 'Guests' : u === 'night' ? 'Nights' : 'Days'}</p>${ops.map(n => `<button type="button" data-n="${n}" aria-label="${n} ${u}${n > 1 ? 's' : ''}">${n}</button>`).join('')}<button type="button" data-tallas data-cerrar-t class="suave">Close</button></div>`);
   p.querySelector('.tallas [data-n]').focus({preventScroll:true});
 }
 
