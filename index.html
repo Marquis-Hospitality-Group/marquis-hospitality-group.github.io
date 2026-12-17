@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Marquis Hospitality</title>
+<title>Marquis Hospitality</title><link rel="preload" as="image" href="fotos/pedidos/5f08d439-1.jpg">
 <link rel="icon" href="marca/icono.png" type="image/png">
 <link rel="apple-touch-icon" href="marca/icono.png">
 <meta name="description" content="A day and a night in Cartagena, by car, by sea, and on an island of your own.">
@@ -92,8 +92,8 @@ p{max-width:44ch;text-wrap:pretty}
 .estado svg{width:14px!important;height:14px!important}
 
 /* apertura: el imagotipo se revela y deja ver el mar */
-.apertura{position:fixed;inset:0;z-index:40;background:var(--noche);color:#F3F0E9;display:grid;place-content:center;justify-items:center;gap:34px;pointer-events:none;animation:abrir 1s cubic-bezier(.7,0,.2,1) 1.7s both}
-.apertura svg{height:min(30vh,230px);width:auto;animation:revela 1.3s var(--suave) .1s both}
+.apertura{position:fixed;inset:0;z-index:40;background:var(--noche) url("fotos/pedidos/5f08d439-1.jpg") center/cover no-repeat;color:#F3F0E9;display:grid;place-content:center;justify-items:center;gap:34px;pointer-events:none;animation:abrir 1s cubic-bezier(.7,0,.2,1) 1.7s both}
+.apertura svg{height:min(24vh,184px);width:auto;animation:revela 1.3s var(--suave) .1s both}
 .apertura span{font:400 1.25rem/1 Cinzel,"Trajan Pro",serif;letter-spacing:.6em;margin-right:-.6em;animation:aparece .8s ease .8s both}
 @keyframes revela{from{clip-path:inset(50% 0)}to{clip-path:inset(0)}}
 @keyframes aparece{from{opacity:0}to{opacity:1}}
