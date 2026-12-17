@@ -122,14 +122,6 @@ p{max-width:44ch;text-wrap:pretty}
 .cadillac h2{position:absolute;left:var(--margen);top:15vh;color:#fff;max-width:9ch}
 .cadillac .nota{position:absolute;right:var(--margen);bottom:calc(7vh + var(--cola));color:#fff;max-width:32ch;font-size:1.1rem}
 
-.par{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(20px,3vw,48px);padding:16vh var(--margen);align-items:end}
-.par figure{overflow:clip}
-.par figure img{scale:1.12;translate:0 calc((var(--v,.5) - .5)*-9%)}
-.par .alta{grid-column:1/6;aspect-ratio:4/5}
-.par .baja{grid-column:9/13;aspect-ratio:4/5;margin-bottom:22vh}
-.par .dice{grid-column:6/9;display:grid;gap:28px;justify-items:start;align-self:end}
-.par .dice p{font-size:1.15rem}
-
 /* cartagena: la ventana se abre hasta llenar la pantalla */
 .ciudad{height:230vh;position:relative}
 .ciudad .ventana{position:absolute;inset:0;clip-path:inset(calc((1 - var(--a,1))*16%) calc((1 - var(--a,1))*34%))}
@@ -142,38 +134,59 @@ p{max-width:44ch;text-wrap:pretty}
 .ciudad p{font-size:1.15rem}
 .ciudad .mas{--ink:#fff;--bg:#14204A}
 
-/* servicios: cuatro capitulos; en computador cambian al deslizar */
-.servicios .cabeza{padding:17vh var(--margen) 9vh;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:end}
-.cap{display:grid;gap:34px;padding-bottom:12vh}
-.cap .cuadro{height:64vh;overflow:clip}
-.cap .texto{padding:0 var(--margen)}
-.cap h3{font-size:clamp(2.3rem,4.6vw,5rem);line-height:.95;text-transform:uppercase;font-variation-settings:"opsz" 30}
-.cap p{margin:16px 0 30px;font-size:1.1rem}
-.lugares{list-style:none;padding:0}
-.lugares li{border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}
-.lugares li:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}
-.lugares button{width:100%;display:grid;grid-template-columns:1fr auto 76px;align-items:center;gap:18px;text-align:left;min-height:56px;padding:8px 0;transition:padding .5s var(--suave)}
-.lugares span{font:400 clamp(1.5rem,2.1vw,2.2rem)/1.1 var(--titulo);letter-spacing:-.03em;font-variation-settings:"opsz" 20}
-.lugares small{font-size:.9rem;opacity:.75}
-.lugares svg{width:18px;height:18px;transition:transform .5s var(--suave)}
-@media (hover:hover){.lugares button:hover{padding-left:14px}}
-.lugares button[aria-pressed=true]{padding-left:14px}
-.lugares button[aria-pressed=true] span{font-style:italic}
-.indice{display:none}
-@media (min-width:900px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
-  .recorrido{height:570vh}
-  .cap~.indice{column-gap:clamp(10px,1.1vw,28px)}
-  .cap~.indice button{font-size:clamp(.68rem,.82vw,.84rem);white-space:nowrap}
-  .escenario{position:sticky;top:0;height:100vh;overflow:clip}
-  .cap{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
-  .cap .cuadro{position:absolute;inset:0 50% 0 0;height:auto;clip-path:inset(calc((1 - var(--k,0))*100%) 0 0)}
-  .cap .cuadro img{scale:calc(1.25 - var(--k,0)*.25)}
-  .cap .texto{position:absolute;inset:13vh 0 13vh 50%;padding:0 var(--margen) 0 clamp(36px,5vw,90px);display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;translate:0 34px;transition:opacity .35s,translate .7s var(--suave),visibility 0s .35s}
-  .cap.ver .texto{opacity:1;visibility:visible;translate:0;pointer-events:auto;transition:opacity .6s .15s,translate .9s var(--suave) .1s}
-  .indice{position:absolute;left:50%;right:0;bottom:34px;display:flex;flex-wrap:wrap;gap:8px 28px;padding:0 var(--margen) 0 clamp(36px,5vw,90px);transition:translate .6s var(--suave)}
-  .indice button{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 0;border-bottom:1px solid transparent;opacity:.65;transition:opacity .3s,border-color .3s}
-  .indice button[aria-current=true],.indice button:hover{opacity:1;border-color:currentColor}
-}
+/* tienda: una fila por categoria, entre escenas */
+.indices,.estante,.mitad,.antojos,.revista{background:#F3F0E9;color:#14204A;--ink:#14204A;--bg:#F3F0E9}
+.estante.oscuro,.ciudad{background:#0B1230;color:#F3F0E9;--ink:#F3F0E9;--bg:#0B1230}
+.botes{background:var(--mar);color:#14204A;--ink:#14204A;--bg:var(--mar)}
+.indices{padding:clamp(34px,7vh,72px) 0 0}
+.indices ul{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:clamp(8px,1vw,18px);padding:0 var(--margen);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:var(--margen)}
+.indices li{scroll-snap-align:start}
+.indices a{display:block;text-decoration:none}
+.indices figure{aspect-ratio:4/5;overflow:clip;background:#E1E0DD}
+.indices img{width:100%;height:100%;object-fit:cover;transition:scale 1.4s var(--suave)}
+@media (hover:hover){.indices a:hover img{scale:1.06}}
+.indices span{display:flex;justify-content:space-between;gap:8px;padding-top:11px;font-size:.84rem;text-transform:uppercase}
+.estante{padding:clamp(70px,12vh,130px) 0 clamp(50px,9vh,100px)}
+.franja{height:min(78vh,820px);overflow:clip;margin-bottom:clamp(44px,8vh,90px)}
+.estante:has(.franja){padding-top:0}
+.franja img{height:116%;translate:0 calc((var(--v,.5) - .5)*-13%)}
+.e-cabeza{display:flex;justify-content:space-between;align-items:end;gap:18px 30px;padding:0 var(--margen) clamp(22px,4vh,40px)}
+.e-cabeza h2{font-size:clamp(2.3rem,5.2vw,5.4rem)}
+.todo{display:inline-flex;align-items:center;gap:.5em;min-height:44px;font-size:.84rem;text-transform:uppercase;white-space:nowrap;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+@media (hover:hover){.todo:hover{text-underline-offset:10px}}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100vw - var(--margen)*2 - 60px)/4);gap:20px;padding:0 var(--margen);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:var(--margen);scrollbar-width:none}
+.fila::-webkit-scrollbar,.indices ul::-webkit-scrollbar{display:none}
+.fila .pieza{scroll-snap-align:start;text-align:left}
+.fila .pieza :is(h2,p){padding-right:44px}
+.fila .pieza{position:relative}.fila .cruz{position:absolute;right:-12px;top:calc(100% - 76px)}
+.fila:not(.ya) .pieza{animation-play-state:paused}
+.fila.tres{grid-auto-columns:calc((100vw - var(--margen)*2 - 40px)/3)}
+.fila.dos{grid-auto-columns:calc((100vw - var(--margen)*2 - 20px)/2)}
+.fila.dos .p-foto{aspect-ratio:1/1}
+.fila.tres .p-foto{aspect-ratio:4/5}
+.oscuro .pieza .que{color:#B4BBD2}
+.pieza.puesta .no{display:none}.pieza.puesta .si{display:block}
+.tallas{color:#14204A}
+.flechas{display:none}
+@media (hover:hover) and (min-width:900px){.flechas{display:flex;gap:2px;margin-left:auto}.flechas button{width:44px;height:44px;display:grid;place-items:center}.flechas button:disabled{opacity:.3;cursor:default}.flechas svg{width:20px;height:20px}}
+.b-lado{display:grid;gap:8px;justify-items:start}
+.mitad{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+.mitad figure{position:sticky;top:0;height:100vh;overflow:clip}
+.mitad figure::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(5,26,40,.78))}
+.mitad figcaption{position:absolute;z-index:1;left:var(--margen);right:24px;bottom:7vh;color:#fff;display:grid;gap:16px}
+.mitad h2{font-size:clamp(2.3rem,5.2vw,5.4rem)}
+.m-lado{padding:13vh var(--margen) 13vh clamp(20px,3vw,48px);display:grid;gap:44px;justify-items:center}
+.fila.cuadricula{grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;gap:40px 20px;padding:0;overflow:visible;width:100%}
+.fila.cuadricula .p-foto{aspect-ratio:2/3}.fila.cuadricula .cruz{right:0}
+.puerta{position:relative;height:100vh;height:100svh;min-height:560px;overflow:clip;color:#fff;background:#0B0F14}
+.puerta>.foto{position:absolute;inset:0;height:112%;object-position:50% 70%;translate:0 calc((var(--v,.5) - .5)*-10%)}
+.puerta::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(5,9,20,.86))}
+.p-dice{position:absolute;z-index:1;inset:auto var(--margen) calc(7vh + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:18px 50px;align-items:end;justify-content:space-between;--ink:#fff;--bg:#14204A}
+.p-dice h2{flex:1 1 100%}.p-dice p{font-size:1.1rem}
+.punto{position:absolute;z-index:2;left:51%;top:50%;display:flex;align-items:center;gap:12px;min-height:48px;padding-right:12px;font-size:.9rem;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.punto i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.3);animation:punto 2.2s ease-in-out infinite;margin:0 7px}
+.punto[aria-pressed=true] i{background:#14204A;outline:2px solid #fff}
+@keyframes punto{50%{box-shadow:0 0 0 13px rgba(255,255,255,.12)}}
 
 /* botes */
 .botes{position:relative}
@@ -420,10 +433,20 @@ footer .marca svg{height:3.4em}
   .bajada p{font-size:1rem}
   .cadillac .luz{-webkit-mask-image:radial-gradient(ellipse 62vw 30vh at var(--x,20%) 62%,#000 12%,transparent 100%);mask-image:radial-gradient(ellipse 62vw 30vh at var(--x,20%) 62%,#000 12%,transparent 100%)}
   .cadillac .nota{left:var(--margen);right:auto}
-  .par{padding:12vh var(--margen);align-items:start}
-  .par .alta{grid-column:1/13}
-  .par .baja{grid-column:6/13;margin:0;order:3}
-  .par .dice{grid-column:1/13}
+  .indices ul{grid-auto-columns:36vw}
+  .fila{grid-auto-columns:56vw;gap:10px}
+  .fila.tres{grid-auto-columns:68vw}
+  .fila.dos{grid-auto-columns:80vw}
+  .fila.dos .p-foto{aspect-ratio:4/5}
+  .franja{height:62vh}
+  .fila .pieza :is(h2,p){padding-left:0;padding-right:46px;font-size:.86rem}
+  .mitad{grid-template-columns:1fr}
+  .mitad figure{position:relative;height:74vh}
+  .m-lado{padding:30px 0 10vh;gap:30px}
+  .fila.cuadricula{gap:26px 2px}
+  .fila.cuadricula .pieza :is(h2,p){padding-left:10px}
+  .puerta>.foto{object-position:50% 60%}
+  .puerta{height:92svh}
   .antojos{grid-template-columns:1fr}
   .visor{order:-1;position:relative;top:0;height:56vh}
   .antojos h2{order:-2;margin-bottom:1vh}
@@ -441,7 +464,6 @@ footer .marca svg{height:3.4em}
   .r-grande{grid-row:auto}
   .r-texto{padding:0 var(--margen);gap:18px}
   .r-chica{width:62%;justify-self:end;margin-top:8px}
-  .par .dice .mas,.cap .mas{width:auto}
   /* coleccion */
   [data-ruta=collection]{padding-left:0;padding-right:0}
   .busca{width:auto;margin:0 var(--margen)}
@@ -486,13 +508,14 @@ footer .marca svg{height:3.4em}
 }
 @media (max-width:520px){
   .campos{grid-template-columns:1fr}
-  .lugares button{grid-template-columns:1fr auto 66px;gap:12px}
+  .p-dice .mas,.m-lado .mas{width:100%}.m-lado .mas{width:calc(100% - var(--margen)*2)}
+  .e-cabeza h2{font-size:clamp(2.1rem,10.4vw,3rem)}
   .bote .pie{flex-direction:column}
   .bote .pie .mas{width:100%}
   .bajada{align-items:stretch;flex-direction:column;gap:18px}
   .bajada .mas{width:100%}
-  .ciudad .dice .mas,.isla .fin .mas,.par .dice .mas,.pasos .mas,.r-texto .mas{width:100%}
-  .pasos .mas,.par .dice .mas,.r-texto .mas{justify-self:stretch}
+  .ciudad .dice .mas,.isla .fin .mas,.pasos .mas,.r-texto .mas{width:100%}
+  .pasos .mas,.r-texto .mas{justify-self:stretch}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -530,6 +553,15 @@ footer .marca svg{height:3.4em}
   </div>
 </section>
 
+<section class="indices" data-luz="isla" data-barra="oscura" aria-label="Collection">
+  <ul id="portadas"></ul>
+</section>
+
+<section class="estante" data-luz="isla" data-barra="oscura">
+  <div class="e-cabeza"><h2>Start here.</h2><a class="todo" href="#/collection" data-cat="View all">View all</a></div>
+  <div class="fila" data-fila="cadillac,corao,yate,celele,makani,movida,arena,explorer"></div>
+</section>
+
 <section class="cadillac" data-luz="noche" data-barra="clara">
   <div class="fija">
     <img class="foto base" src="fotos/cadillac-noche.jpg" alt="Black Cadillac Escalade parked at night">
@@ -539,13 +571,9 @@ footer .marca svg{height:3.4em}
   </div>
 </section>
 
-<section class="par" data-lisa data-luz="noche" data-barra="clara">
-  <figure class="alta"><img class="foto" data-vista src="fotos/cadillac-entrada.jpg" alt="Black Cadillac Escalade outside a stone house" loading="lazy"></figure>
-  <div class="dice">
-    <p>A black Escalade, the windows up, the city going by without a sound. Dinner is at nine. There is time.</p>
-    <button class="mas" type="button" data-plan="cadillac">Add the Cadillac</button>
-  </div>
-  <figure class="baja"><img class="foto" data-vista src="fotos/cadillac-detalle.jpg" alt="Hood and grille of the black Cadillac" loading="lazy"></figure>
+<section class="estante" data-luz="isla" data-barra="oscura">
+  <div class="e-cabeza"><h2>On the road.</h2><a class="todo" href="#/collection" data-cat="Cars">View all</a></div>
+  <div class="fila" data-fila="Cars"></div>
 </section>
 
 <section class="ciudad" data-luz="noche" data-barra="clara">
@@ -559,83 +587,21 @@ footer .marca svg{height:3.4em}
   </div>
 </section>
 
-<section class="servicios" id="servicios" data-luz="isla" data-barra="oscura">
-  <div class="cabeza">
-    <h2>At your disposal.</h2>
-    <p>The cars, the tables and the shores we would choose for you. Add the ones that feel like yours.</p>
-  </div>
-  <div class="recorrido" id="recorrido">
-    <div class="escenario">
-      <article class="cap" aria-labelledby="cap-road">
-        <div class="cuadro"><img class="foto" style="object-position:30% 50%" src="fotos/explorer-frente.jpg" alt="Front of a white Ford Explorer"></div>
-        <div class="texto">
-          <h3 id="cap-road">On the road</h3>
-          <p>Choose what waits outside.</p>
-          <ul class="lugares">
-            <li><button type="button" data-plan="cadillac"><span>Cadillac Escalade</span><small>Black</small></button></li>
-            <li><button type="button" data-plan="explorer"><span>Ford Explorer</span><small>White</small></button></li>
-          </ul>
-        </div>
-      </article>
-      <article class="cap" aria-labelledby="cap-table">
-        <div class="cuadro"><img class="foto" style="object-position:50% 50%" src="fotos/mesa.jpg" alt="Restaurant lit by golden lanterns"></div>
-        <div class="texto">
-          <h3 id="cap-table">At the table</h3>
-          <p>The kind of dinner you plan the trip around.</p>
-          <ul class="lugares">
-            <li><button type="button" data-plan="carmen"><span>Carmen</span><small>Walled City</small></button></li>
-            <li><button type="button" data-plan="celele"><span>Celele</span><small>Getsemaní</small></button></li>
-            <li><button type="button" data-plan="alma"><span>Alma</span><small>Casa San Agustín</small></button></li>
-            <li><button type="button" data-plan="lobo"><span>Lobo de Mar</span><small>Centro</small></button></li>
-            <li><button type="button" data-plan="tropical"><span>Salón Tropical</span><small>Getsemaní</small></button></li>
-          </ul>
-        </div>
-      </article>
-      <article class="cap" aria-labelledby="cap-night">
-        <div class="cuadro"><img class="foto" style="object-position:50% 50%" src="fotos/noche.jpg" alt="Cocktail in low amber light"></div>
-        <div class="texto">
-          <h3 id="cap-night">After midnight</h3>
-          <p>No one looks at the time here.</p>
-          <ul class="lugares">
-            <li><button type="button" data-plan="movida"><span>La Movida</span><small>Walled City</small></button></li>
-            <li><button type="button" data-plan="apogeo"><span>Apogeo</span><small>Rooftop</small></button></li>
-          </ul>
-        </div>
-      </article>
-      <article class="cap" aria-labelledby="cap-shore">
-        <div class="cuadro"><img class="foto" style="object-position:50% 50%" src="fotos/orilla.jpg" alt="White umbrellas and loungers beside emerald water"></div>
-        <div class="texto">
-          <h3 id="cap-shore">By the shore</h3>
-          <p>A lounger, a cold glass, nowhere to be.</p>
-          <ul class="lugares">
-            <li><button type="button" data-plan="makani"><span>Makani</span><small>Tierra Bomba</small></button></li>
-            <li><button type="button" data-plan="apple"><span>Blue Apple Beach</span><small>Tierra Bomba</small></button></li>
-            <li><button type="button" data-plan="bora"><span>Bora Bora</span><small>Rosario Islands</small></button></li>
-            <li><button type="button" data-plan="capri"><span>Capri</span><small>Rosario Islands</small></button></li>
-            <li><button type="button" data-plan="sabai"><span>Sabai</span><small>Barú</small></button></li>
-          </ul>
-        </div>
-      </article>
-      <article class="cap" aria-labelledby="cap-hotel">
-        <div class="cuadro"><img class="foto" style="object-position:50% 62%" src="fotos/v/corao.jpg" alt="Lantern-lit arches leading into a courtyard"></div>
-        <div class="texto">
-          <h3 id="cap-hotel">Behind the door</h3>
-          <p>A courtyard, a few rooms, and the city gone quiet.</p>
-          <ul class="lugares">
-            <li><button type="button" data-plan="corao"><span>Patio Corao</span><small>Walled City</small></button></li>
-          </ul>
-        </div>
-      </article>
-      <nav class="indice" id="indice" aria-label="At your disposal"><button type="button">On the road</button><button type="button">At the table</button><button type="button">After midnight</button><button type="button">By the shore</button><button type="button">Behind the door</button></nav>
-    </div>
-  </div>
+<section class="estante" data-luz="isla" data-barra="oscura">
+  <figure class="franja"><img class="foto" data-vista src="fotos/mesa.jpg" alt="Restaurant lit by golden lanterns" loading="lazy"></figure><div class="e-cabeza"><h2>At the table.</h2><a class="todo" href="#/collection" data-cat="Dinner">View all</a></div>
+  <div class="fila" data-fila="Dinner"></div>
+</section>
+
+<section class="estante oscuro" data-luz="noche" data-barra="clara" data-lisa>
+  <div class="e-cabeza"><h2>After midnight.</h2><a class="todo" href="#/collection" data-cat="Nightlife">View all</a></div>
+  <div class="fila" data-fila="Nightlife"></div>
 </section>
 
 <section class="botes" id="botes" data-luz="mar" data-barra="oscura">
   <div class="adentro">
     <div class="cabeza">
       <h2>The sea sets the pace.</h2>
-      <p>Four moods for a day on the water. Boats pictured for inspiration.</p>
+      <div class="b-lado"><p>Four moods for a day on the water. Boats pictured for inspiration.</p><a class="todo" href="#/collection" data-cat="On the water">View all</a></div>
     </div>
     <div class="riel" id="riel" tabindex="0" aria-label="Boats">
       <article class="bote ancho">
@@ -669,6 +635,22 @@ footer .marca svg{height:3.4em}
       <button class="mas" type="button" data-plan="isla">Add the island</button>
     </div>
   </div>
+</section>
+
+<section class="estante" data-luz="isla" data-barra="oscura">
+  <div class="e-cabeza"><h2>Further out.</h2><a class="todo" href="#/collection" data-cat="Islands">View all</a></div>
+  <div class="fila" data-fila="Islands"></div>
+</section>
+
+<section class="mitad" data-luz="isla" data-barra="oscura">
+  <figure><img class="foto" src="fotos/orilla.jpg" alt="White umbrellas and loungers beside emerald water" loading="lazy"><figcaption><h2>By the shore.</h2><p>A lounger, a cold glass, nowhere to be.</p></figcaption></figure>
+  <div class="m-lado"><div class="fila cuadricula" data-fila="Beach clubs" data-max="4"></div><a class="mas linea" href="#/collection" data-cat="Beach clubs">View all beach clubs</a></div>
+</section>
+
+<section class="puerta" data-luz="noche" data-barra="clara">
+  <img class="foto" data-vista src="fotos/v/corao.jpg" alt="Lantern-lit arches leading into a courtyard" loading="lazy">
+  <button class="punto" type="button" data-plan="corao" aria-label="Add Patio Corao"><i></i><span>Patio Corao</span></button>
+  <div class="p-dice"><h2>Behind the door.</h2><p>A courtyard, a few rooms, and the city gone quiet.</p><a class="mas" href="#/collection" data-cat="Hotels">View hotels</a></div>
 </section>
 
 <section class="antojos" data-luz="ocaso" data-barra="oscura">
@@ -879,10 +861,11 @@ const total = () => [...elegido.keys()].reduce((t,k) => t + precio(k), 0);
 
 /* ---------- botones de agregar del recorrido ---------- */
 $$('.mas[data-plan]').forEach(b => { b.dataset.texto = b.textContent.trim(); b.insertAdjacentHTML('beforeend', signo); });
-$$('.lista button,.lugares button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="estado">${signo}<i style="font-style:normal"></i></em>`));
+$$('.lista button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="estado">${signo}<i style="font-style:normal"></i></em>`));
 
 /* ---------- coleccion ---------- */
-const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Add ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p><p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p><button class="cruz" type="button" data-tallas aria-label="Add ${PLAN[k][0]}">${cruz}</button></article>`;
+const suma = icono('no','M12 3v18M3 12h18') + icono('si','M4 12.5l5.5 5.5L20 7');
+const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Add ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p><p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p><button class="cruz" type="button" data-tallas aria-label="Add ${PLAN[k][0]}">${suma}</button></article>`;
 const CATS = ['View all', ...new Set(Object.values(PLAN).map(v => v[4]))]; let cat = 'View all';
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-cat="${c}">${c}</button>`).join('');
 $('#m-cats').innerHTML = CATS.map(c => `<li><a href="#/collection" data-cat="${c}">${c}</a></li>`).join('');
@@ -890,8 +873,24 @@ function coleccion(){
   const q = $('#busca').value.trim().toLowerCase();
   const l = Object.keys(PLAN).filter(k => (cat === 'View all' || PLAN[k][4] === cat) && (!q || PLAN[k].join(' ').toLowerCase().includes(q)));
   $('#rejilla').innerHTML = l.map(pieza).join(''); $('#nada').hidden = l.length > 0;
+  $$('#rejilla .pieza').forEach(p => p.classList.toggle('puesta', elegido.has(p.dataset.k)));
   $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
+/* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
+const CARA = {Islands:'isla-playa',Dinner:'mesa',Cars:'cadillac-entrada','On the water':'yate-estela',Nightlife:'noche','Beach clubs':'orilla',Hotels:'cartagena'};
+const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
+$('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
+$$('.fila').forEach(f => {
+  const c = f.dataset.fila, l = (CATS.includes(c) ? de(c) : c.split(',').filter(k => PLAN[k])).slice(0, +f.dataset.max || 8);
+  f.innerHTML = l.map(pieza).join(''); if (!f.classList.contains('cuadricula')) f.classList.toggle('dos', l.length < 3), f.classList.toggle('tres', l.length === 3);
+  const h = f.parentElement.querySelector('.e-cabeza'); if (!h || l.length < 5) return;
+  h.querySelector('.todo').insertAdjacentHTML('beforebegin', `<div class="flechas"><button type="button" aria-label="Previous" disabled>${icono('','M15 5l-7 7 7 7')}</button><button type="button" aria-label="Next">${icono('','M9 5l7 7-7 7')}</button></div>`);
+  const [a,b] = h.querySelectorAll('.flechas button'), va = n => f.scrollBy({left:n*f.clientWidth*.75, behavior:quieto ? 'auto' : 'smooth'}); a.onclick = () => va(-1); b.onclick = () => va(1);
+  f.addEventListener('scroll', () => { a.disabled = f.scrollLeft < 8; b.disabled = f.scrollLeft > f.scrollWidth - f.clientWidth - 8; }, {passive:true});
+});
+$$('.todo').forEach(a => a.insertAdjacentHTML('beforeend', ` (${a.dataset.cat === 'View all' ? Object.keys(PLAN).length : de(a.dataset.cat).length})`));
+{ const o = new IntersectionObserver(x => x.forEach(y => { if (y.isIntersecting) { y.target.classList.add('ya'); o.unobserve(y.target); } }), {rootMargin:'0px 0px -12% 0px'}); $$('.fila').forEach(f => o.observe(f)); }
+
 $('#busca').addEventListener('input', () => { if ($('#busca').value) cat = 'View all'; coleccion(); });
 /* las opciones se abren sobre la foto */
 function tallas(p){
@@ -925,6 +924,7 @@ function pintar(){
     if (b.dataset.texto) b.firstChild.textContent = si ? 'Added' : b.dataset.texto;
     const e = b.querySelector('.estado i'); if (e) e.textContent = si ? 'Added' : 'Add';
   });
+  $$('.pieza').forEach(p => p.classList.toggle('puesta', elegido.has(p.dataset.k)));
   $('#cuenta').textContent = n; $('#bolsa').setAttribute('aria-label', `My stay, ${n} item${n === 1 ? '' : 's'}`);
   $('#t-stay').textContent = `Stay (${n})`; $('#vacio').hidden = n > 0; $('#fondo-stay').hidden = !n;
   $('#cosas').innerHTML = [...elegido].map(([k,c]) => `<li data-k="${k}"><div class="p-foto"><img src="${foto(k)}" alt=""></div><div class="b-info"><h2>${PLAN[k][0]}</h2><button class="quita" type="button" data-quita aria-label="Remove ${PLAN[k][0]}">&times;</button><span class="que suave">${PLAN[k][1]}</span><strong>${usd(precio(k))}</strong>${PLAN[k][3] ? `<div class="cuanto"><button type="button" data-paso="-1" aria-label="Fewer" ${c < 2 ? 'disabled' : ''}>&minus;</button><span>${unidad(k,c)}</span><button type="button" data-paso="1" aria-label="More">+</button></div>` : ''}</div></li>`).join('');
@@ -1044,14 +1044,6 @@ function dibujar(i){
 new IntersectionObserver((e,o) => { if (e[0].isIntersecting) { cargarIsla(); o.disconnect(); } }, {rootMargin:'250% 0px'}).observe($('#isla'));
 new IntersectionObserver(e => { const v = $('#noche'); e[0].isIntersecting && !quieto ? v.play().catch(() => {}) : v.pause(); }).observe($('#noche'));
 
-/* ---------- servicios ---------- */
-const recorrido = $('#recorrido'), caps = $$('.cap'); let capitulo = -1;
-const pasos = () => getComputedStyle($('.escenario')).position === 'sticky';
-$$('#indice button').forEach((b,i) => b.onclick = () => {
-  const r = recorrido.getBoundingClientRect();
-  scrollTo({top: scrollY + r.top + (r.height - innerHeight)*Math.min(1, (i + .1)/(caps.length - .35)), behavior: 'smooth'});
-});
-
 /* ---------- movimiento al deslizar ---------- */
 const partes = $$('section[data-luz]'), botes = $('#botes'), riel = $('#riel'), ancho = matchMedia('(min-width:900px)');
 const avance = el => { const r = el.getBoundingClientRect(); return entre(-r.top / Math.max(1, r.height - innerHeight)); };
@@ -1078,11 +1070,6 @@ function cuadro(){
   $('.cadillac').style.setProperty('--x', 8 + avance($('.cadillac'))*84 + '%');
   $$('[data-vista]').forEach(im => { const r = im.parentElement.getBoundingClientRect(); im.parentElement.style.setProperty('--v', entre((alto - r.top)/(alto + r.height))); });
   { const z = entre(avance($('.ciudad'))/.6); $('.ciudad').style.setProperty('--a', 1 - Math.pow(1 - z, 2)); }
-  if (pasos()) {
-    const t = avance(recorrido)*(caps.length - .35); let activo = 0;
-    caps.forEach((c,i) => { const k = i ? entre((t - i + .5)/.45) : 1; c.style.setProperty('--k', 1 - Math.pow(1 - k, 2)); if (k > .5) activo = i; });
-    if (activo !== capitulo) { capitulo = activo; caps.forEach((c,i) => c.classList.toggle('ver', i === activo)); $$('#indice button').forEach((b,i) => b.setAttribute('aria-current', i === activo)); }
-  }
   if (largo) botes.style.setProperty('--mueve', avance(botes)*largo);
   const is = $('#isla'), q = avance(is); dibujar(Math.round(entre(q/.68)*(N-1)));
   const ab = entre((q - .66)/.22); is.style.setProperty('--abre', ab*ab*120 + '%'); is.style.setProperty('--s', entre((q - .6)/.08)); is.style.setProperty('--q', entre((q - .78)/.08)); $('#dos').classList.toggle('ver', q > .78);
@@ -1092,6 +1079,6 @@ addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - antes) > 
 if (document.fonts) document.fonts.ready.then(medir);
 coleccion(); pintar(); sesion(); medir(); ruta();
 </script>
-<script id="mq-agente">/* MQ_VISIBLE: el botón sale para todos y pide código. Quitarlo antes de pautar esta página. */window.MQ_VISIBLE=1;try{for(const a of["agente-config.js","agente.js"]){const s=document.createElement("script");s.src=""+a+"?4";s.async=false;document.head.append(s)}}catch{}</script>
+<script id="mq-agente">/* MQ_VISIBLE: el botón sale para todos y pide código. Quitarlo antes de pautar esta página. */window.MQ_VISIBLE=1;try{for(const a of["agente-config.js","agente.js"]){const s=document.createElement("script");s.src=""+a+"?5";s.async=false;document.head.append(s)}}catch{}</script>
 </body>
 </html>

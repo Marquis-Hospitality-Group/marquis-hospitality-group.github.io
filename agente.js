@@ -33,7 +33,7 @@ form{margin:0 12px 12px;border:1px solid #CFD3DE;border-radius:18px;padding:6px}
 <form><div id="w"><textarea rows="1" aria-label="Escribe el cambio" placeholder="Escribe qué quieres cambiar"></textarea><div class="h"><button type="button" id="f" aria-label="Agregar fotos" title="Agregar fotos">${I.foto}</button><button type="button" id="v" aria-label="Grabar un audio" title="Grabar un audio">${I.mic}</button><button type="button" id="s" aria-label="Señalar una parte de la página" title="Señalar una parte de la página">${I.mira}</button><button class="e" aria-label="Enviar" disabled>${I.env}</button></div></div><div id="g" hidden><i></i><b>0:00</b><button type="button" id="gx">Cancelar</button><button type="button" class="e" id="ge">Enviar</button></div></form><input type="file" accept="image/*" multiple hidden></section><div id="o" hidden><div></div><p class="t">Toca lo que quieres cambiar</p></div>`;
 if (sistema) caja.dataset.s = 1;
 const $ = s => R.querySelector(s), ta = $('textarea'), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let L = [], fotos = [], senal = null, despierto = null, abierto = false, errCod = false, mini = {}, previas = {}, firma = '', reloj, rec, conPin = null, creando = false;
+let L = [], fotos = [], senal = null, despierto = null, abierto = false, errCod = false, mini = {}, previas = {}, firma = '', reloj, rec, conPin = null, creando = false, ofrecido = false;
 const casilla = '<div class="s"><input class="cod" inputmode="numeric" autocomplete="off" aria-label="Código de 4 números" placeholder="0000"><button id="ec" class="pr">Entrar</button><p id="nt" role="alert"></p></div>', nota = t => { $('#nt').textContent = t };
 const mem = { get a() { try { return sessionStorage.getItem('mq-abierto') === '1' } catch { return false } }, set a(v) { try { sessionStorage.setItem('mq-abierto', v ? '1' : '0') } catch {} } };
 const rpc = async (f, o) => { const r = await fetch(C.url + '/rest/v1/rpc/' + f, { method: 'POST', headers: { apikey: C.llave, 'content-type': 'application/json' }, body: JSON.stringify({ p_sitio: C.sitio, p_codigo: codigo, ...o }) }); if (!r.ok) throw Error(r.status); return r.json() };
@@ -51,7 +51,7 @@ function pintar() {
 }
 async function leer() {
   clearTimeout(reloj); if (!listo() || !codigo || errCod) return pintar();
-  try { const r = await rpc('web_charla'); if (r.error === 'codigo') { errCod = true; return pintar() } const pri = !Object.keys(previas).length; L = r.mensajes; despierto = r.despierto; conPin = r.pin !== false;
+  try { const r = await rpc('web_charla'); if (r.error === 'codigo') { errCod = true; return pintar() } const pri = !Object.keys(previas).length; L = r.mensajes; despierto = r.despierto; conPin = r.pin !== false; if (!conPin && !ofrecido) { ofrecido = true; if (!abierto) setTimeout(() => abrir(true), 600) }
     const nuevos = L.filter(x => x.publicado && previas[x.id] && previas[x.id] !== x.estado); L.forEach(x => previas[x.id] = x.estado); if (pri) previas._ = 1; pintar(); if (nuevos.length) refrescar() } catch { $('#est').textContent = 'Sin conexión, reintentando' }
   if (!document.hidden) reloj = setTimeout(leer, enCurso() ? 2500 : abierto ? 12000 : 45000);
 }
