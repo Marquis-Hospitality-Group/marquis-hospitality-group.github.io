@@ -26,27 +26,30 @@ addEventListener('error', e => { const i = e.target; if (!i || i.tagName !== 'IM
 <link rel="preload" as="image" href="fotos/portada.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300..700&family=Cinzel:wght@400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
 <style>
 /* Idea: 24 horas con Marquis. La luz de la página cambia de la noche al atardecer. */
 :root{
   --noche:#0B1230; --concha:#F3F0E9; --alba:#C8D3DE; --mar:#CDE1E7; --ocaso:#F3F0E9; --azul:#14204A;
   --titulo:"Bodoni Moda","Bodoni 72",Didot,"Times New Roman",serif;
-  --texto:"Albert Sans","Avenir Next","Helvetica Neue",sans-serif;
+  --texto:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --cola:calc(100lvh - 100svh); /* lo que ocupa la barra del navegador en el celular */
   --margen:clamp(20px,4.2vw,72px);
   --suave:cubic-bezier(.2,.7,.1,1);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{--bg:var(--noche);--ink:var(--concha);background-color:var(--bg);color:var(--ink);font:350 17px/1.6 var(--texto);transition:background-color .9s linear,color .5s linear;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{--bg:var(--noche);--ink:var(--concha);background-color:var(--bg);color:var(--ink);font:400 16px/1.5 var(--texto);transition:background-color .9s linear,color .5s linear;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body[data-luz=alba]{--bg:var(--alba);--ink:#14204A}
 body[data-luz=mar]{--bg:var(--mar);--ink:#14204A}
 body[data-luz=isla]{--bg:#F3F0E9;--ink:#14204A}
 body[data-luz=ocaso]{--bg:var(--ocaso);--ink:#14204A}
 img,video,canvas{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
+button{cursor:pointer;background:none;border:0;padding:0;border-radius:0;touch-action:manipulation}
+[hidden]{display:none!important}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 a{color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
 h1,h2,h3{font-family:var(--titulo);font-weight:400;text-wrap:balance;letter-spacing:-.045em;font-optical-sizing:auto}
@@ -56,31 +59,37 @@ h2{font-size:clamp(2.5rem,6.7vw,7.2rem);line-height:.93}
 p{max-width:44ch;text-wrap:pretty}
 .foto{width:100%;height:100%;object-fit:cover}
 
-/* barra */
-.barra{position:fixed;inset:0 0 auto;z-index:20;display:grid;grid-template-columns:1fr auto;align-items:center;padding:calc(18px + env(safe-area-inset-top)) var(--margen) 18px;color:var(--concha);transition:color .4s;pointer-events:none}
+/* barra: rayas a la izquierda, imagotipo al centro, texto a la derecha */
+.barra{position:fixed;inset:0 0 auto;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(16px + env(safe-area-inset-top)) var(--margen) 14px;color:var(--concha);transition:color .4s,translate .5s var(--suave);pointer-events:none}
 .barra>*{pointer-events:auto}
+.barra::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);opacity:0;transition:opacity .4s;pointer-events:none}
+.barra.lisa::before{opacity:1}
 .barra.oscura{color:#14204A}
-.barra .marca{transition:opacity .35s,visibility .35s}
-.barra.baja .marca{opacity:0;visibility:hidden}
-.marca{display:flex;align-items:center;gap:14px;text-decoration:none;justify-self:start;font:400 1rem/1 Cinzel,"Trajan Pro",serif;letter-spacing:.34em}
-.marca svg{height:46px;width:auto;flex:none}
+.barra.baja{translate:0 -130%}
+.rayas{width:64px;height:44px;display:grid;align-content:center;gap:13px;justify-self:start}
+.rayas i,.equis i{display:block;height:1px;background:currentColor;transition:transform .5s var(--suave);transform-origin:0 50%}
+@media (hover:hover){.rayas:hover i:last-child{transform:scaleX(.62)}}
+.marca{display:flex;align-items:center;gap:14px;text-decoration:none;font:400 1.05rem/1 Cinzel,"Trajan Pro",serif;letter-spacing:.34em}
+.marca svg{height:44px;width:auto;flex:none}
 .trazo{fill:currentColor;fill-rule:evenodd}
-.pedir{justify-self:end;display:flex;align-items:center;gap:.8em;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;min-height:44px;padding:0 8px 0 18px;background:#F3F0E9;color:#14204A;transition:background-color .4s,color .4s}
-.pedir b{font:500 .85rem/28px var(--texto);letter-spacing:0;min-width:28px;height:28px;padding:0 6px;text-align:center;background:#14204A;color:#F3F0E9;font-variant-numeric:tabular-nums;transition:background-color .4s,color .4s}
-.barra.oscura .pedir{background:#14204A;color:#F3F0E9}
-.barra.oscura .pedir b{background:#F3F0E9;color:#14204A}
+.enlaces{justify-self:end;display:flex;gap:clamp(18px,2.2vw,34px);align-items:center;font-size:.82rem;text-transform:uppercase}
+.enlaces a{text-decoration:none;min-height:44px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.enlaces b{font-weight:400;font-variant-numeric:tabular-nums;min-width:24px;height:17px;line-height:15px;text-align:center;border:1px solid currentColor;border-top-color:transparent;padding:0 5px}
+.enlaces b.late{animation:late .5s var(--suave)}
+@keyframes late{40%{translate:0 -5px;scale:1.25}}
 
 /* botones de plan */
-.mas{display:inline-flex;align-items:center;gap:.75em;font-weight:400;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;padding:1.25em 1.6em;background:var(--ink);color:var(--bg);transition:background-color .3s,color .3s,transform .3s var(--suave);text-decoration:none;text-align:left}
-.mas svg{width:18px;height:18px;flex:none;transition:transform .5s var(--suave)}
-.mas:hover{transform:translateY(-2px)}
-.mas[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mas{display:inline-flex;align-items:center;justify-content:center;gap:.8em;font:400 .82rem/1.2 var(--texto);text-transform:uppercase;min-height:46px;padding:0 26px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);transition:background-color .3s,color .3s;text-decoration:none;text-align:center;white-space:nowrap}
+.mas.linea{background:transparent;color:var(--ink)}
+@media (hover:hover){.mas:hover{background:transparent;color:var(--ink)}.mas.linea:hover{background:var(--ink);color:var(--bg)}}
+.mas svg{width:14px;height:14px;flex:none}
+.mas[aria-pressed=true]{background:transparent;color:var(--ink)}
 /* el signo mas pasa a visto bueno cuando ya esta en la lista */
 .si{display:none}
 [aria-pressed=true]>.si,[aria-pressed=true] .estado .si{display:block}
 [aria-pressed=true]>.no,[aria-pressed=true] .estado .no{display:none}
-.estado{display:flex;align-items:center;gap:8px;font:400 .8rem/1 var(--texto);letter-spacing:.06em;text-transform:uppercase;font-style:normal;flex:none}
-.estado svg{width:16px!important;height:16px!important}
+.estado{display:flex;align-items:center;gap:8px;font:400 .8rem/1 var(--texto);letter-spacing:0;text-transform:uppercase;font-style:normal;flex:none}
+.estado svg{width:14px!important;height:14px!important}
 
 /* apertura: el imagotipo se revela y deja ver el mar */
 .apertura{position:fixed;inset:0;z-index:40;background:var(--noche);color:#F3F0E9;display:grid;place-content:center;justify-items:center;gap:34px;pointer-events:none;animation:abrir 1s cubic-bezier(.7,0,.2,1) 1.7s both}
@@ -92,15 +101,15 @@ p{max-width:44ch;text-wrap:pretty}
 
 /* portada */
 .portada{height:175vh;position:relative}
-.fija{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.fija{position:sticky;top:0;height:100vh;height:100lvh;overflow:clip}
 .portada .foto{position:absolute;inset:0;transform:scale(var(--z,1)) translateY(var(--y,0));transform-origin:50% 46%;animation:zarpa 2.4s var(--suave) 1.7s both}
 @keyframes zarpa{from{translate:0 9%;scale:1.14}to{translate:0 0;scale:1}}
 .portada h1{position:absolute;inset:0;display:grid;grid-template-columns:1fr 33vw 1fr;align-items:center;padding:0 var(--margen) 4vh;font-size:clamp(3rem,5.6vw,7rem);line-height:.93;color:#fff}
 .portada h1 span:first-child{text-align:right;transform:translateX(calc(var(--p,0)*-26vw))}
 .portada h1 span:last-child{grid-column:3;transform:translateX(calc(var(--p,0)*26vw))}
-.bajada{position:absolute;inset:auto var(--margen) calc(30px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:24px;color:#fff;opacity:calc(1 - var(--p,0)*2.4)}
+.bajada{position:absolute;inset:auto var(--margen) calc(30px + var(--cola) + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:24px;color:#fff;opacity:calc(1 - var(--p,0)*2.4)}
 .bajada p{max-width:34ch;font-size:1.15rem;line-height:1.4;font-weight:500}
-.bajada .mas{background:#fff;color:#14204A}
+.bajada .mas{--ink:#fff;--bg:#14204A}
 
 .portada .fija::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(3,32,40,.72));opacity:calc(1 - var(--p,0))}
 .portada h1,.bajada{z-index:1}
@@ -111,7 +120,7 @@ p{max-width:44ch;text-wrap:pretty}
 .cadillac .base{filter:brightness(.5)}
 .cadillac .luz{filter:brightness(2.5) contrast(1.08);-webkit-mask-image:radial-gradient(ellipse 34vw 46vh at var(--x,20%) 62%,#000 12%,transparent 100%);mask-image:radial-gradient(ellipse 34vw 46vh at var(--x,20%) 62%,#000 12%,transparent 100%)}
 .cadillac h2{position:absolute;left:var(--margen);top:15vh;color:#fff;max-width:9ch}
-.cadillac .nota{position:absolute;right:var(--margen);bottom:7vh;color:#fff;max-width:32ch;font-size:1.1rem}
+.cadillac .nota{position:absolute;right:var(--margen);bottom:calc(7vh + var(--cola));color:#fff;max-width:32ch;font-size:1.1rem}
 
 .par{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(20px,3vw,48px);padding:16vh var(--margen);align-items:end}
 .par figure{overflow:clip}
@@ -128,11 +137,10 @@ p{max-width:44ch;text-wrap:pretty}
 .ciudad .ventana::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 11% 58%,rgba(255,176,92,.75),transparent 20%),#36426F;mix-blend-mode:multiply}
 .ciudad .ventana::after{z-index:1}
 .ciudad .foto{object-position:50% 62%;filter:brightness(1.12) contrast(1.12);scale:calc(1.25 - var(--a,1)*.25)}
-.ciudad .dice{position:absolute;inset:auto var(--margen) 7vh;display:flex;flex-wrap:wrap;gap:24px 60px;justify-content:space-between;align-items:end;color:#fff}
+.ciudad .dice{position:absolute;inset:auto var(--margen) calc(7vh + var(--cola));display:flex;flex-wrap:wrap;gap:24px 60px;justify-content:space-between;align-items:end;color:#fff}
 .ciudad h2{flex:1 1 100%;max-width:12ch}
 .ciudad p{font-size:1.15rem}
-.ciudad .mas{background:#fff;color:#14204A}
-.ciudad .mas[aria-pressed=true]{background:var(--azul);color:#F3F0E9;box-shadow:inset 0 0 0 1px #F3F0E9}
+.ciudad .mas{--ink:#fff;--bg:#14204A}
 
 /* servicios: cuatro capitulos; en computador cambian al deslizar */
 .servicios .cabeza{padding:17vh var(--margen) 9vh;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:end}
@@ -148,7 +156,8 @@ p{max-width:44ch;text-wrap:pretty}
 .lugares span{font:400 clamp(1.5rem,2.1vw,2.2rem)/1.1 var(--titulo);letter-spacing:-.03em;font-variation-settings:"opsz" 20}
 .lugares small{font-size:.9rem;opacity:.75}
 .lugares svg{width:18px;height:18px;transition:transform .5s var(--suave)}
-.lugares button:hover,.lugares button[aria-pressed=true]{padding-left:14px}
+@media (hover:hover){.lugares button:hover{padding-left:14px}}
+.lugares button[aria-pressed=true]{padding-left:14px}
 .lugares button[aria-pressed=true] span{font-style:italic}
 .indice{display:none}
 @media (min-width:900px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
@@ -191,10 +200,9 @@ p{max-width:44ch;text-wrap:pretty}
 .isla .uno{opacity:calc(1 - var(--s,0))}
 .isla .dos{opacity:var(--q,0);visibility:hidden}
 .isla .dos.ver{visibility:visible}
-.isla .fin{position:absolute;left:var(--margen);right:var(--margen);bottom:7vh;display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:end;color:#fff}
+.isla .fin{position:absolute;left:var(--margen);right:var(--margen);bottom:calc(6vh + var(--cola));display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:end;color:#fff}
 .isla .fin p{font-size:1.15rem;text-shadow:0 1px 18px rgba(4,30,44,.75)}
-.isla .mas{background:#fff;color:#14204A}
-.isla .mas[aria-pressed=true]{background:var(--azul);color:#F3F0E9;box-shadow:none}
+.isla .mas{--ink:#fff;--bg:#14204A}
 
 /* antojos */
 .antojos{padding:16vh var(--margen) 14vh;display:grid;grid-template-columns:7fr 5fr;gap:clamp(24px,5vw,90px)}
@@ -204,7 +212,8 @@ p{max-width:44ch;text-wrap:pretty}
 .lista li:last-child{border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent)}
 .lista button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;padding:.5em 0 .56em;font:400 clamp(1.5rem,2.75vw,2.9rem)/1.06 var(--titulo);letter-spacing:-.035em;transition:padding .5s var(--suave)}
 .lista button svg{width:.62em;height:.62em;flex:none;transition:transform .5s var(--suave)}
-.lista button:hover,.lista button[aria-pressed=true]{padding-left:.4em}
+@media (hover:hover){.lista button:hover{padding-left:.4em}}
+.lista button[aria-pressed=true]{padding-left:.4em}
 .lista button[aria-pressed=true]{font-style:italic}
 .visor{position:sticky;top:12vh;height:min(74vh,760px);overflow:clip;align-self:start}
 .visor img{position:absolute;inset:0;clip-path:inset(100% 0 0 0);scale:1.15;transition:clip-path .9s var(--suave),scale 1.4s var(--suave)}
@@ -223,83 +232,167 @@ p{max-width:44ch;text-wrap:pretty}
 .pasos h3{font-size:clamp(1.7rem,2.5vw,2.5rem);line-height:1.05;margin:22px 0 10px}
 .pasos p{color:#CDD2E2}
 
-/* aviso corto al agregar */
-.nota-add{position:fixed;z-index:30;right:var(--margen);top:calc(78px + env(safe-area-inset-top));width:min(400px,calc(100vw - 2*var(--margen)));display:grid;grid-template-columns:118px 1fr;background:#F3F0E9;color:#14204A;box-shadow:0 14px 44px rgba(6,12,34,.34);opacity:0;visibility:hidden;translate:0 -12px;transition:opacity .3s,translate .5s var(--suave),visibility 0s .3s}
-.nota-add.ver{opacity:1;visibility:visible;translate:0;transition:opacity .3s,translate .5s var(--suave)}
-.nota-add img{width:118px;height:118px;object-fit:cover}
-.nota-add>div{padding:14px 18px;align-self:center}
-.nota-add p{line-height:1.35;font-size:.95rem}
-.nota-add b{display:block;font:400 1.55rem/1.1 var(--titulo);letter-spacing:-.025em;font-variation-settings:"opsz" 18;margin:4px 0 5px}
-.nota-add .suma{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;align-self:auto;padding:4px 18px;border-top:1px solid rgba(20,32,74,.18)}
-.nota-add strong{font-weight:500;font-variant-numeric:tabular-nums;margin-left:6px}
-.nota-add button{font-size:.95rem;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px}
-.vuela{position:fixed;z-index:35;left:0;top:0;width:96px;height:96px;object-fit:cover;pointer-events:none}
+/* doble pagina de revista */
+.revista{display:grid;grid-template-columns:7fr 5fr;gap:0 clamp(20px,5vw,90px);align-items:end;padding-bottom:16vh}
+.revista figure{overflow:clip}
+.revista figure img{scale:1.12;translate:0 calc((var(--v,.5) - .5)*-9%)}
+.r-grande{grid-row:1/3;aspect-ratio:4/5}
+.r-texto{padding-right:var(--margen);display:grid;gap:24px;justify-items:start;align-self:center}
+.r-texto h2{font-size:clamp(2.4rem,4.8vw,5.4rem)}
+.r-chica{width:58%;aspect-ratio:2/3}
 
-/* mi estancia: la lista y el envio en un solo lugar */
-html:has(.estancia[open]){overflow:hidden}
-.estancia{position:fixed;inset:0 0 0 auto;margin:0;border:0;padding:0;width:min(500px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;background:#F3F0E9;color:#14204A;--ink:#14204A;--bg:#F3F0E9;color-scheme:light}
-.estancia[open]{animation:entra .55s var(--suave)}
-.estancia.sale{animation:sale .28s ease-in forwards}
-.estancia::backdrop{background:rgba(8,14,38,.55);animation:aparece .4s}
-@keyframes entra{from{translate:100% 0}}
-@keyframes sale{to{translate:100% 0}}
-.estancia form{height:100%;display:flex;flex-direction:column}
-.estancia header{display:flex;justify-content:space-between;align-items:center;padding:22px 28px 14px}
-.estancia h2{font-size:2.5rem;line-height:1}
-.cerrar,.seguir,.otras button,.quita{text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:.95rem}
-.cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 28px 28px}
-.vacia{padding:6px 0 16px}
-.cosas{list-style:none;padding:0}
-.cosas li{display:grid;grid-template-columns:104px 1fr auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid rgba(20,32,74,.18);animation:aparece .4s}
-.cosas img{width:104px;height:104px;object-fit:cover}
-.cosas .der{display:grid;justify-items:end;align-content:space-between;align-self:stretch}
-.cosas strong,.cuentas dd{font-weight:500;font-variant-numeric:tabular-nums}
-.cosas .quita{margin-bottom:-12px}
-.cosas b{display:block;font:400 1.4rem/1.1 var(--titulo);letter-spacing:-.025em;font-variation-settings:"opsz" 18}
-.cosas span{font-size:.92rem;color:#4C5778}
-.pone{border:1px solid #14204A;min-height:44px;padding:0 18px;font-size:.95rem;transition:background-color .25s,color .25s}
-.pone:hover{background:#14204A;color:#F3F0E9}
-.datos{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px;margin-top:18px;padding-top:26px;border-top:1px solid #14204A}
-.datos>div:first-child,.datos details{grid-column:1/-1}
-label,.rotulo{display:block;font-size:.92rem;color:#4C5778;margin-bottom:4px}
-input,select,textarea{width:100%;background:transparent;border:0;border-bottom:1px solid #8E96AE;border-radius:0;padding:.35em 0;font-size:1.15rem;min-height:46px}
+/* ============ vistas a pantalla completa ============ */
+html.en-vista,html.con-menu{overflow:hidden}
+.vista{position:fixed;inset:0;z-index:25;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#F3F0E9;color:#14204A;--ink:#14204A;--bg:#F3F0E9;color-scheme:light;padding:calc(118px + env(safe-area-inset-top)) var(--margen) 140px;animation:vista .5s ease both}
+@keyframes vista{from{opacity:0}}
+.vista h1,.vista h2{outline:0}
+.v-titulo,.v-sub,.p-datos h2,.p-resumen h2,.l-lado h1,.l-lado h2{font:400 .95rem/1.3 var(--texto);letter-spacing:0;text-transform:uppercase}
+.suave{color:#4C5778}
+.chico{font-size:.86rem;line-height:1.5}
+.suelto{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:.92rem}
+.error{color:#14204A;font-weight:500;font-size:.92rem;max-width:none}
+
+/* menu */
+.velo{position:fixed;inset:0;z-index:38;background:rgba(8,14,38,.45);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.menu{position:fixed;inset:0 auto 0 0;z-index:39;width:min(520px,100vw);background:#F3F0E9;color:#14204A;padding:calc(16px + env(safe-area-inset-top)) var(--margen) calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;translate:-101% 0;visibility:hidden;transition:translate .6s var(--suave),visibility 0s .6s}
+.con-menu .velo{opacity:1;visibility:visible;transition:opacity .4s}
+.con-menu .menu{translate:0;visibility:visible;transition:translate .6s var(--suave)}
+.equis{width:44px;height:44px;position:relative}
+.equis i{position:absolute;left:4px;right:4px;top:22px}
+.equis i:first-child{transform:translateX(5px) rotate(45deg);transform-origin:50%}.equis i:last-child{transform:translateX(5px) rotate(-45deg);transform-origin:50%}
+.menu ul{list-style:none;padding:0}
+.m-lista{margin:7vh 0 auto}
+.m-lista>li>a{display:block;font:400 clamp(2.1rem,8.4vw,2.9rem)/1.18 var(--titulo);letter-spacing:-.035em;font-variation-settings:"opsz" 26;text-decoration:none;text-transform:uppercase;padding:3px 0}
+#m-cats{display:grid;padding:8px 0 16px}
+#m-cats a{display:flex;align-items:center;min-height:38px;font-size:.88rem;text-transform:uppercase;text-decoration:none}
+.m-pie{display:grid;margin-top:34px;font-size:.92rem}
+.m-pie a{min-height:38px;display:flex;align-items:center;text-decoration:none}
+.con-menu :is(.m-lista>li,.m-pie){animation:entra-m .7s var(--suave) both}
+.m-lista>li:nth-child(2){animation-delay:.05s}.m-lista>li:nth-child(3){animation-delay:.1s}.m-lista>li:nth-child(4){animation-delay:.15s}.m-pie{animation-delay:.2s}
+@keyframes entra-m{from{opacity:0;translate:-18px 0}}
+
+/* coleccion */
+.busca{display:block;width:210px;margin:0 0 0 auto}
+.busca input{font-size:1rem;text-transform:uppercase;border-bottom-color:#14204A;-webkit-appearance:none;appearance:none}
+.busca input::placeholder,.l-lado input::placeholder{color:#4C5778;opacity:1;text-transform:uppercase}
+.cats{position:fixed;left:var(--margen);top:calc(190px + env(safe-area-inset-top));display:grid;justify-items:start;z-index:2}
+.cats button{font-size:.82rem;text-transform:uppercase;min-height:32px;display:flex;align-items:center;gap:12px;text-align:left}
+.cats button::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .3s}
+.cats button[aria-pressed=true]::before{opacity:1}
+.rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:64px 26px}
+[data-ruta=collection] .rejilla{margin:34px 0 0 190px}
+.pieza{text-align:center;animation:sube-p .8s var(--suave) both}
+@keyframes sube-p{from{opacity:0;translate:0 26px}}
+.p-foto{position:relative;aspect-ratio:2/3;overflow:clip;background:#E1E0DD}
+.p-foto>button{position:absolute;inset:0;width:100%;height:100%}
+.p-foto img{width:100%;height:100%;object-fit:cover;transition:scale 1.6s var(--suave)}
+@media (hover:hover){.pieza:hover .p-foto img{scale:1.045}}
+.pieza h2,.pieza p{font:400 .84rem/1.45 var(--texto);letter-spacing:0;text-transform:uppercase;max-width:none}
+.pieza h2{margin-top:12px}
+.pieza .que{color:#4C5778;text-transform:none}
+.cruz{width:52px;height:44px;display:inline-grid;place-items:center}
+.cruz svg{width:15px;height:15px}
+.tallas{position:absolute;inset:0;background:rgba(243,240,233,.96);border:1px solid #14204A;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;animation:tallas .45s var(--suave) both}
+@keyframes tallas{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+.tallas p{margin-bottom:8px;color:#4C5778}
+.tallas button{width:100%;min-height:clamp(38px,5.4vh,48px);font-size:.92rem;text-transform:uppercase}
+@media (hover:hover){.tallas button:hover{text-decoration:underline;text-underline-offset:5px}}
+.nada{text-align:center;padding:12vh 0;max-width:none}
+
+/* aviso al agregar */
+.agregado{position:fixed;z-index:34;right:var(--margen);top:calc(84px + env(safe-area-inset-top));width:316px;background:#F3F0E9;color:#14204A;--ink:#14204A;--bg:#F3F0E9;padding:16px;display:grid;grid-template-columns:118px 1fr;gap:12px 16px;box-shadow:0 18px 60px rgba(6,12,34,.26);opacity:0;visibility:hidden;translate:0 -14px;transition:opacity .35s,translate .6s var(--suave),visibility 0s .35s}
+.agregado.ver{opacity:1;visibility:visible;translate:0;transition:opacity .35s,translate .6s var(--suave)}
+.a-cabeza{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:.84rem;text-transform:uppercase;margin:-8px 0 -4px}
+.a-cabeza button{width:44px;height:40px;font-size:1.5rem;font-weight:300;margin-right:-14px}
+.a-foto{aspect-ratio:2/3;overflow:clip}
+.a-foto img{width:100%;height:100%;object-fit:cover}
+.agregado.ver .a-foto img{animation:foto-a 1.3s var(--suave) both}
+@keyframes foto-a{from{scale:1.22;clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+.a-datos{display:grid;align-content:end;font-size:.88rem;line-height:1.5}
+.a-datos b{font:400 1.45rem/1.08 var(--titulo);letter-spacing:-.025em;font-variation-settings:"opsz" 18;margin-bottom:6px}
+.a-pie{grid-column:1/-1;display:grid}
+.agregado .mas{width:100%}
+
+/* mi estancia */
+.v-titulo{margin-bottom:26px}
+.bolsa{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:48px 26px}
+.bolsa li{animation:sube-p .7s var(--suave) both}
+.bolsa .p-foto{margin-bottom:12px;aspect-ratio:3/4}
+.b-info{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:.88rem;line-height:1.5;align-items:start}
+.b-info h2{font:400 .88rem/1.5 var(--texto);letter-spacing:0;text-transform:uppercase}
+.b-info .que{grid-column:1/-1}
+.b-info>strong{font-weight:400;font-variant-numeric:tabular-nums;align-self:center}
+.quita{width:44px;height:44px;margin:-11px -14px -11px 0;font-size:1.4rem;font-weight:300;line-height:1}
+.cuanto{grid-column:1/-1;display:flex;align-items:center;margin-left:-14px}
+.cuanto button{width:44px;height:44px;font-size:1.15rem;font-weight:300}
+.cuanto button:disabled{opacity:.3}
+.cuanto span{min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+.vacio{display:grid;gap:8px;justify-items:start;padding:2vh 0 0}
+.vacio .mas{margin-top:18px}
+.v-sub{margin:11vh 0 22px}
+.rejilla.corta{grid-template-columns:repeat(6,1fr);gap:26px 18px}
+.fondo{position:fixed;inset:auto 0 0;z-index:6;background:#F3F0E9;border-top:1px solid #14204A;display:flex;justify-content:flex-end;align-items:center;gap:20px 44px;padding:14px var(--margen) calc(14px + env(safe-area-inset-bottom))}
+.fondo dl{display:grid;grid-template-columns:auto auto;gap:0 18px;font-size:.9rem;text-transform:uppercase;line-height:1.6}
+.fondo dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.fondo .mas{min-width:260px;min-height:50px}
+.fondo .error{margin-right:auto}
+
+/* inicio de sesion */
+.partida{padding:0;display:grid;grid-template-columns:1fr 1fr}
+.l-lado{padding:calc(40px + env(safe-area-inset-top)) clamp(24px,10vw,170px) 60px;display:grid;align-content:start;gap:7vh}
+.l-marca{display:flex;align-items:center;gap:20px;text-decoration:none;font:400 clamp(1.7rem,2.9vw,2.8rem)/1 Cinzel,serif;letter-spacing:.24em;margin-top:34px}
+.l-marca svg{height:2.7em;width:auto}
+.l-lado>div{display:grid;gap:22px;max-width:420px;width:100%}
+.l-lado h2{margin-top:30px}
+#f-login{display:grid;gap:14px}
+.l-lado .mas{width:100%}
+.google svg{width:17px;height:17px}
+.l-foto{position:sticky;top:0;height:100vh;overflow:clip;background:#0B1230}
+.l-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 34%;animation:foto-l 2.2s var(--suave) both}
+@keyframes foto-l{from{scale:1.14;opacity:0}}
+.saludo{font:400 clamp(2.4rem,4vw,3.6rem)/1 var(--titulo);letter-spacing:-.04em;font-variation-settings:"opsz" 26;text-transform:uppercase}
+#l-quien{overflow-wrap:anywhere}
+.suelto{justify-self:start}
+[data-vista=login] .barra .marca,[data-vista=login] .enlaces{opacity:0;visibility:hidden}
+.en-vista .barra::before{bottom:-16px;background:linear-gradient(#F3F0E9 80%,rgba(243,240,233,0))}
+[data-vista=login] .barra.lisa::before{opacity:0}
+
+/* pago */
+.pago{display:grid;grid-template-columns:7fr 5fr;gap:60px clamp(40px,8vw,140px);align-items:start}
+.p-datos h2{margin-bottom:22px}
+.p-datos h2:not(:first-child){margin-top:54px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px}
+.ancho2{grid-column:1/-1}
+label{display:block;font-size:.84rem;color:#4C5778;margin-bottom:2px}
+input,select,textarea{width:100%;background:transparent;border:0;border-bottom:1px solid #8E96AE;border-radius:0;padding:.3em 0;font-size:1.05rem;min-height:44px}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
 input:focus,select:focus,textarea:focus{outline:0;border-color:#14204A;box-shadow:0 1px 0 #14204A}
-textarea{resize:vertical;line-height:1.4;margin-bottom:4px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-size:.95rem;list-style:none}
-summary::-webkit-details-marker{display:none}
-details select{margin-bottom:20px}
-.grupo{display:flex;align-items:center;border-bottom:1px solid #8E96AE;min-height:46px}
-.grupo button{width:44px;height:44px;font-size:1.5rem;line-height:1}
-.grupo output{flex:1;text-align:center;font-size:1.15rem;font-variant-numeric:tabular-nums}
-.estancia header{gap:20px}
-.estancia h2{flex:1;outline:0}
-[data-paso="1"] :is(.p2,.p3),[data-paso="2"] :is(.p1,.p3),[data-paso="3"] :is(.p1,.p2){display:none!important}
-.cuentas{display:grid;grid-template-columns:1fr auto;gap:7px 20px;font-size:1rem}
-.cuentas dd{margin:0;text-align:right}
-.cuentas .fuerte{font:400 1.5rem/1.2 var(--titulo);letter-spacing:-.02em;font-variation-settings:"opsz" 18}
-.cuentas .raya{grid-column:1/-1;height:1px;background:rgba(20,32,74,.18);margin:8px 0}
-#totales{padding-bottom:14px}
-.muestra,.sello{background:#DDE3EC;padding:12px 16px;font-size:.95rem;max-width:none}
-.tarjeta{margin:20px 0 30px;aspect-ratio:1.586;background:linear-gradient(135deg,#1B2B63,#0B1230 70%);color:#F3F0E9;padding:7%;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto;gap:10px;animation:gira .9s var(--suave) both}
-.tarjeta svg{height:62px;width:auto;grid-column:1/-1}
-.tarjeta span{grid-column:1/-1;font-size:clamp(1.15rem,5.2vw,1.55rem);letter-spacing:.09em;font-variant-numeric:tabular-nums}
-.tarjeta small{font-size:.95rem}
-@keyframes gira{from{transform:perspective(900px) rotateY(-50deg) translateX(60px);opacity:0}}
-.lema{font:400 1.9rem/1.12 var(--titulo);letter-spacing:-.03em;font-variation-settings:"opsz" 24;margin:8px 0 24px;max-width:15ch}
-.recibo{background:#fff;padding:26px 24px;animation:sube .9s var(--suave) both}
-.recibo svg{height:64px;width:auto;display:block;margin:0 auto 20px}
-.sello{margin-bottom:20px;text-align:center}
-@keyframes sube{from{translate:0 70px;opacity:0}}
+textarea{resize:none;line-height:1.45;field-sizing:content}
+select{-webkit-appearance:none;appearance:none;padding-right:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314204A'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 2px center}
+.error:empty{display:none}
+.campos :is(input,select,textarea){scroll-margin:130px 0 220px}
+.muestra,.sello{font-size:.9rem;max-width:none;border:1px solid #8E96AE;padding:11px 14px}
+.tarjeta{margin-top:18px;max-width:430px;aspect-ratio:1.586;background:linear-gradient(135deg,#1B2B63,#0B1230 70%);color:#F3F0E9;padding:7%;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto;gap:10px}
+.pago .tarjeta{padding:28px 30px}
+.tarjeta svg{height:60px;width:auto;grid-column:1/-1}
+.tarjeta span{grid-column:1/-1;font-size:clamp(1.1rem,5vw,1.45rem);letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.tarjeta small{font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.minis{list-style:none;padding:0;display:flex;gap:8px;overflow-x:auto;margin:22px 0 24px;scrollbar-width:none}
+.minis img{width:76px;aspect-ratio:2/3;object-fit:cover}
+.cuentas{display:grid;grid-template-columns:1fr auto;gap:7px 20px;font-size:.94rem}
+.cuentas dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.cuentas .fuerte{font-weight:500}
+.cuentas .raya{grid-column:1/-1;height:1px;background:#8E96AE;opacity:.6;margin:8px 0}
 .pagando #pagar{pointer-events:none;position:relative;overflow:clip}
 .pagando #pagar::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#F3F0E9;transform-origin:0 50%;animation:carga 1.7s ease-in-out both}
 @keyframes carga{from{transform:scaleX(0)}}
-.envio{padding:14px 28px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(20,32,74,.18)}
-.envio .mas{width:100%;justify-content:center;min-height:58px;font-size:.88rem}
-.envio .mas[aria-disabled=true]{opacity:.45}
-.aviso{font-weight:500;font-size:.98rem;max-width:none}
-.aviso:not(:empty){padding-bottom:10px}
-.otras{font-size:.92rem;margin-top:4px;max-width:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:8px;color:#4C5778}
-.otras button{color:#14204A;font-size:.92rem}
+.gracias{max-width:460px;margin:0 auto;display:grid;gap:14px}
+.gracias h1{font-size:clamp(2.5rem,10.5vw,3.7rem);line-height:.95}
+.gracias .suelto{justify-self:center}
+.recibo{background:#fff;padding:30px 26px;margin:14px 0;animation:sube .9s var(--suave) both}
+.recibo svg{height:60px;width:auto;display:block;margin:0 auto 20px}
+.sello{margin-bottom:20px;text-align:center}
+@keyframes sube{from{translate:0 70px;opacity:0}}
 footer{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:end;padding:0 var(--margen) calc(110px + env(safe-area-inset-bottom));color:#B4BBD2;font-size:.92rem}
 .contacto{display:grid;gap:4px;justify-items:start}
 .contacto a{padding:6px 0}
@@ -317,13 +410,12 @@ footer .marca svg{height:3.4em}
 }
 @media (max-width:899px){
   body{font-size:16.5px}
-  .portada h1{grid-template-columns:1fr;align-content:space-between;padding:13vh var(--margen) 25vh;font-size:clamp(2.7rem,13.4vw,5.4rem)}
+  .portada h1{grid-template-columns:1fr;align-content:space-between;padding:12svh var(--margen) calc(var(--cola) + 190px);font-size:clamp(2.7rem,13.4vw,5.4rem)}
   .portada h1 span:first-child{text-align:left}
   .portada h1 span:last-child{grid-column:1;text-align:right}
   .portada .fija::after{inset:40% 0 0;background:linear-gradient(transparent,rgba(3,32,40,.82) 38%,rgba(3,32,40,.94))}
   .isla .fija::after{inset:48% 0 0;background:linear-gradient(transparent,rgba(3,40,56,.78) 55%)}
   .bajada p{font-size:1rem}
-  .bajada .mas{flex:none;padding:.95em 1.1em}
   .cadillac .luz{-webkit-mask-image:radial-gradient(ellipse 62vw 30vh at var(--x,20%) 62%,#000 12%,transparent 100%);mask-image:radial-gradient(ellipse 62vw 30vh at var(--x,20%) 62%,#000 12%,transparent 100%)}
   .cadillac .nota{left:var(--margen);right:auto}
   .par{padding:12vh var(--margen);align-items:start}
@@ -335,21 +427,76 @@ footer .marca svg{height:3.4em}
   .antojos h2{order:-2;margin-bottom:1vh}
   .pasos ol{grid-template-columns:1fr;gap:34px}
 }
+@media (max-width:899px){
+  .solo-pc{display:none!important}
+  .barra{padding:calc(8px + env(safe-area-inset-top)) var(--margen) 6px}
+  .rayas{width:44px;gap:10px}
+  .barra .marca{gap:9px;font-size:.88rem;letter-spacing:.24em}
+  .barra .marca svg{height:32px}
+  .marca span{margin-right:-.24em}
+  .vista{padding:calc(76px + env(safe-area-inset-top)) var(--margen) calc(150px + env(safe-area-inset-bottom))}
+  .revista{grid-template-columns:1fr;gap:34px;padding-bottom:12vh}
+  .r-grande{grid-row:auto}
+  .r-texto{padding:0 var(--margen);gap:18px}
+  .r-chica{width:62%;justify-self:end;margin-top:8px}
+  .par .dice .mas,.cap .mas{width:auto}
+  /* coleccion */
+  [data-ruta=collection]{padding-left:0;padding-right:0}
+  .busca{width:auto;margin:0 var(--margen)}
+  .cats{position:sticky;top:-1px;left:0;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;background:#F3F0E9;padding:6px var(--margen);margin-bottom:12px}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{min-height:44px;white-space:nowrap;flex:none;border-bottom:1px solid transparent}
+  .cats button::before{display:none}
+  .cats button[aria-pressed=true]{border-color:currentColor}
+  [data-ruta=collection] .rejilla{margin:0}
+  .rejilla{grid-template-columns:1fr 1fr;gap:26px 2px}
+  .en-vista .barra::before{background:#F3F0E9;bottom:-18px}
+  .rejilla.corta{grid-template-columns:1fr 1fr;gap:26px 2px;margin:0 calc(var(--margen)*-1)}
+  .pieza h2,.pieza p{font-size:.8rem;padding:0 8px}
+  .tallas p{font-size:.84rem}
+  /* bolsa */
+  .v-titulo{margin-bottom:16px}
+  .bolsa{grid-template-columns:1fr;gap:2px;margin:0 calc(var(--margen)*-1)}
+  .bolsa li{display:grid;grid-template-columns:44vw 1fr;gap:18px;padding-right:var(--margen);margin-bottom:2px}
+  .bolsa .p-foto{margin:0;aspect-ratio:2/3}
+  .b-info{align-content:start;padding:14px 0}
+  .fondo{flex-wrap:wrap;gap:10px;padding-top:12px}
+  .fondo dl{width:100%;grid-template-columns:1fr auto}
+  .fondo .mas{width:100%}
+  /* aviso: hoja que sube desde abajo */
+  .agregado{top:auto;right:0;left:0;bottom:0;width:auto;grid-template-columns:104px 1fr;padding:14px var(--margen) calc(16px + env(safe-area-inset-bottom));translate:0 100%;opacity:1}
+  .agregado.ver{translate:0}
+  /* sesion */
+  .partida{display:block;padding:0}
+  .l-foto{position:relative;height:44svh}
+  .l-foto img{object-position:50% 22%}
+  .partida{display:flex;flex-direction:column}
+  .l-foto{order:-1;flex:none}
+  .l-lado{padding:30px var(--margen) calc(60px + env(safe-area-inset-bottom));gap:34px}
+  .l-marca{margin:0;font-size:1.6rem}
+  .l-lado>div{max-width:none}
+  .l-lado h2{margin-top:14px}
+  [data-vista=login] .barra{color:#F3F0E9}
+  /* pago */
+  .pago{grid-template-columns:1fr;gap:46px}
+  .p-resumen{order:-1}
+  .campos{gap:20px 22px}
+}
 @media (max-width:520px){
-  .lugares button{gap:12px}
-  .cosas li{grid-template-columns:84px 1fr auto;gap:12px}
-  .cosas img{width:84px;height:84px}
-  .nota-add{right:14px;left:14px;width:auto;top:calc(72px + env(safe-area-inset-top))}
-  .estancia header,.cuerpo,.envio{padding-left:20px;padding-right:20px}
-  .barra .marca{font-size:.82rem;letter-spacing:.24em;gap:10px}
-  .barra .marca svg{height:38px}
+  .campos{grid-template-columns:1fr}
+  .lugares button{grid-template-columns:1fr auto 66px;gap:12px}
   .bote .pie{flex-direction:column}
+  .bote .pie .mas{width:100%}
+  .bajada{align-items:stretch;flex-direction:column;gap:18px}
+  .bajada .mas{width:100%}
+  .ciudad .dice .mas,.isla .fin .mas,.par .dice .mas,.pasos .mas,.r-texto .mas{width:100%}
+  .pasos .mas,.par .dice .mas,.r-texto .mas{justify-self:stretch}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
   .apertura{display:none}
-  .portada,.cadillac,.isla,.ciudad{height:100svh}
+  .portada,.cadillac,.isla,.ciudad{height:100lvh}
   .cadillac .luz{-webkit-mask-image:none;mask-image:none}
 }
 </style>
@@ -360,18 +507,23 @@ footer .marca svg{height:3.4em}
 <div class="apertura" aria-hidden="true"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span>MARQUIS</span></div>
 
 <header class="barra" id="barra">
-  <a class="marca" href="#inicio" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span>MARQUIS</span></a>
-  <button class="pedir" type="button" data-abre aria-haspopup="dialog"><span>My stay</span><b id="cuenta">0</b></button>
+  <button class="rayas" type="button" id="abre-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  <a class="marca" href="#/" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span>MARQUIS</span></a>
+  <nav class="enlaces" aria-label="Your account">
+    <a class="solo-pc" href="#/collection" id="buscar-enlace">Search</a>
+    <a class="solo-pc" href="#/login" data-cuenta>Log in</a>
+    <a href="#/stay" id="bolsa" aria-label="My stay, 0 items">Stay <b id="cuenta">0</b></a>
+  </nav>
 </header>
 
-<main>
+<main id="inicio-pagina">
 <section class="portada" id="inicio" data-luz="noche" data-barra="clara">
   <div class="fija">
     <img class="foto" src="fotos/portada.jpg" alt="Yacht crossing open water, seen from above" fetchpriority="high">
     <h1><span>You arrive.</span> <span>The evening is yours.</span></h1>
     <div class="bajada">
       <p>Cartagena de Indias, in the hands of people who know it.</p>
-      <button class="mas" type="button" data-abre>Plan my stay</button>
+      <a class="mas" href="#/collection">View the collection</a>
     </div>
   </div>
 </section>
@@ -385,7 +537,7 @@ footer .marca svg{height:3.4em}
   </div>
 </section>
 
-<section class="par" data-luz="noche" data-barra="clara">
+<section class="par" data-lisa data-luz="noche" data-barra="clara">
   <figure class="alta"><img class="foto" data-vista src="fotos/cadillac-entrada.jpg" alt="Black Cadillac Escalade outside a stone house" loading="lazy"></figure>
   <div class="dice">
     <p>A black Escalade, the windows up, the city going by without a sound. Dinner is at nine. There is time.</p>
@@ -518,15 +670,25 @@ footer .marca svg{height:3.4em}
     <li><button type="button" data-plan="cena" data-foto="4">Dinner on the sand, by candlelight</button></li>
   </ul>
   <div class="visor" id="visor" aria-hidden="true">
-    <img class="foto" src="fotos/yate-ancla.jpg" alt="" loading="lazy">
-    <img class="foto" src="fotos/yate-atardecer.jpg" alt="" loading="lazy">
-    <img class="foto" src="fotos/isla-playa.jpg" alt="" loading="lazy">
-    <img class="foto" src="fotos/isla-arrecife.jpg" alt="" loading="lazy">
-    <img class="foto ver" src="fotos/cena-arena.jpg" alt="" loading="lazy">
+    <img class="foto" src="fotos/v/nadar.jpg" alt="" loading="lazy">
+    <img class="foto" src="fotos/v/cubierta.jpg" alt="" loading="lazy">
+    <img class="foto" src="fotos/v/arena.jpg" alt="" loading="lazy">
+    <img class="foto" src="fotos/v/arrecife.jpg" alt="" loading="lazy">
+    <img class="foto ver" src="fotos/v/cena.jpg" alt="" loading="lazy">
   </div>
 </section>
 
-<section class="cierre" id="cotizar" data-luz="noche" data-barra="clara">
+<section class="revista" data-luz="isla" data-barra="oscura">
+  <figure class="r-grande"><img class="foto" data-vista src="fotos/v/ed-gafas.jpg" alt="Woman in white sunglasses resting on a yacht" loading="lazy"></figure>
+  <div class="r-texto">
+    <h2>Nothing on the agenda.</h2>
+    <p>Salt on the skin, a towel on the rail, lunch whenever it happens.</p>
+    <a class="mas linea" href="#/collection">View the collection</a>
+  </div>
+  <figure class="r-chica"><img class="foto" data-vista src="fotos/v/nadar.jpg" alt="Woman floating in clear green water, seen from above" loading="lazy"></figure>
+</section>
+
+<section class="cierre" data-lisa id="cotizar" data-luz="noche" data-barra="clara">
   <div class="escena">
     <video class="foto" id="noche" src="video/yate-noche.mp4" poster="fotos/yate-noche.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
     <h2>Tell us when.</h2>
@@ -537,7 +699,7 @@ footer .marca svg{height:3.4em}
       <li><h3>Hold it with half.</h3><p>A 50% deposit keeps the date. The rest can wait until you arrive.</p></li>
       <li><h3>We call it yours.</h3><p>Send us the receipt on WhatsApp and your concierge takes it from there.</p></li>
     </ol>
-    <button class="mas" type="button" data-abre id="final">Plan my stay</button>
+    <a class="mas" href="#/collection" id="final">View the collection</a>
   </div>
   <footer>
     <span class="marca"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span>MARQUIS</span></span>
@@ -547,44 +709,106 @@ footer .marca svg{height:3.4em}
 </section>
 </main>
 
-<div class="nota-add" id="nota" role="status"><img id="nota-foto" alt="" src="fotos/mini/isla-aerea.jpg"><div><p id="nota-que"></p><b id="nota-nombre"></b><p id="nota-precio"></p></div><div class="suma"><p>Your stay <strong id="nota-total"></strong></p><button type="button" id="nota-accion">View</button></div></div>
+<!-- aviso al agregar -->
+<aside class="agregado" id="agregado" role="status" aria-live="polite">
+  <div class="a-cabeza"><span id="a-que"></span><button type="button" id="a-cerrar" aria-label="Close">&times;</button></div>
+  <a class="a-foto" href="#/stay"><img id="a-foto" alt="" src="fotos/v/isla.jpg"></a>
+  <div class="a-datos"><b id="a-nombre"></b><span id="a-unidad"></span><span id="a-precio"></span></div>
+  <div class="a-pie"><button type="button" class="mas linea" id="a-deshacer">Undo</button><a class="mas" href="#/stay" id="a-ver">View stay</a></div>
+</aside>
 
-<dialog class="estancia" id="estancia" aria-labelledby="estancia-titulo">
-  <form id="forma" novalidate data-paso="1">
-    <header><h2 id="estancia-titulo" tabindex="-1">My stay</h2><button type="button" class="cerrar p2" id="atras">Back</button><button type="button" class="cerrar" id="cerrar" aria-label="Close">Close</button></header>
-    <div class="cuerpo p1">
-      <p class="vacia" id="vacia">Nothing here yet. A few good places to begin:</p>
-      <ul class="cosas" id="cosas"></ul>
-      <button type="button" class="seguir" id="seguir">Keep exploring</button>
-      <div class="datos">
-        <div><label for="f-nombre">Your name</label><input id="f-nombre" autocomplete="name"></div>
+<!-- menu -->
+<div class="velo" id="velo"></div>
+<nav class="menu" id="menu" aria-label="Menu" inert>
+  <div class="m-cabeza"><button class="equis" type="button" id="cierra-menu" aria-label="Close menu"><i></i><i></i></button></div>
+  <ul class="m-lista">
+    <li><a href="#/">Editorial</a></li>
+    <li><a href="#/collection">Collection</a><ul id="m-cats"></ul></li>
+    <li><a href="#/stay">My stay</a></li>
+    <li><a href="#/login" data-cuenta>Log in</a></li>
+  </ul>
+  <p class="m-pie"><a href="https://wa.me/17864436990">+1 (786) 443-6990</a><a href="mailto:info@grupomonarc.com">info@grupomonarc.com</a></p>
+</nav>
+
+<!-- coleccion -->
+<section class="vista" data-ruta="collection" hidden aria-labelledby="t-collection">
+  <h1 class="oculto" id="t-collection" tabindex="-1">Collection</h1>
+  <label class="busca"><span class="oculto">Search</span><input id="busca" type="search" placeholder="Search" autocomplete="off"></label>
+  <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+  <div class="rejilla" id="rejilla"></div>
+  <p class="nada" id="nada" hidden>Nothing by that name. Try dinner, yacht or island.</p>
+</section>
+
+<!-- mi estancia -->
+<section class="vista" data-ruta="stay" hidden aria-labelledby="t-stay">
+  <h1 class="v-titulo" id="t-stay" tabindex="-1">Stay</h1>
+  <div class="vacio" id="vacio"><p>Your stay is empty.</p><p class="suave">Whatever you add will appear here.</p><a class="mas linea" href="#/collection">View the collection</a></div>
+  <ul class="bolsa" id="cosas"></ul>
+  <h2 class="v-sub">You may also like</h2>
+  <div class="rejilla corta" id="sugeridos"></div>
+  <div class="fondo" id="fondo-stay"><dl><dt>Total</dt><dd id="b-total"></dd><dt>Deposit, 50%</dt><dd id="b-deposito"></dd></dl><a class="mas" href="#/checkout">Continue</a></div>
+</section>
+
+<!-- inicio de sesion (muestra) -->
+<section class="vista partida" data-ruta="login" hidden aria-labelledby="t-login">
+  <div class="l-lado">
+    <a class="l-marca" href="#/" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span>MARQUIS</span></a>
+    <div id="l-fuera">
+      <h1 id="t-login" tabindex="-1">Log in or register</h1>
+      <form id="f-login" novalidate>
+        <label class="oculto" for="l-correo">Email</label><input id="l-correo" type="email" autocomplete="email" inputmode="email" placeholder="Email">
+        <p class="error" id="l-error" role="alert"></p>
+        <button class="mas" type="submit">Continue</button>
+      </form>
+      <h2>Access with</h2>
+      <button class="mas linea google" type="button" id="l-google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.6c-.1 1.100-.9 2.700-2.500 3.800l3.800 3c2.300-2.100 3.600-5.200 3.600-8.700z"/><path fill="#34A853" d="M12 24c3.200 0 6-1.100 7.900-2.900l-3.800-3c-1 .7-2.400 1.200-4.100 1.200-3.200 0-5.900-2.100-6.900-5l-3.900 3C3.200 21.300 7.300 24 12 24z"/><path fill="#FBBC05" d="M5.100 14.300c-.2-.7-.4-1.500-.4-2.300s.1-1.600.4-2.300l-3.900-3C.4 8.300 0 10.100 0 12s.4 3.700 1.200 5.300l3.900-3z"/><path fill="#EA4335" d="M12 4.700c2.300 0 3.800 1 4.700 1.800l3.400-3.300C18 1.200 15.200 0 12 0 7.300 0 3.200 2.700 1.200 6.700l3.900 3c1-2.900 3.700-5 6.900-5z"/></svg>Continue with Google</button>
+      <a class="suelto" href="#/checkout" id="l-invitado">Continue as a guest</a>
+      <p class="suave chico">Preview. Nothing is sent or verified: your email stays in this browser, and Google opens a sample account.</p>
+    </div>
+    <div id="l-dentro" hidden>
+      <p class="saludo">Welcome.</p>
+      <p id="l-quien"></p>
+      <a class="mas" href="#/stay">My stay</a>
+      <a class="mas linea" href="#/collection">View the collection</a>
+      <button class="suelto" type="button" id="l-salir">Log out</button>
+    </div>
+  </div>
+  <div class="l-foto"><img src="fotos/v/ed-auto.jpg" alt="Woman stepping out of a black car at night"></div>
+</section>
+
+<!-- pago de muestra -->
+<section class="vista" data-ruta="checkout" hidden aria-labelledby="t-checkout">
+  <h1 class="v-titulo" id="t-checkout" tabindex="-1">Deposit</h1>
+  <form class="pago" id="forma" novalidate>
+    <div class="p-datos">
+      <h2>Your details</h2>
+      <div class="campos">
+        <div><label for="f-nombre">Name</label><input id="f-nombre" autocomplete="name"></div>
+        <div><label for="f-correo">Email</label><input id="f-correo" type="email" autocomplete="email" inputmode="email"></div>
         <div><label for="f-fecha">Arriving, if you know</label><input id="f-fecha" type="date"></div>
-        <div><span class="rotulo" id="r-personas">Guests</span><div class="grupo" role="group" aria-labelledby="r-personas"><button type="button" id="menos" aria-label="One guest fewer">−</button><output id="personas">4</output><button type="button" id="suma" aria-label="One guest more">+</button></div></div>
-        <details><summary>Add a note</summary><div>
-          <label for="f-motivo">The occasion</label><select id="f-motivo"><option value="">No occasion needed</option><option>A birthday</option><option>A bachelor or bachelorette weekend</option><option>An anniversary or a proposal</option><option>Time with the family</option><option>A company retreat</option></select>
-          <label for="f-nota">Anything we should know</label><textarea id="f-nota" rows="2"></textarea>
-        </div></details>
+        <div><label for="f-motivo">Occasion</label><select id="f-motivo"><option value="">No occasion needed</option><option>A birthday</option><option>A bachelor or bachelorette weekend</option><option>An anniversary or a proposal</option><option>Time with the family</option><option>A company retreat</option></select></div>
+        <div class="ancho2"><label for="f-nota">Anything we should know</label><textarea id="f-nota" rows="1"></textarea></div>
       </div>
+      <h2>Payment</h2>
+      <p class="muestra">Preview only. No card is asked for and nothing is charged.</p>
+      <div class="tarjeta" aria-hidden="true"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span>4242 4242 4242 4242</span><small id="t-nombre">Your name</small><small>12 / 30</small></div>
     </div>
-    <div class="cuerpo p2">
-      <p class="muestra">Preview only. This checkout is a demonstration: no card is asked for and nothing is charged.</p>
-      <div class="tarjeta" aria-hidden="true"><svg viewBox="0 0 173.9 184.9"><use href="#imagotipo"/></svg><span>4242 4242 4242 4242</span><small id="t-nombre"></small><small>12 / 30</small></div>
-      <dl class="cuentas" id="resumen"></dl>
-    </div>
-    <div class="cuerpo p3">
-      <p class="lema">Your deposit is in. The evening is yours.</p>
-      <div class="recibo"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><p class="sello">Preview receipt. No payment was taken.</p><dl class="cuentas" id="recibo"></dl></div>
-    </div>
-    <div class="envio">
-      <dl class="cuentas p1" id="totales"></dl>
-      <p class="aviso" id="aviso" role="status"></p>
-      <button class="mas" type="submit" id="pagar"><span id="pagar-texto"></span></button>
-      <p class="otras p1">Sample prices in US dollars.</p>
-      <p class="otras p2">The balance is paid when you arrive.</p>
-      <p class="otras p3"><button type="button" id="correo">Send by email instead</button><button type="button" id="listo">Done</button></p>
-    </div>
+    <div class="p-resumen"><h2>Summary</h2><ul class="minis" id="minis"></ul><dl class="cuentas" id="resumen"></dl></div>
+    <div class="fondo"><p class="error" id="aviso" role="alert"></p><dl><dt>Deposit today</dt><dd id="p-deposito"></dd></dl><button class="mas" type="submit" id="pagar"><span id="pagar-texto">Pay</span></button></div>
   </form>
-</dialog>
+</section>
+
+<!-- comprobante de muestra -->
+<section class="vista" data-ruta="receipt" hidden aria-labelledby="t-receipt">
+  <div class="gracias">
+    <h1 id="t-receipt" tabindex="-1">The evening is yours.</h1>
+    <p>Send us this receipt on WhatsApp and your concierge takes it from there.</p>
+    <div class="recibo"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><p class="sello">Preview receipt. No payment was taken.</p><dl class="cuentas" id="recibo"></dl></div>
+    <button class="mas" type="button" id="r-whatsapp">Send receipt on WhatsApp</button>
+    <button class="mas linea" type="button" id="r-correo">Send by email</button>
+    <button class="suelto" type="button" id="r-listo">Done</button>
+  </div>
+</section>
 
 <script>
 /* ===== CONTACTO DE MARQUIS =====
@@ -592,143 +816,199 @@ footer .marca svg{height:3.4em}
 const WHATSAPP = '17864436990';
 const CORREO = 'info@grupomonarc.com';
 
-/* clave: [nombre, que es, foto, precio en USD, true si es por persona]
+/* clave: nombre, que es, precio en USD, unidad (day, guest o vacia), categoria. Foto: fotos/v/clave.jpg
    PRECIOS DE MUESTRA: cambiar por los reales antes de vender */
 const PLAN = {
-  cadillac:['Cadillac Escalade','Black, with driver','cadillac-entrada',450], explorer:['Ford Explorer','White, with driver','explorer-frente',280], concierge:['Your concierge','In Cartagena','cartagena',200],
-  carmen:['Carmen','Dinner, Walled City','mesa',140,true], celele:['Celele','Dinner, Getsemaní','mesa',130,true], alma:['Alma','Dinner, Casa San Agustín','mesa',120,true], lobo:['Lobo de Mar','Dinner, Centro','mesa',110,true], tropical:['Salón Tropical','Dinner, Getsemaní','mesa',100,true],
-  movida:['La Movida','Night out, Walled City','noche',600], conao:['Patio Conao','Night out, Cartagena','noche',500], apogeo:['Apogeo','Night out, rooftop','noche',350],
-  makani:['Makani','Beach club, Tierra Bomba','orilla',95,true], apple:['Blue Apple Beach','Beach club, Tierra Bomba','orilla',85,true], bora:['Bora Bora','Beach club, Rosario Islands','orilla',140,true], capri:['Capri','Beach club, Rosario Islands','orilla',170,true], sabai:['Sabai','Beach club, Barú','orilla',80,true],
-  yate:['The long lunch','Two-deck yacht','yate-perfil',3800], lancha:['The quiet deck','Day boat','yate-cubierta',1600], proa:['The bow','Classic yacht','yate-proa',2400], rapido:['The fast one','Speed yacht','yate-estela',2100],
-  isla:['Private island','For the day','isla-aerea',6500], nadar:['Swim stop','From the boat','yate-ancla',150], cubierta:['Sunset on deck','On the water','yate-atardecer',350], arena:['A beach for two','Just the two of you','isla-playa',420], arrecife:['Island hopping','By boat','isla-arrecife',900], cena:['Candlelit dinner','On the sand','cena-arena',680]
+  isla:['Private island','Only your people',6500,'day','Islands'],
+  carmen:['Carmen','Walled City',140,'guest','Dinner'],
+  cadillac:['Cadillac Escalade','Black, with driver',450,'day','Cars'],
+  nadar:['Swim stop','From the boat',150,'','On the water'],
+  yate:['The long lunch','Two-deck yacht',3800,'day','On the water'],
+  movida:['La Movida','Table, Walled City',600,'','Nights'],
+  makani:['Makani','Tierra Bomba',95,'guest','Beach clubs'],
+  celele:['Celele','Getsemaní',130,'guest','Dinner'],
+  proa:['The bow','Classic yacht',2400,'day','On the water'],
+  conao:['Patio Conao','Table, Cartagena',500,'','Nights'],
+  explorer:['Ford Explorer','White, with driver',280,'day','Cars'],
+  cubierta:['Sunset on deck','On the water',350,'','On the water'],
+  lobo:['Lobo de Mar','Centro',110,'guest','Dinner'],
+  capri:['Capri','Rosario Islands',170,'guest','Beach clubs'],
+  arena:['A beach for two','Just the two of you',420,'','Islands'],
+  lancha:['The quiet deck','Day boat',1600,'day','On the water'],
+  tropical:['Salón Tropical','Getsemaní',100,'guest','Dinner'],
+  apogeo:['Apogeo','Table, rooftop',350,'','Nights'],
+  bora:['Bora Bora','Rosario Islands',140,'guest','Beach clubs'],
+  concierge:['Your concierge','In Cartagena',200,'day','Cars'],
+  rapido:['The fast one','Speed yacht',2100,'day','On the water'],
+  alma:['Alma','Casa San Agustín',120,'guest','Dinner'],
+  apple:['Blue Apple Beach','Tierra Bomba',85,'guest','Beach clubs'],
+  arrecife:['Island hopping','By boat',900,'day','Islands'],
+  cena:['Candlelit dinner','On the sand, for two',680,'','Dinner'],
+  sabai:['Sabai','Barú',80,'guest','Beach clubs']
 };
-const SUGERIDOS = ['isla','yate','cadillac','cena'];
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const entre = (n,a=0,b=1) => Math.min(b,Math.max(a,n));
 const icono = (c,d) => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${d}"/></svg>`;
 const signo = icono('no','M12 4v16M4 12h16') + icono('si','M4 12.5l5.5 5.5L20 7');
 
-/* ---------- mi estancia ---------- */
-let elegido = new Set(), personas = 4;
-try { const g = JSON.parse(localStorage.getItem('marquis_estancia')); if (g) { elegido = new Set(g.e.filter(k => PLAN[k])); personas = g.p || 4; } } catch {}
-const panel = $('#estancia'), nota = $('#nota');
-const usd = n => '$' + Math.round(n).toLocaleString('en-US');
-const precio = k => PLAN[k][3]*(PLAN[k][4] ? personas : 1);
-const total = () => [...elegido].reduce((t,k) => t + precio(k), 0);
-const deposito = () => total()/2;
-const mini = k => `fotos/mini/${PLAN[k][2]}.jpg`;
+/* ---------- datos guardados en este navegador ---------- */
+const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const guarda = (k,v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const elegido = new Map((lee('marquis_stay') || []).filter(([k,n]) => PLAN[k] && n > 0));
+let cuentaDe = lee('marquis_cuenta');
+const cruz = icono('','M12 3v18M3 12h18');
+const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
+const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
+const foto = k => `fotos/v/${k}.jpg`;
+const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
+const unidad = (k,n) => PLAN[k][3] ? `${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
+const precio = k => PLAN[k][2]*elegido.get(k);
+const total = () => [...elegido.keys()].reduce((t,k) => t + precio(k), 0);
+
+/* ---------- botones de agregar del recorrido ---------- */
 $$('.mas[data-plan]').forEach(b => { b.dataset.texto = b.textContent.trim(); b.insertAdjacentHTML('beforeend', signo); });
 $$('.lista button,.lugares button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="estado">${signo}<i style="font-style:normal"></i></em>`));
 
-let pedidoN = '';
-const fechaLarga = d => d.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function mensaje(){
-  const v = id => $(id).value.trim(), l = ['PREVIEW RECEIPT (no payment was taken)', 'No. ' + pedidoN, ''];
-  l.push(`Hello, Marquis. This is ${v('#f-nombre')}. Here is the receipt for my stay in Cartagena.`, '');
-  l.push(...[...elegido].map(k => `• ${PLAN[k][0]} (${PLAN[k][1]}): ${usd(precio(k))}`), '');
-  l.push('Total: ' + usd(total()) + ' USD', 'Deposit, 50%: ' + usd(deposito()) + ' USD', 'Balance on arrival: ' + usd(total() - deposito()) + ' USD', '');
-  if (v('#f-fecha')) l.push('Arriving: ' + fechaLarga(new Date(v('#f-fecha') + 'T12:00')));
-  l.push('Guests: ' + personas);
-  if (v('#f-motivo')) l.push('The occasion: ' + v('#f-motivo'));
-  if (v('#f-nota')) l.push('Also: ' + v('#f-nota'));
-  return l.join('\n');
+/* ---------- coleccion ---------- */
+const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Add ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p><p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p><button class="cruz" type="button" data-tallas aria-label="Add ${PLAN[k][0]}">${cruz}</button></article>`;
+const CATS = ['View all', ...new Set(Object.values(PLAN).map(v => v[4]))]; let cat = 'View all';
+$('#cats').innerHTML = CATS.map(c => `<button type="button" data-cat="${c}">${c}</button>`).join('');
+$('#m-cats').innerHTML = CATS.map(c => `<li><a href="#/collection" data-cat="${c}">${c}</a></li>`).join('');
+function coleccion(){
+  const q = $('#busca').value.trim().toLowerCase();
+  const l = Object.keys(PLAN).filter(k => (cat === 'View all' || PLAN[k][4] === cat) && (!q || PLAN[k].join(' ').toLowerCase().includes(q)));
+  $('#rejilla').innerHTML = l.map(pieza).join(''); $('#nada').hidden = l.length > 0;
+  $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
-const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
-let paso = 1;
-function irA(n){
-  paso = n; $('#forma').dataset.paso = n; $('#aviso').textContent = '';
-  $('#estancia-titulo').textContent = ['','My stay','Deposit','Thank you'][n];
-  const lineas = [...elegido].map(k => `<dt>${PLAN[k][0]}</dt><dd>${usd(precio(k))}</dd>`).join(''), raya = '<div class="raya"></div>';
-  const cierre = `<dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(deposito())}</dd><dt>Balance on arrival</dt><dd>${usd(total() - deposito())}</dd>`;
-  $('#t-nombre').textContent = $('#f-nombre').value.trim();
-  if (n === 2) $('#resumen').innerHTML = lineas + raya + cierre;
-  if (n === 3) $('#recibo').innerHTML = `<dt>Receipt</dt><dd>${pedidoN}</dd><dt>Guest</dt><dd>${limpio($('#f-nombre').value.trim())}</dd>` + raya + lineas + raya + cierre;
-  boton(); $$('.cuerpo').forEach(c => c.scrollTop = 0); if (panel.open && n > 1) $('#estancia-titulo').focus({preventScroll:true});
+$('#busca').addEventListener('input', () => { if ($('#busca').value) cat = 'View all'; coleccion(); });
+/* las opciones se abren sobre la foto */
+function tallas(p){
+  const k = p.dataset.k, u = PLAN[k][3], abierta = p.querySelector('.tallas');
+  $$('.tallas').forEach(t => t.remove()); if (abierta) return;
+  if (!u) return agregar(k, 1);
+  const ops = u === 'guest' ? [2,4,6,8,10] : [1,2,3,5,7];
+  p.querySelector('.p-foto').insertAdjacentHTML('beforeend', `<div class="tallas" role="group" aria-label="How many ${u}s"><p>${u === 'guest' ? 'Guests' : 'Days'}</p>${ops.map(n => `<button type="button" data-n="${n}" aria-label="${n} ${u}${n > 1 ? 's' : ''}">${n}</button>`).join('')}<button type="button" data-tallas data-cerrar-t class="suave">Close</button></div>`);
+  p.querySelector('.tallas [data-n]').focus({preventScroll:true});
 }
-function boton(){
-  $('#pagar-texto').textContent = paso === 3 ? 'Send receipt on WhatsApp' : paso === 2 ? `Pay ${usd(deposito())}` : elegido.size ? `Continue with ${usd(deposito())}` : 'Add something to begin';
+
+/* ---------- agregar, quitar, avisar ---------- */
+let reloj = 0, deshacer = null;
+const callar = () => { $('#agregado').classList.remove('ver'); clearTimeout(reloj); };
+function avisar(k, n, puesto){
+  $('#a-foto').src = foto(k); $('#a-nombre').textContent = PLAN[k][0]; $('#a-unidad').textContent = unidad(k,n); $('#a-precio').textContent = usd(PLAN[k][2]*n);
+  $('#a-que').textContent = puesto ? 'Added to your stay' : 'Removed'; $('#a-ver').hidden = !puesto; $('#a-deshacer').hidden = puesto;
+  $('#a-ver').textContent = `View stay (${elegido.size})`; deshacer = puesto ? null : [k,n];
+  const a = $('#agregado'); a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver'); clearTimeout(reloj); reloj = setTimeout(callar, 5200);
+  const b = $('#cuenta'); b.classList.remove('late'); void b.offsetWidth; b.classList.add('late'); $('#barra').classList.remove('baja');
 }
+function agregar(k, n){ elegido.set(k, n); pintar(); avisar(k, n, true); }
+function quitar(k){ const n = elegido.get(k); elegido.delete(k); pintar(); avisar(k, n, false); }
+$('#a-cerrar').onclick = callar;
+$('#a-deshacer').onclick = () => { if (deshacer) { elegido.set(...deshacer); pintar(); callar(); } };
+
 function pintar(){
+  guarda('marquis_stay', [...elegido]); const n = elegido.size;
   $$('[data-plan]').forEach(b => {
     const si = elegido.has(b.dataset.plan); b.setAttribute('aria-pressed', si);
     if (b.dataset.texto) b.firstChild.textContent = si ? 'Added' : b.dataset.texto;
     const e = b.querySelector('.estado i'); if (e) e.textContent = si ? 'Added' : 'Add';
   });
-  const n = elegido.size, fila = (k,b) => `<li><img src="${mini(k)}" alt=""><div><b>${PLAN[k][0]}</b><span>${PLAN[k][1]}${PLAN[k][4] ? `<br>${usd(PLAN[k][3])} × ${personas} ${personas > 1 ? 'guests' : 'guest'}` : ''}</span></div><div class="der"><strong>${usd(precio(k))}</strong>${b}</div></li>`;
-  $('#totales').innerHTML = n ? `<dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit today, 50%</dt><dd class="fuerte">${usd(deposito())}</dd>` : '';
-  boton();
-  $('#cuenta').textContent = n; $('#personas').textContent = personas;
-  $('#vacia').hidden = n > 0; $('#seguir').hidden = !n;
-  $('#cosas').innerHTML = n ? [...elegido].map(k => fila(k, `<button type="button" class="quita" data-quita="${k}" aria-label="Remove ${PLAN[k][0]}">Remove</button>`)).join('')
-    : SUGERIDOS.map(k => fila(k, `<button type="button" class="pone" data-pone="${k}" aria-label="Add ${PLAN[k][0]}">Add</button>`)).join('');
-  $('#final').textContent = n ? `Review my stay, ${usd(total())}` : 'Plan my stay';
-  $('#pagar').setAttribute('aria-disabled', !n);
-  try { localStorage.setItem('marquis_estancia', JSON.stringify({e:[...elegido], p:personas})); } catch {}
+  $('#cuenta').textContent = n; $('#bolsa').setAttribute('aria-label', `My stay, ${n} item${n === 1 ? '' : 's'}`);
+  $('#t-stay').textContent = `Stay (${n})`; $('#vacio').hidden = n > 0; $('#fondo-stay').hidden = !n;
+  $('#cosas').innerHTML = [...elegido].map(([k,c]) => `<li data-k="${k}"><div class="p-foto"><img src="${foto(k)}" alt=""></div><div class="b-info"><h2>${PLAN[k][0]}</h2><button class="quita" type="button" data-quita aria-label="Remove ${PLAN[k][0]}">&times;</button><span class="que suave">${PLAN[k][1]}</span><strong>${usd(precio(k))}</strong>${PLAN[k][3] ? `<div class="cuanto"><button type="button" data-paso="-1" aria-label="Fewer" ${c < 2 ? 'disabled' : ''}>&minus;</button><span>${unidad(k,c)}</span><button type="button" data-paso="1" aria-label="More">+</button></div>` : ''}</div></li>`).join('');
+  $('#sugeridos').innerHTML = Object.keys(PLAN).filter(k => !elegido.has(k)).slice(0,6).map(pieza).join('');
+  $('#b-total').textContent = usd(total()); $('#b-deposito').textContent = $('#p-deposito').textContent = usd(total()/2);
+  $('#minis').innerHTML = [...elegido.keys()].map(k => `<li><img src="${foto(k)}" alt="${PLAN[k][0]}"></li>`).join('');
+  $('#resumen').innerHTML = cuentas(); $('#final').textContent = n ? `Review my stay (${n})` : 'View the collection'; $('#final').href = n ? '#/stay' : '#/collection';
 }
-let reloj = 0, deshacer = null;
-function avisar(k, puesto){
-  $('#nota-foto').src = mini(k); $('#nota-nombre').textContent = PLAN[k][0];
-  $('#nota-que').textContent = puesto ? 'Added to your stay' : 'Removed from your stay';
-  $('#nota-precio').textContent = usd(precio(k)); $('#nota-total').textContent = usd(total());
-  $('#nota-accion').textContent = puesto ? 'View' : 'Undo'; deshacer = puesto ? null : k;
-  nota.classList.add('ver'); clearTimeout(reloj); reloj = setTimeout(() => nota.classList.remove('ver'), 5200);
+const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}, ${unidad(k,c).toLowerCase()}</dt><dd>${usd(precio(k))}</dd>`).join('') + `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>`;
+
+/* ---------- vistas: #/collection, #/stay, #/login, #/checkout, #/receipt ---------- */
+const raiz = document.documentElement, principal = $('#inicio-pagina'), rutas = $$('.vista'); let vista = '', trasSesion = '', pedidoN = '';
+function ruta(){
+  let v = location.hash.startsWith('#/') ? location.hash.slice(2) : '';
+  if (!rutas.some(x => x.dataset.ruta === v)) v = '';
+  if (v === 'checkout' && !elegido.size) v = 'stay';
+  if (v === 'receipt' && !pedidoN) v = 'stay';
+  if (v === vista) return; vista = v;
+  rutas.forEach(x => x.hidden = x.dataset.ruta !== v); raiz.classList.toggle('en-vista', !!v); document.body.dataset.vista = v; principal.inert = !!v;
+  $$('.tallas').forEach(t => t.remove()); $('#barra').classList.remove('baja'); if (v === 'stay') callar();
+  if (v === 'checkout') { $('#f-correo').value ||= cuentaDe?.correo || ''; $('#aviso').textContent = ''; }
+  if (v) { const s = rutas.find(x => x.dataset.ruta === v); s.scrollTop = 0; s.querySelector('h1').focus({preventScroll:true}); }
+  document.title = (v ? {collection:'Collection',stay:'My stay',login:'Log in',checkout:'Deposit',receipt:'Receipt'}[v] + ' · ' : '') + 'Marquis Hospitality';
+  mover();
 }
-/* la foto viaja del boton al contador */
-function volar(k, desde){
-  const b = $('.pedir'), salto = () => b.animate([{scale:1},{scale:1.1},{scale:1}], {duration:380, easing:'ease-out'});
-  if (quieto) return;
-  const a = desde.getBoundingClientRect(), z = b.getBoundingClientRect(), im = new Image(); im.src = mini(k); im.alt = ''; im.className = 'vuela'; document.body.append(im);
-  const x0 = a.left + a.width/2 - 48, y0 = a.top + a.height/2 - 48, x1 = z.right - 70, y1 = z.top + z.height/2 - 48;
-  im.animate([
-    {transform:`translate(${x0}px,${y0}px) scale(.4)`, opacity:0},
-    {transform:`translate(${x0}px,${y0 - 46}px) scale(1.1)`, opacity:1, offset:.28},
-    {transform:`translate(${x1}px,${y1}px) scale(.22)`, opacity:.9}
-  ], {duration:850, easing:'cubic-bezier(.5,0,.2,1)'}).onfinish = () => { im.remove(); salto(); };
-}
-function cambiar(k, desde){
-  const puesto = !elegido.has(k); puesto ? elegido.add(k) : elegido.delete(k); $('#aviso').textContent = ''; pintar();
-  if (!panel.open) { if (puesto && desde) volar(k, desde); avisar(k, puesto); }
-}
-const abrir = () => { nota.classList.remove('ver'); panel.classList.remove('sale'); if (!panel.open) { irA(1); panel.showModal(); } };
-const cerrar = () => { if ($('#forma').classList.contains('pagando')) return; if (paso === 3) { elegido.clear(); pintar(); } if (quieto) return panel.close(); panel.classList.add('sale'); setTimeout(() => { panel.close(); panel.classList.remove('sale'); }, 270); };
+addEventListener('hashchange', ruta);
+/* ---------- menu ---------- */
+const menu = si => { raiz.classList.toggle('con-menu', si); $('#menu').inert = !si; $('#abre-menu').setAttribute('aria-expanded', si); (si ? $('#cierra-menu') : $('#abre-menu')).focus({preventScroll:true}); };
+$('#abre-menu').onclick = () => menu(true); $('#cierra-menu').onclick = $('#velo').onclick = () => menu(false);
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (raiz.classList.contains('con-menu')) menu(false); else if ($('.tallas')) $$('.tallas').forEach(t => t.remove()); });
+
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-plan],[data-abre],[data-quita],[data-pone]'); if (!t) return;
-  const d = t.dataset;
-  if ('abre' in d) return abrir();
-  cambiar(d.plan || d.quita || d.pone, t);
-  if (d.quita || d.pone) ($('#cosas button') || $('#cerrar')).focus({preventScroll:true});
+  const a = e.target.closest('a[href^="#/"]');
+  if (a) {
+    e.preventDefault(); if (raiz.classList.contains('con-menu')) menu(false); callar();
+    const h = a.getAttribute('href');
+    if (a.dataset.cat) { cat = a.dataset.cat; $('#busca').value = ''; coleccion(); }
+    trasSesion = ''; if (h === '#/checkout' && a.id !== 'l-invitado' && !cuentaDe) { trasSesion = 'checkout'; return ir('#/login'); }
+    if (h === '#/') { if (!vista) scrollTo({top:0, behavior:quieto ? 'auto' : 'smooth'}); return ir(''); }
+    ir(h); if (a.id === 'buscar-enlace') $('#busca').focus(); return;
+  }
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.plan) return elegido.has(d.plan) ? quitar(d.plan) : agregar(d.plan, inicial(d.plan));
+  if (d.cat) { cat = d.cat; $('#busca').value = ''; coleccion(); const v = b.closest('.vista'); v.scrollTo({top:0}); b.scrollIntoView({inline:'center', block:'nearest'}); return; }
+  if ('tallas' in d) return tallas(b.closest('.pieza'));
+  if (d.n) { const p = b.closest('.pieza'); b.closest('.tallas').remove(); return agregar(p.dataset.k, +d.n); }
+  if ('quita' in d) { quitar(b.closest('li').dataset.k); return $('#t-stay').focus({preventScroll:true}); }
+  if (d.paso) { const k = b.closest('li').dataset.k, m = Math.max(1, Math.min(60, elegido.get(k) + +d.paso)); elegido.set(k, m); pintar(); const x = $(`#cosas [data-k="${k}"] [data-paso="${d.paso}"]`); if (!x.disabled) x.focus({preventScroll:true}); }
 });
-$('#cerrar').onclick = $('#seguir').onclick = cerrar;
-panel.addEventListener('click', e => { if (e.target === panel) cerrar(); });
-panel.addEventListener('cancel', e => { e.preventDefault(); cerrar(); });
-$('#nota-accion').onclick = () => deshacer ? cambiar(deshacer) : abrir();
-$('#menos').onclick = () => { personas = Math.max(1, personas - 1); pintar(); };
-$('#suma').onclick = () => { personas = Math.min(99, personas + 1); pintar(); };
-$('#forma').addEventListener('input', () => { $('#aviso').textContent = ''; });
-{ const h = new Date(); h.setMinutes(h.getMinutes() - h.getTimezoneOffset()); $('#f-fecha').min = h.toISOString().slice(0,10); }
-function falta(){
-  const di = (t,el) => { $('#aviso').textContent = t; el.focus(); return true; }, f = $('#f-fecha');
-  if (!elegido.size) return di('Add at least one thing first.', $('#cosas button'));
-  if (!$('#f-nombre').value.trim()) return di('Tell us your name, so we know who to write back to.', $('#f-nombre'));
-  if (f.value && f.value < f.min) return di('That day has already passed. Choose another.', f);
+/* al volver al recorrido no se pierde el lugar */
+function ir(h){ if (h) location.hash = h; else { history.pushState(null, '', location.pathname + location.search); ruta(); } }
+addEventListener('popstate', ruta);
+
+/* ---------- inicio de sesion DE MUESTRA: no verifica ni envia nada. Aqui se conecta el real ---------- */
+const correoOk = t => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t);
+function sesion(){
+  $$('[data-cuenta]').forEach(a => a.textContent = cuentaDe ? 'Account' : 'Log in');
+  $('#l-fuera').hidden = !!cuentaDe; $('#l-dentro').hidden = !cuentaDe; if (cuentaDe) $('#l-quien').textContent = cuentaDe.google ? 'Sample account. Google is not connected yet.' : cuentaDe.correo;
+}
+function entrar(c){ cuentaDe = c; guarda('marquis_cuenta', c); sesion(); if (trasSesion) { const t = trasSesion; trasSesion = ''; ir('#/' + t); } else $('.partida').scrollTop = 0; }
+$('#f-login').addEventListener('submit', e => { e.preventDefault(); const c = $('#l-correo').value.trim(); if (!correoOk(c)) { $('#l-error').textContent = 'Write a full email, like anna@mail.com.'; $('#l-correo').focus(); return; } $('#l-error').textContent = ''; entrar({correo:c}); });
+$('#l-google').onclick = () => entrar({google:true, correo:''});
+$('#l-salir').onclick = () => { entrar(null); $('#l-correo').value = $('#f-correo').value = ''; };
+
+/* ---------- pago DE MUESTRA: no pide tarjeta ni cobra. Aqui se conecta la pasarela real ---------- */
+const v = id => $(id).value.trim();
+function mensaje(){
+  const l = ['PREVIEW RECEIPT (no payment was taken)', 'No. ' + pedidoN, '', `Hello, Marquis. This is ${v('#f-nombre')}. Here is the receipt for my stay in Cartagena.`, ''];
+  l.push(...[...elegido].map(([k,c]) => `• ${PLAN[k][0]}, ${PLAN[k][1]} (${unidad(k,c).toLowerCase()}): ${usd(precio(k))}`), '');
+  l.push('Total: ' + usd(total()), 'Deposit, 50%: ' + usd(total()/2), 'Balance on arrival: ' + usd(total()/2), '');
+  if (v('#f-fecha')) l.push('Arriving: ' + new Date(v('#f-fecha') + 'T12:00').toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  l.push('Email: ' + v('#f-correo'));
+  if (v('#f-motivo')) l.push('The occasion: ' + v('#f-motivo'));
+  if (v('#f-nota')) l.push('Also: ' + v('#f-nota'));
+  return l.join('\n');
 }
 const enviar = () => window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`, '_blank', 'noopener');
-/* PASARELA DE MUESTRA: no pide tarjeta ni cobra. Aqui se conecta la real (Stripe, Wompi, etc.) */
+{ const h = new Date(); h.setMinutes(h.getMinutes() - h.getTimezoneOffset()); $('#f-fecha').min = h.toISOString().slice(0,10); }
+$('#forma').addEventListener('input', () => { $('#aviso').textContent = ''; $('#t-nombre').textContent = v('#f-nombre') || 'Your name'; });
 $('#forma').addEventListener('submit', e => {
   e.preventDefault(); const f = $('#forma'); if (f.classList.contains('pagando')) return;
-  if (paso === 3) return enviar();
-  if (falta()) return;
-  if (paso === 1) return irA(2);
+  const falta = (t,c) => { $('#aviso').textContent = t; $(c).focus(); };
+  if (!v('#f-nombre')) return falta('Tell us your name.', '#f-nombre');
+  if (!correoOk(v('#f-correo'))) return falta('Write a full email, like anna@mail.com.', '#f-correo');
+  if (v('#f-fecha') && v('#f-fecha') < $('#f-fecha').min) return falta('That day has already passed.', '#f-fecha');
   f.classList.add('pagando'); $('#pagar-texto').textContent = 'One moment';
   setTimeout(() => {
-    f.classList.remove('pagando'); pedidoN = 'PREVIEW-' + String(Date.now()).slice(-5);
-    irA(3); enviar(); $('#aviso').textContent = 'WhatsApp opens with your receipt. If it didn’t, tap below.';
+    f.classList.remove('pagando'); $('#pagar-texto').textContent = 'Pay'; pedidoN = 'PREVIEW-' + String(Date.now()).slice(-5);
+    $('#recibo').innerHTML = `<dt>Receipt</dt><dd>${pedidoN}</dd><dt>Guest</dt><dd>${limpio(v('#f-nombre'))}</dd><div class="raya"></div>` + cuentas();
+    ir('#/receipt'); enviar();
   }, 1700);
 });
-$('#atras').onclick = () => { if (!$('#forma').classList.contains('pagando')) irA(1); };
-$('#listo').onclick = cerrar;
-$('#correo').onclick = () => { location.href = `mailto:${CORREO}?subject=${encodeURIComponent('My stay in Cartagena, ' + pedidoN)}&body=${encodeURIComponent(mensaje())}`; };
+$('#r-whatsapp').onclick = enviar;
+$('#r-correo').onclick = () => { location.href = `mailto:${CORREO}?subject=${encodeURIComponent('My stay in Cartagena, ' + pedidoN)}&body=${encodeURIComponent(mensaje())}`; };
+$('#r-listo').onclick = () => { elegido.clear(); pedidoN = ''; pintar(); ir(''); };
 
 /* ---------- visor de antojos ---------- */
 const vistas = $$('#visor img');
@@ -778,8 +1058,8 @@ function cuadro(){
   partes.forEach(s => {
     const r = s.getBoundingClientRect(); if (r.top < alto*.6) luz = s; if (r.top < 40) arriba = s;
   });
-  if (document.body.dataset.luz !== luz.dataset.luz) document.body.dataset.luz = luz.dataset.luz;
-  $('#barra').classList.toggle('oscura', arriba.dataset.barra === 'oscura');
+  { const l = vista ? 'isla' : luz.dataset.luz; if (document.body.dataset.luz !== l) document.body.dataset.luz = l; }
+  $('#barra').classList.toggle('oscura', !!vista || arriba.dataset.barra === 'oscura'); $('#barra').classList.toggle('lisa', !!vista || arriba.dataset.barra === 'oscura' || 'lisa' in arriba.dataset);
   if (quieto) { dibujar(0); $('#isla').style.setProperty('--abre','0%'); return; }
 
   const po = $('.portada'), p = avance(po);
@@ -797,9 +1077,9 @@ function cuadro(){
   const ab = entre((q - .66)/.22); is.style.setProperty('--abre', ab*ab*120 + '%'); is.style.setProperty('--s', entre((q - .6)/.08)); is.style.setProperty('--q', entre((q - .78)/.08)); $('#dos').classList.toggle('ver', q > .78);
 }
 let antes = scrollY;
-addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - antes) > 6) { $('#barra').classList.toggle('baja', y > antes && y > 120); antes = y; } mover(); }, {passive:true}); addEventListener('resize', medir); addEventListener('load', medir);
+addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - antes) > 6) { $('#barra').classList.toggle('baja', !vista && y > antes && y > 120); antes = y; } mover(); }, {passive:true}); addEventListener('resize', medir); addEventListener('load', medir);
 if (document.fonts) document.fonts.ready.then(medir);
-pintar(); medir();
+coleccion(); pintar(); sesion(); medir(); ruta();
 </script>
 </body>
 </html>
