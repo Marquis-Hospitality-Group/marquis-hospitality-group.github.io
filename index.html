@@ -19,6 +19,11 @@
 <meta name="twitter:image" content="https://begrowteam.github.io/marquis-hospitality/fotos/portada-link-azul.jpg">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B1230">
+<script>
+/* si una foto falla por la red, se vuelve a pedir hasta 4 veces */
+addEventListener('error', e => { const i = e.target; if (!i || i.tagName !== 'IMG') return; const n = +(i.dataset.r || 0) + 1; if (n > 4) return; i.dataset.r = n; const u = i.getAttribute('src').split('?')[0]; setTimeout(() => { if (i.getAttribute('src').split('?')[0] === u) i.src = u + '?r=' + n; }, 500*n); }, true);
+</script>
+<link rel="preload" as="image" href="fotos/portada.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300..700&family=Cinzel:wght@400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
@@ -739,7 +744,7 @@ function cargarIsla(){
   if (cargada) return; cargada = true;
   /* primero uno de cada ocho, luego el resto: siempre hay algo que mostrar */
   const orden = [...Array(N).keys()].sort((a,b) => (a%8 ? 1 : 0) - (b%8 ? 1 : 0) || a - b);
-  orden.forEach(i => { const im = new Image(); im.onload = () => { cuadros[i] = im; ultimo = -1; mover(); }; im.src = `isla/${String(i+1).padStart(3,'0')}.jpg`; });
+  orden.forEach(i => { const im = new Image(); im.onload = () => { cuadros[i] = im; ultimo = -1; mover(); }; const u = `isla/${String(i+1).padStart(3,'0')}.jpg`; let n = 0; im.onerror = () => { if (n++ < 3) setTimeout(() => im.src = u + '?r=' + n, 600*n); }; im.src = u; });
 }
 function dibujar(i){
   let k = i; for (let d = 0; d < N && !cuadros[k]; d++) k = cuadros[i-d] ? i-d : cuadros[i+d] ? i+d : k;
