@@ -184,6 +184,16 @@ function casaPinta(){
   rvCaja().querySelector('#rv-aviso').textContent = c.r && c.cupo < R.pax ? c.falta + '.' : '';
   pon('#rv-fondo', `<p class="rv-res"><b>Patio Corao</b>${c.falta || c.linea}</p>${ya ? '<button class="suelto rv-quita" type="button" data-rv="quitar">Remove</button>' : ''}<dl><dt>Total</dt><dd>${c.falta ? '—' : usd(c.total)}</dd></dl><button class="mas" type="button" data-rv="listo" ${c.falta ? 'disabled' : ''}>${ya ? 'Update my stay' : 'Add to my stay'}</button>`);
 }
+/* la foto vuela hasta la bolsa de arriba: se ve que entra a la estancia */
+const late = () => { const b = document.querySelector('#cuenta'); b.classList.remove('late'); void b.offsetWidth; b.classList.add('late'); };
+function vuela(src, el){
+  if (quieto) return Promise.resolve(); document.querySelector('#barra').classList.remove('baja');
+  const d = document.querySelector('#cuenta').getBoundingClientRect(), r = el?.getBoundingClientRect(), ve = r && r.width && r.bottom > 90 && r.top < innerHeight - 90;
+  const w = Math.min(ve ? r.width : 240, innerWidth*.6, 300), h = w*1.3, x = ve ? Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) : innerWidth/2 - w/2, y = Math.max(80, Math.min(innerHeight - h - 100, ve ? r.top + r.height/2 - h/2 : innerHeight/2 - h/2));
+  const i = document.createElement('img'); i.src = src; i.alt = ''; i.className = 'rv-vuela'; i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; document.body.append(i);
+  const dx = d.left + d.width/2 - (x + w/2), dy = d.top + d.height/2 - (y + h/2);
+  return i.animate([{transform:'translate(0,0) scale(.92)', opacity:0}, {transform:'translate(0,0) scale(1)', opacity:1, offset:.16}, {transform:`translate(${dx*.42}px,${dy*.3}px) scale(.6)`, opacity:1, offset:.6}, {transform:`translate(${dx}px,${dy}px) scale(.05)`, opacity:.5}], {duration:1050, easing:'cubic-bezier(.45,0,.2,1)'}).finished.then(() => i.remove(), () => i.remove());
+}
 function rvVisor(paso, mover){
   let v = document.querySelector('.rv-visor'), i = mover ? (+v.dataset.i + paso + CORAO_FOTOS.length) % CORAO_FOTOS.length : paso;
   if (!v) { v = document.createElement('div'); v.className = 'rv-visor'; v.setAttribute('role','dialog'); v.setAttribute('aria-label','Photos of Patio Corao'); document.body.append(v);
@@ -209,7 +219,7 @@ function rvClic(e){
   if (que === 'listo') {
     if (casa) { const c = cuentaCasa(); if (c.falta) return; elegido.set(k, c.r*c.n); detalle[k] = {linea:c.linea, total:c.total, a:R.a, b:R.b, pax:R.pax, hab:{...R.hab}, nota:'Rooms: ' + CORAO_HAB.filter(h => R.hab[h[0]]).map(h => `${h[1]}${R.hab[h[0]] > 1 ? ' ×' + R.hab[h[0]] : ''}`).join(', ')}; }
     else { const c = cuentaComun(); if (!c.n) return; elegido.set(k, c.n); detalle[k] = {linea:c.linea, total:c.total, a:R.a, b:R.b, hora:R.hora, pax:R.pax, tipo:R.porDia ? 'dia' : ''}; }
-    const n = elegido.get(k); pintar(); rvSalir(); return avisar(k, n, true);
+    const n = elegido.get(k); b.disabled = true; return vuela(foto(k), rvCaja().querySelector(casa ? '#rv-galeria img' : '.rv-foto img')).then(() => { pintar(); late(); rvSalir(); avisar(k, n, true); });
   }
   /* carros */
   if (que === 'cuando') { R.cuando = v; return vjHoja(); }
@@ -323,7 +333,7 @@ function vjBuscar(){
 function vjAceptar(){
   const k = R.k, r = rutaDe(R.de, R.ha), precio = tarifa(k, r.m);
   elegido.set(k, 1); detalle[k] = {linea:`Ride · ${LUGARES[R.de][0]} → ${LUGARES[R.ha][0]} · ${vjCuando()}`, total:precio, tipo:'viaje', de:R.de, ha:R.ha, cuando:R.cuando, a:R.a, hora:R.hora}; pintar();
-  { const b = document.querySelector('#cuenta'); b.classList.remove('late'); void b.offsetWidth; b.classList.add('late'); }
+  vuela(foto(k), document.querySelector('#vj-hoja')).then(late);
   R.fase = 'camino'; vjHoja(); if (!vjMapa) return;
   /* los que rondaban se van; el tuyo llega por una calle cercana */
   const linea = vjCapas.linea; vjVivo++; (vjCapas.carros || []).forEach(c => c.remove()); vjCapas.carros = []; vjCapas.linea = linea;

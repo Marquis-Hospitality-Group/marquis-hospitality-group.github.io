@@ -223,3 +223,6 @@
 /* mi estancia: detalle de la reserva */
 .b-info .suelto{grid-column:1/-1;min-height:36px}
 .cuentas dt .chico{display:inline-block;text-transform:none}
+
+/* la foto que vuela a la bolsa */
+.rv-vuela{position:fixed;z-index:70;object-fit:cover;pointer-events:none;box-shadow:0 22px 60px rgba(6,12,34,.35);will-change:transform}
