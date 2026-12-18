@@ -525,6 +525,7 @@ footer .marca svg{height:3.4em}
   .cadillac .luz{-webkit-mask-image:none;mask-image:none}
 }
 </style>
+<link rel="stylesheet" href="reserva.css?v=5">
 </head>
 <body data-luz="noche">
 
@@ -648,8 +649,8 @@ footer .marca svg{height:3.4em}
 </section>
 
 <section class="puerta" data-luz="noche" data-barra="clara">
-  <img class="foto" data-vista src="fotos/v/corao.jpg" alt="Lantern-lit arches leading into a courtyard" loading="lazy">
-  <button class="punto" type="button" data-plan="corao" aria-label="Add Patio Corao"><i></i><span>Patio Corao</span></button>
+  <img class="foto" data-vista src="fotos/corao/entrada.jpg" alt="Stone doorway of Patio Corao, lit from inside" loading="lazy">
+  <button class="punto" type="button" data-plan="corao" aria-label="Book Patio Corao"><i></i><span>Patio Corao</span></button>
   <div class="p-dice"><h2>Behind the door.</h2><p>A courtyard, a few rooms, and the city gone quiet.</p><a class="mas" href="#/collection" data-cat="Hotels">View hotels</a></div>
 </section>
 
@@ -688,7 +689,7 @@ footer .marca svg{height:3.4em}
   </div>
   <div class="pasos">
     <ol>
-      <li><h3>Add what you like.</h3><p>A car, a table, an island. You see the total as you go.</p></li>
+      <li><h3>Choose your dates.</h3><p>A car, a table, a room, an island. Pick the day and you see the total as you go.</p></li>
       <li><h3>Hold it with half.</h3><p>A 50% deposit keeps the date. The rest can wait until you arrive.</p></li>
       <li><h3>We call it yours.</h3><p>Send us the receipt on WhatsApp and your concierge takes it from there.</p></li>
     </ol>
@@ -730,6 +731,12 @@ footer .marca svg{height:3.4em}
   <div class="cats" id="cats" role="group" aria-label="Categories"></div>
   <div class="rejilla" id="rejilla"></div>
   <p class="nada" id="nada" hidden>Nothing by that name. Try dinner, yacht or island.</p>
+</section>
+
+<!-- reserva: fechas, habitaciones o mapa segun lo que se abra (reserva.js) -->
+<section class="vista reserva" data-ruta="book" hidden aria-labelledby="t-book">
+  <h1 class="oculto" id="t-book" tabindex="-1">Book</h1>
+  <div id="reserva"></div>
 </section>
 
 <!-- mi estancia -->
@@ -803,6 +810,7 @@ footer .marca svg{height:3.4em}
   </div>
 </section>
 
+<script src="reserva.js?v=4"></script>
 <script>
 /* ===== CONTACTO DE MARQUIS =====
    WhatsApp con indicativo y sin signos, y correo. */
@@ -849,14 +857,17 @@ const signo = icono('no','M12 4v16M4 12h16') + icono('si','M4 12.5l5.5 5.5L20 7'
 const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const guarda = (k,v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const elegido = new Map((lee('marquis_stay') || []).filter(([k,n]) => PLAN[k] && n > 0));
+/* lo que se eligio en el motor de reservas: fechas, hora, personas, habitaciones o trayecto. linea = texto corto, total = precio si no es precio x cantidad */
+const detalle = lee('marquis_detalle') || {};
 let cuentaDe = lee('marquis_cuenta');
 const cruz = icono('','M12 3v18M3 12h18');
 const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
-const foto = k => `fotos/v/${k}.jpg`;
+const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : `fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => PLAN[k][3] ? `${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
-const precio = k => PLAN[k][2]*elegido.get(k);
+const precio = k => detalle[k]?.total ?? PLAN[k][2]*elegido.get(k);
+const linea = (k,n) => detalle[k]?.linea || unidad(k,n);
 const total = () => [...elegido.keys()].reduce((t,k) => t + precio(k), 0);
 
 /* ---------- botones de agregar del recorrido ---------- */
@@ -865,7 +876,7 @@ $$('.lista button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="e
 
 /* ---------- coleccion ---------- */
 const suma = icono('no','M12 3v18M3 12h18') + icono('si','M4 12.5l5.5 5.5L20 7');
-const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Add ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p><p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p><button class="cruz" type="button" data-tallas aria-label="Add ${PLAN[k][0]}">${suma}</button></article>`;
+const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p><p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p><button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
 const CATS = ['View all', ...new Set(Object.values(PLAN).map(v => v[4]))]; let cat = 'View all';
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-cat="${c}">${c}</button>`).join('');
 $('#m-cats').innerHTML = CATS.map(c => `<li><a href="#/collection" data-cat="${c}">${c}</a></li>`).join('');
@@ -906,48 +917,54 @@ function tallas(p){
 let reloj = 0, deshacer = null;
 const callar = () => { $('#agregado').classList.remove('ver'); clearTimeout(reloj); };
 function avisar(k, n, puesto){
-  $('#a-foto').src = foto(k); $('#a-nombre').textContent = PLAN[k][0]; $('#a-unidad').textContent = unidad(k,n); $('#a-precio').textContent = usd(PLAN[k][2]*n);
+  $('#a-foto').src = foto(k); $('#a-nombre').textContent = PLAN[k][0]; $('#a-unidad').textContent = puesto ? linea(k,n) : unidad(k,n); $('#a-precio').textContent = usd(puesto ? precio(k) : PLAN[k][2]*n);
   $('#a-que').textContent = puesto ? 'Added to your stay' : 'Removed'; $('#a-ver').hidden = !puesto; $('#a-deshacer').hidden = puesto;
-  $('#a-ver').textContent = `View stay (${elegido.size})`; deshacer = puesto ? null : [k,n];
+  $('#a-ver').textContent = `View stay (${elegido.size})`; deshacer = puesto ? null : [k,n,deshacer?.[2]];
   const a = $('#agregado'); a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver'); clearTimeout(reloj); reloj = setTimeout(callar, 5200);
   const b = $('#cuenta'); b.classList.remove('late'); void b.offsetWidth; b.classList.add('late'); $('#barra').classList.remove('baja');
 }
 function agregar(k, n){ elegido.set(k, n); pintar(); avisar(k, n, true); }
-function quitar(k){ const n = elegido.get(k); elegido.delete(k); pintar(); avisar(k, n, false); }
+function quitar(k){ const n = elegido.get(k); deshacer = [k,n,detalle[k]]; elegido.delete(k); pintar(); avisar(k, n, false); }
 $('#a-cerrar').onclick = callar;
-$('#a-deshacer').onclick = () => { if (deshacer) { elegido.set(...deshacer); pintar(); callar(); } };
+$('#a-deshacer').onclick = () => { if (deshacer) { const [k,n,g] = deshacer; elegido.set(k,n); if (g) detalle[k] = g; pintar(); callar(); } };
 
 function pintar(){
-  guarda('marquis_stay', [...elegido]); const n = elegido.size;
+  Object.keys(detalle).forEach(k => elegido.has(k) || delete detalle[k]);
+  guarda('marquis_stay', [...elegido]); guarda('marquis_detalle', detalle); const n = elegido.size;
   $$('[data-plan]').forEach(b => {
     const si = elegido.has(b.dataset.plan); b.setAttribute('aria-pressed', si);
-    if (b.dataset.texto) b.firstChild.textContent = si ? 'Added' : b.dataset.texto;
-    const e = b.querySelector('.estado i'); if (e) e.textContent = si ? 'Added' : 'Add';
+    if (b.dataset.texto) b.firstChild.textContent = si ? 'Added' : b.dataset.texto.replace(/^Add$/, 'Book');
+    const e = b.querySelector('.estado i'); if (e) e.textContent = si ? 'Added' : 'Book';
   });
   $$('.pieza').forEach(p => p.classList.toggle('puesta', elegido.has(p.dataset.k)));
   $('#cuenta').textContent = n; $('#bolsa').setAttribute('aria-label', `My stay, ${n} item${n === 1 ? '' : 's'}`);
   $('#t-stay').textContent = `Stay (${n})`; $('#vacio').hidden = n > 0; $('#fondo-stay').hidden = !n;
-  $('#cosas').innerHTML = [...elegido].map(([k,c]) => `<li data-k="${k}"><div class="p-foto"><img src="${foto(k)}" alt=""></div><div class="b-info"><h2>${PLAN[k][0]}</h2><button class="quita" type="button" data-quita aria-label="Remove ${PLAN[k][0]}">&times;</button><span class="que suave">${PLAN[k][1]}</span><strong>${usd(precio(k))}</strong>${PLAN[k][3] ? `<div class="cuanto"><button type="button" data-paso="-1" aria-label="Fewer" ${c < 2 ? 'disabled' : ''}>&minus;</button><span>${unidad(k,c)}</span><button type="button" data-paso="1" aria-label="More">+</button></div>` : ''}</div></li>`).join('');
+  $('#cosas').innerHTML = [...elegido].map(([k,c]) => `<li data-k="${k}"><div class="p-foto"><img src="${foto(k)}" alt=""></div><div class="b-info"><h2>${PLAN[k][0]}</h2><button class="quita" type="button" data-quita aria-label="Remove ${PLAN[k][0]}">&times;</button><span class="que suave">${PLAN[k][1]}</span><strong>${usd(precio(k))}</strong>${detalle[k] ? `<span class="que">${detalle[k].linea}</span><a class="suelto" href="#/book/${k}">Change</a>` : PLAN[k][3] ? `<div class="cuanto"><button type="button" data-paso="-1" aria-label="Fewer" ${c < 2 ? 'disabled' : ''}>&minus;</button><span>${unidad(k,c)}</span><button type="button" data-paso="1" aria-label="More">+</button></div>` : `<a class="suelto" href="#/book/${k}">Choose date</a>`}</div></li>`).join('');
   $('#sugeridos').innerHTML = Object.keys(PLAN).filter(k => !elegido.has(k)).slice(0,6).map(pieza).join('');
   $('#b-total').textContent = usd(total()); $('#b-deposito').textContent = $('#p-deposito').textContent = usd(total()/2);
   $('#minis').innerHTML = [...elegido.keys()].map(k => `<li><img src="${foto(k)}" alt="${PLAN[k][0]}"></li>`).join('');
   $('#resumen').innerHTML = cuentas(); $('#final').textContent = n ? `Review my stay (${n})` : 'View the collection'; $('#final').href = n ? '#/stay' : '#/collection';
 }
-const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}, ${unidad(k,c).toLowerCase()}</dt><dd>${usd(precio(k))}</dd>`).join('') + `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>`;
+const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}${detalle[k] ? '<br><span class="suave chico">' + detalle[k].linea + '</span>' : ', ' + unidad(k,c).toLowerCase()}</dt><dd>${usd(precio(k))}</dd>`).join('') + `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>`;
 
 /* ---------- vistas: #/collection, #/stay, #/login, #/checkout, #/receipt ---------- */
 const raiz = document.documentElement, principal = $('#inicio-pagina'), rutas = $$('.vista'); let vista = '', trasSesion = '', pedidoN = '';
+let vistaArg = '';
 function ruta(){
-  let v = location.hash.startsWith('#/') ? location.hash.slice(2) : '';
+  let [v, arg = ''] = location.hash.startsWith('#/') ? location.hash.slice(2).split('/') : [''];
   if (!rutas.some(x => x.dataset.ruta === v)) v = '';
+  if (v === 'book' && !PLAN[arg]) v = 'collection';
+  if (v !== 'book') arg = '';
   if (v === 'checkout' && !elegido.size) v = 'stay';
   if (v === 'receipt' && !pedidoN) v = 'stay';
-  if (v === vista) return; vista = v;
+  if (v === vista && arg === vistaArg) return;
+  const antes = vista; if (antes === 'book') reservaCerrar(); vista = v; vistaArg = arg;
+  if (v === 'book') reservaAbrir(arg, antes);
   rutas.forEach(x => x.hidden = x.dataset.ruta !== v); raiz.classList.toggle('en-vista', !!v); document.body.dataset.vista = v; principal.inert = !!v;
   $$('.tallas').forEach(t => t.remove()); $('#barra').classList.remove('baja'); if (v === 'stay') callar();
-  if (v === 'checkout') { $('#f-correo').value ||= cuentaDe?.correo || ''; $('#aviso').textContent = ''; }
+  if (v === 'checkout') { $('#f-correo').value ||= cuentaDe?.correo || ''; $('#aviso').textContent = ''; const f = Object.values(detalle).map(g => g.a).filter(a => a && a >= $('#f-fecha').min).sort()[0]; if (f) $('#f-fecha').value ||= f; }
   if (v) { const s = rutas.find(x => x.dataset.ruta === v); s.scrollTop = 0; s.querySelector('h1').focus({preventScroll:true}); }
-  document.title = (v ? {collection:'Collection',stay:'My stay',login:'Log in',checkout:'Deposit',receipt:'Receipt'}[v] + ' · ' : '') + 'Marquis Hospitality';
+  document.title = (v ? (v === 'book' ? PLAN[arg][0] : {collection:'Collection',stay:'My stay',login:'Log in',checkout:'Deposit',receipt:'Receipt'}[v]) + ' · ' : '') + 'Marquis Hospitality';
   mover();
 }
 addEventListener('hashchange', ruta);
@@ -967,9 +984,9 @@ document.addEventListener('click', e => {
     ir(h); if (a.id === 'buscar-enlace') $('#busca').focus(); return;
   }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.plan) return elegido.has(d.plan) ? quitar(d.plan) : agregar(d.plan, inicial(d.plan));
+  if (d.plan) return ir('#/book/' + d.plan);
   if (d.cat) { cat = d.cat; $('#busca').value = ''; coleccion(); const v = b.closest('.vista'); v.scrollTo({top:0}); b.scrollIntoView({inline:'center', block:'nearest'}); return; }
-  if ('tallas' in d) return tallas(b.closest('.pieza'));
+  if ('tallas' in d) return ir('#/book/' + b.closest('.pieza').dataset.k);
   if (d.n) { const p = b.closest('.pieza'); b.closest('.tallas').remove(); return agregar(p.dataset.k, +d.n); }
   if ('quita' in d) { quitar(b.closest('li').dataset.k); return $('#t-stay').focus({preventScroll:true}); }
   if (d.paso) { const k = b.closest('li').dataset.k, m = Math.max(1, Math.min(60, elegido.get(k) + +d.paso)); elegido.set(k, m); pintar(); const x = $(`#cosas [data-k="${k}"] [data-paso="${d.paso}"]`); if (!x.disabled) x.focus({preventScroll:true}); }
@@ -993,7 +1010,7 @@ $('#l-salir').onclick = () => { entrar(null); $('#l-correo').value = $('#f-corre
 const v = id => $(id).value.trim();
 function mensaje(){
   const l = ['PREVIEW RECEIPT (no payment was taken)', 'No. ' + pedidoN, '', `Hello, Marquis. This is ${v('#f-nombre')}. Here is the receipt for my stay in Cartagena.`, ''];
-  l.push(...[...elegido].map(([k,c]) => `• ${PLAN[k][0]}, ${PLAN[k][1]} (${unidad(k,c).toLowerCase()}): ${usd(precio(k))}`), '');
+  l.push(...[...elegido].map(([k,c]) => `• ${PLAN[k][0]}, ${PLAN[k][1]} (${linea(k,c)}): ${usd(precio(k))}${detalle[k]?.nota ? '\n   ' + detalle[k].nota : ''}`), '');
   l.push('Total: ' + usd(total()), 'Deposit, 50%: ' + usd(total()/2), 'Balance on arrival: ' + usd(total()/2), '');
   if (v('#f-fecha')) l.push('Arriving: ' + new Date(v('#f-fecha') + 'T12:00').toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
   l.push('Email: ' + v('#f-correo'));

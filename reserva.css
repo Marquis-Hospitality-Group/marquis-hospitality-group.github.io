@@ -1,0 +1,225 @@
+/* ============ motor de reservas: calendario, Patio Corao y carros con mapa ============ */
+.reserva{padding-bottom:190px}
+.rv-volver{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:.82rem;text-transform:uppercase;margin:-6px 0 18px}
+.rv-volver svg{width:16px;height:16px}
+.rv-cat{font-size:.82rem;text-transform:uppercase;color:#4C5778;max-width:none}
+.rv-nombre{font-size:clamp(2.6rem,5.6vw,5.4rem);line-height:.92;margin:10px 0 14px}
+.rv-precio{font-size:1rem;font-variant-numeric:tabular-nums}
+.rv-paso{font:400 .82rem/1.3 var(--texto);letter-spacing:0;text-transform:uppercase;display:flex;gap:14px;align-items:baseline;padding-top:18px;border-top:1px solid #14204A;margin:44px 0 20px}
+.rv-paso b{font:400 1.5rem/1 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.03em}
+.rv-paso em{font-style:normal;color:#4C5778;margin-left:auto;text-transform:none;font-size:.86rem}
+.rv-nota{font-size:.86rem;color:#4C5778;max-width:52ch;margin-top:26px}
+
+/* dos columnas: foto fija a la izquierda, pasos a la derecha */
+.rv-dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(34px,6vw,110px);align-items:start}
+.rv-foto{position:sticky;top:118px;height:calc(100vh - 250px);min-height:420px;overflow:clip;background:#E1E0DD}
+.rv-foto img{width:100%;height:100%;object-fit:cover;animation:foto-l 1.8s var(--suave) both}
+.rv-panel{max-width:620px;width:100%}
+
+/* calendario */
+.cal{position:relative;user-select:none;-webkit-user-select:none}
+.cal-meses{display:grid;gap:30px clamp(26px,3vw,48px)}
+.cal.doble .cal-meses{grid-template-columns:1fr 1fr}
+.cal h4{font:400 1.3rem/44px var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.03em;text-align:center;margin-bottom:4px}
+.cal-ir{position:absolute;top:0;width:44px;height:44px;display:grid;place-items:center;z-index:1}
+.cal-ir svg{width:17px;height:17px}
+.cal-ir:disabled{opacity:.25;cursor:default}
+.cal-ir[data-mes="-1"]{left:-12px}.cal-ir[data-mes="1"]{right:-12px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px}
+.dias span{font-size:.7rem;text-transform:uppercase;color:#4C5778;text-align:center;padding:4px 0 10px}
+.dias button{position:relative;height:clamp(40px,5.6vh,48px);font-size:.92rem;font-variant-numeric:tabular-nums;transition:background-color .25s,color .25s}
+.dias button:disabled{color:#A9AEBD;cursor:default}
+.dias .hoy::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.dias .en{background:#E2DFD6}
+.dias .a,.dias .b{background:#14204A;color:#F3F0E9}
+@media (hover:hover){.dias button:not(:disabled):not(.a):not(.b):hover{background:#D9D5CA}}
+.cal-pie{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border:1px solid #14204A}
+.cal-pie div{padding:10px 14px;display:grid;gap:1px}
+.cal-pie div+div{border-left:1px solid #14204A}
+.cal-pie small{font-size:.72rem;text-transform:uppercase;color:#4C5778}
+.cal-pie span{font-size:.98rem;font-variant-numeric:tabular-nums}
+
+/* horas y contadores */
+.rv-horas{display:flex;flex-wrap:wrap;gap:8px}
+.rv-horas button{min-height:44px;padding:0 18px;border:1px solid #8E96AE;font-size:.88rem;font-variant-numeric:tabular-nums;transition:background-color .25s,color .25s,border-color .25s}
+.rv-horas button[aria-pressed=true]{background:#14204A;border-color:#14204A;color:#F3F0E9}
+.rv-cuenta{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.rv-cuenta p{max-width:none}
+.paso{display:inline-flex;align-items:center;border:1px solid #14204A;flex:none}
+.paso button{width:46px;height:44px;font-size:1.2rem;font-weight:300}
+.paso button:disabled{opacity:.25;cursor:default}
+.paso span{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* barra de abajo */
+.rv-fondo{justify-content:space-between}
+@media (min-width:900px){body:has(#mq-agente-caja) .rv-fondo{padding-left:230px}}
+.rv-res{max-width:none;font-size:.9rem;line-height:1.45;margin-right:auto}
+.rv-res b{display:block;font-weight:400;text-transform:uppercase;font-size:.82rem}
+.rv-fondo dl{flex:none}
+.rv-quita{flex:none}
+.mas:disabled{opacity:.35;pointer-events:none}
+
+/* ---------- Patio Corao ---------- */
+.rv-galeria{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:min(66vh,640px);margin-bottom:40px;position:relative}
+.rv-galeria button{position:relative;overflow:clip;background:#E1E0DD}
+.rv-galeria button:first-child{grid-row:1/3}
+.rv-galeria button:nth-child(n+6){display:none}
+.rv-galeria img{width:100%;height:100%;object-fit:cover;transition:scale 1.6s var(--suave)}
+@media (hover:hover){.rv-galeria button:hover img{scale:1.04}}
+.rv-todas{position:absolute;right:14px;bottom:14px;z-index:1;--ink:#F3F0E9;--bg:#14204A;min-height:42px}
+.rv-casa{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(34px,6vw,110px);align-items:start}
+.rv-lado{position:sticky;top:104px}
+.rv-lado .rv-paso:first-child{margin-top:0}
+.rv-intro{font:400 clamp(1.25rem,1.9vw,1.6rem)/1.32 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.02em;max-width:34ch;margin-top:8px}
+.rv-datos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 44px;margin-top:30px}
+.rv-datos li{display:grid;gap:2px}
+.rv-datos b{font:400 1.7rem/1 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.03em}
+.rv-datos span{font-size:.78rem;text-transform:uppercase;color:#4C5778}
+.rv-llena{display:flex;align-items:center;justify-content:space-between;gap:16px 26px;flex-wrap:wrap;background:#14204A;color:#F3F0E9;--ink:#F3F0E9;--bg:#14204A;padding:22px 24px;margin-bottom:6px}
+.rv-llena h4{font:400 1.7rem/1 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.03em;text-transform:uppercase}
+.rv-llena p{font-size:.9rem;opacity:.82;margin-top:6px}
+.rv-llena .mas[aria-pressed=true]{background:#F3F0E9;color:#14204A}
+.rv-habs{list-style:none;padding:0}
+.rv-habs li{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding:18px 0;border-bottom:1px solid rgba(20,32,74,.28);transition:opacity .3s}
+.rv-habs h4{font:400 1.32rem/1.15 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.025em}
+.rv-habs p{font-size:.9rem;color:#4C5778;max-width:none}
+.rv-habs .cap{font-size:.78rem;text-transform:uppercase;color:#14204A;margin-top:5px}
+.rv-habs .paso{grid-row:1/3;grid-column:2}
+.rv-habs li.puesta h4::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#14204A;margin-left:10px;vertical-align:middle}
+.rv-lista{list-style:none;padding:0;columns:2;column-gap:40px;font-size:.94rem}
+.rv-lista li{padding:7px 0;break-inside:avoid;border-bottom:1px solid rgba(20,32,74,.16)}
+.rv-lista small{color:#4C5778;font-size:.82rem}
+.rv-aviso{font-size:.9rem;font-weight:500;margin-top:14px;max-width:none}
+.rv-aviso:empty{display:none}
+
+/* visor de fotos */
+.rv-visor{position:fixed;inset:0;z-index:60;background:rgba(8,12,30,.96);color:#F3F0E9;display:grid;grid-template-rows:auto 1fr auto;animation:vista .35s ease both}
+.rv-visor img{max-width:100%;max-height:100%;margin:auto;object-fit:contain;min-height:0}
+.rv-visor figure{min-height:0;display:grid;padding:0 var(--margen)}
+.rv-visor header,.rv-visor footer{display:flex;justify-content:space-between;align-items:center;padding:10px var(--margen);font-size:.82rem;text-transform:uppercase}
+.rv-visor footer{justify-content:center;gap:30px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.rv-visor button{min-width:48px;min-height:48px;display:grid;place-items:center}
+.rv-visor svg{width:22px;height:22px}
+
+/* ---------- carros: mapa y viaje ---------- */
+.reserva.viaje{padding:0;overflow:hidden}
+.vj{position:absolute;inset:0}
+.vj-mapa{position:absolute;inset:0;background:#E9E6DD;z-index:0}
+.vj-mapa .leaflet-tile-pane{filter:grayscale(1) sepia(.3) contrast(.9) brightness(1.05)}
+.vj-mapa .leaflet-control-attribution{font:400 10px/1.4 var(--texto);background:rgba(243,240,233,.8);color:#4C5778}
+.vj-mapa .leaflet-control-attribution a{color:inherit}
+.vj-mapa.sin{background:#14204A url(fotos/cadillac-noche.jpg) center/cover}
+.vj-hoja{position:absolute;z-index:500;left:var(--margen);top:calc(104px + env(safe-area-inset-top));width:408px;max-height:calc(100% - 128px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;background:#F3F0E9;color:#14204A;--ink:#14204A;--bg:#F3F0E9;padding:20px 24px 24px;box-shadow:0 24px 70px rgba(6,12,34,.28);scrollbar-width:none}
+.vj-hoja::-webkit-scrollbar{display:none}
+.vj-hoja>*{animation:sube-v .6s var(--suave) both}
+@keyframes sube-v{from{opacity:0;translate:0 14px}}
+.vj-cab{display:flex;align-items:center;justify-content:space-between;margin:-8px 0 12px}
+.vj-cab .rv-volver{margin:0}
+.vj-modo{display:flex;gap:22px}
+.vj-modo button{min-height:44px;font-size:.82rem;text-transform:uppercase;border-bottom:1px solid transparent;color:#4C5778}
+.vj-modo button[aria-pressed=true]{color:#14204A;border-color:#14204A}
+.vj-t{font:400 clamp(1.9rem,3vw,2.4rem)/.98 var(--titulo);font-variation-settings:"opsz" 22;letter-spacing:-.035em;text-transform:uppercase;margin-bottom:18px}
+.vj-ruta{position:relative;display:grid;gap:0;padding-left:26px;margin-bottom:6px}
+.vj-ruta::before{content:"";position:absolute;left:5px;top:34px;bottom:34px;width:1px;background:#14204A}
+.vj-ruta label{position:relative;margin:0;display:block}
+.vj-ruta label::before{content:"";position:absolute;left:-26px;top:50%;width:11px;height:11px;margin-top:-5px;background:#14204A;border-radius:50%}
+.vj-ruta label+label::before{border-radius:0}
+.vj-ruta small{display:block;font-size:.7rem;text-transform:uppercase;color:#4C5778;padding-top:8px}
+.vj-ruta select{min-height:40px;font-size:1rem}
+.vj-cuando{display:grid;grid-template-columns:1fr 1fr;border:1px solid #14204A;margin:18px 0 0}
+.vj-cuando button{min-height:44px;font-size:.82rem;text-transform:uppercase;transition:background-color .25s,color .25s}
+.vj-cuando button[aria-pressed=true]{background:#14204A;color:#F3F0E9}
+.vj-agenda{padding-top:16px}
+.vj-agenda .rv-horas{margin-top:14px}
+.vj-agenda .rv-horas button{padding:0 12px;min-height:40px;font-size:.82rem}
+.vj-autos{display:grid;gap:8px;margin:18px 0}
+.vj-auto{display:grid;grid-template-columns:74px 1fr auto;gap:14px;align-items:center;text-align:left;border:1px solid rgba(20,32,74,.3);padding:8px 14px 8px 8px;transition:border-color .25s,background-color .25s}
+.vj-auto img{width:74px;height:58px;object-fit:cover}
+.vj-auto b{display:block;font:400 1.18rem/1.1 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.02em}
+.vj-auto span{font-size:.82rem;color:#4C5778}
+.vj-auto i{font-style:normal;font-size:.92rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vj-auto[aria-pressed=true]{border-color:#14204A;background:#fff;box-shadow:inset 0 0 0 1px #14204A}
+.vj-hoja .mas{width:100%;min-height:50px}
+.vj-hoja .mas+.mas,.vj-hoja .mas+.suelto{margin-top:8px}
+.vj-hoja .suelto{justify-self:center;width:100%;justify-content:center}
+.vj-chico{font-size:.8rem;color:#4C5778;margin-top:14px;max-width:none}
+/* buscando */
+.vj-busca{display:grid;justify-items:center;text-align:center;gap:16px;padding:26px 0 16px}
+.vj-sello{position:relative;width:92px;height:92px;display:grid;place-items:center;background:#14204A;color:#F3F0E9;border-radius:50%}
+.vj-sello svg{height:50px;width:auto}
+.vj-sello::before,.vj-sello::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #14204A;animation:onda 2s ease-out infinite}
+.vj-sello::after{animation-delay:1s}
+@keyframes onda{from{scale:1;opacity:.7}to{scale:2.1;opacity:0}}
+.vj-busca p{max-width:26ch}
+/* oferta */
+.vj-tarifa{display:flex;align-items:baseline;justify-content:space-between;gap:14px;border-top:1px solid #14204A;border-bottom:1px solid #14204A;padding:14px 0;margin:4px 0 16px}
+.vj-tarifa b{font:400 3.3rem/.9 var(--titulo);font-variation-settings:"opsz" 30;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.vj-tarifa span{font-size:.82rem;text-transform:uppercase;text-align:right;line-height:1.5}
+.vj-det{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:.92rem;margin-bottom:18px}
+.vj-det dt{color:#4C5778;font-size:.78rem;text-transform:uppercase;align-self:center}
+.vj-det dd{margin:0;text-align:right}
+.vj-reloj{height:2px;background:rgba(20,32,74,.18);margin-bottom:16px;overflow:clip}
+.vj-reloj i{display:block;height:100%;background:#14204A;transform-origin:0 50%;animation:reloj 20s linear both}
+@keyframes reloj{to{transform:scaleX(0)}}
+/* en camino */
+.vj-chofer{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;border-top:1px solid #14204A;border-bottom:1px solid #14204A;padding:14px 0;margin-bottom:16px}
+.vj-chofer .vj-sello{width:56px;height:56px}.vj-chofer .vj-sello svg{height:30px}
+.vj-chofer .vj-sello::before,.vj-chofer .vj-sello::after{display:none}
+.vj-chofer b{display:block;font:400 1.2rem/1.1 var(--titulo);font-variation-settings:"opsz" 18;letter-spacing:-.02em}
+.vj-chofer span{font-size:.84rem;color:#4C5778}
+.vj-chofer img{width:66px;height:52px;object-fit:cover}
+.vj-eta{font-size:.9rem;text-transform:uppercase;display:flex;justify-content:space-between;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.vj-avance{height:2px;background:rgba(20,32,74,.18);margin-bottom:18px}
+.vj-avance i{display:block;height:100%;width:0;background:#14204A}
+/* marcadores del mapa */
+.mk{background:none;border:0}
+.mk-a,.mk-b{display:block;width:16px;height:16px;background:#14204A;border:3px solid #F3F0E9;box-shadow:0 2px 10px rgba(6,12,34,.4)}
+.mk-a{border-radius:50%}
+.mk-a.late::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;border:1px solid #14204A;animation:radar 1.8s ease-out infinite}
+@keyframes radar{to{scale:9;opacity:0}}
+.mk-rot{position:absolute;left:0;top:0;width:100%;height:100%;display:grid;place-items:center;transition:rotate .5s linear;filter:drop-shadow(0 3px 5px rgba(6,12,34,.45))}
+.mk-rot svg{width:22px;height:44px;display:block}
+.mk-sello{position:absolute;left:50%;top:-16px;width:22px;height:22px;margin-left:10px;border-radius:50%;background:#14204A;color:#F3F0E9;display:grid;place-items:center;box-shadow:0 2px 8px rgba(6,12,34,.4)}
+.mk-sello svg{height:13px;width:auto}
+.mk-carro.mio .mk-sello{width:30px;height:30px;top:-24px}.mk-carro.mio .mk-sello svg{height:17px}
+.mk-nombre{position:absolute;left:50%;top:100%;translate:-50% 4px;white-space:nowrap;font:400 10px/1 Cinzel,serif;letter-spacing:.22em;color:#14204A;background:rgba(243,240,233,.9);padding:4px 6px 3px 8px}
+
+@media (max-width:1099px){
+  .cal.doble .cal-meses{grid-template-columns:1fr}
+  .cal.doble .mes+.mes{display:none}
+}
+@media (max-width:899px){
+  .reserva{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
+  .rv-dos,.rv-casa{grid-template-columns:1fr;gap:26px}
+  .rv-foto{position:relative;top:0;height:56vh;min-height:0;margin:0 calc(var(--margen)*-1)}
+  .rv-casa{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .rv-lado .rv-paso:first-child{margin-top:34px}
+  .rv-casa>div:first-child{display:contents}
+  .rv-cabeza{order:1}.rv-lado{position:static;order:2}.rv-resto{order:3}
+  .rv-paso{margin-top:34px}
+  .rv-galeria{display:flex;height:58vh;margin:0 calc(var(--margen)*-1) 26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:4px}
+  .rv-galeria::-webkit-scrollbar{display:none}
+  .rv-galeria button,.rv-galeria button:nth-child(n+6){display:block;flex:0 0 86%;scroll-snap-align:center}
+  .rv-todas{display:none}
+  .rv-datos{grid-template-columns:1fr 1fr;gap:18px 20px}
+  .rv-lista{columns:1}
+  .rv-habs li{grid-template-columns:1fr auto;gap:4px 14px}
+  .rv-fondo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 16px;padding-top:10px}
+  .rv-res{font-size:.86rem;margin:0}
+  .rv-fondo dl{width:auto;display:block;text-align:right;font-size:.78rem;line-height:1.3}
+  .rv-fondo dd{font-size:1.02rem}
+  .rv-fondo .mas{grid-column:1/-1;width:100%}
+  .rv-quita{grid-column:1/-1;grid-row:3;justify-self:center;min-height:30px;font-size:.84rem}
+  .rv-paso{flex-wrap:wrap}
+  .rv-paso em{flex:1 1 100%;margin:0}
+  /* carros: hoja que sube desde abajo */
+  .vj-hoja{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64svh;padding:14px var(--margen) calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 50px rgba(6,12,34,.22)}
+  .vj-hoja::before{content:"";display:block;width:38px;height:3px;background:rgba(20,32,74,.3);margin:0 auto 6px;border-radius:2px}
+  .vj-t{font-size:1.9rem;margin-bottom:12px}
+  .vj-auto{grid-template-columns:62px 1fr auto}.vj-auto img{width:62px;height:48px}
+  .vj-tarifa b{font-size:2.8rem}
+}
+
+/* mi estancia: detalle de la reserva */
+.b-info .suelto{grid-column:1/-1;min-height:36px}
+.cuentas dt .chico{display:inline-block;text-transform:none}
