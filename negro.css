@@ -1,0 +1,54 @@
+/* ============ bloques negros editoriales ============
+   Regla: el negro lleva la informacion y las acciones; el azul marca lo que el huesped elige. */
+:root{--negro:#0A0A0A;--hueso:#F3F0E9;--gris-n:#B9B6AE}
+
+/* botones principales de las vistas claras */
+.vista .mas:not(.linea):not([aria-pressed=true]):not(.rv-llena .mas):not(.fondo .mas):not(.p-resumen .mas):not(.rv-todas){background:var(--negro);border-color:var(--negro);color:var(--hueso)}
+@media (hover:hover){.vista .mas:not(.linea):not([aria-pressed=true]):not(.rv-llena .mas):not(.fondo .mas):not(.p-resumen .mas):not(.rv-todas):hover{background:transparent;color:var(--negro)}}
+
+/* barra de abajo: total y accion */
+.fondo{background:var(--negro);color:var(--hueso);--ink:var(--hueso);--bg:var(--negro);border-top:0}
+.fondo .error,.fondo .suelto,.fondo .rv-quita{color:var(--hueso)}
+.fondo .suave{color:var(--gris-n)}
+
+/* pasos numerados */
+.rv-paso{border-top:2px solid var(--negro);align-items:center}
+.rv-paso b{background:var(--negro);color:var(--hueso);min-width:34px;height:34px;display:grid;place-items:center;font-size:1.12rem;padding:0 9px 2px}
+
+/* precio como etiqueta */
+.rv-precio{display:inline-block;background:var(--negro);color:var(--hueso);padding:8px 14px;font-size:.84rem;text-transform:uppercase}
+
+/* llegada y salida */
+.cal-pie{background:var(--negro);color:var(--hueso);border-color:var(--negro)}
+.cal-pie div+div{border-left-color:rgba(243,240,233,.24)}
+.cal-pie small{color:var(--gris-n)}
+
+/* Patio Corao: cifras y etiquetas */
+.rv-datos{grid-template-columns:repeat(4,1fr);gap:1px;background:#2B2B2B;border:1px solid var(--negro)}
+.rv-datos li{background:var(--negro);color:var(--hueso);padding:20px 20px 16px;gap:6px}
+.rv-datos span{color:var(--gris-n)}
+.rv-habs .cap{display:inline-block;background:var(--negro);color:var(--hueso);padding:4px 9px 3px;font-size:.72rem;margin-top:8px}
+.rv-todas{--bg:var(--negro)}
+
+/* carros */
+.vj-tarifa{background:var(--negro);color:var(--hueso);border:0;padding:18px 18px 16px;align-items:center}
+.vj-tarifa span{color:var(--gris-n)}
+.mk-nombre{background:var(--negro);color:var(--hueso)}
+
+/* coleccion y mi estancia */
+.cats button[aria-pressed=true]{background:var(--negro);color:var(--hueso);padding:0 12px;gap:0}
+.cats button[aria-pressed=true]::before{display:none}
+.v-titulo{width:fit-content;background:var(--negro);color:var(--hueso);padding:9px 16px 8px}
+
+/* aviso al agregar */
+.a-cabeza{background:var(--negro);color:var(--hueso);margin:-16px -16px 0;padding:2px 16px}
+
+/* pago: el resumen como bloque */
+.p-resumen{background:var(--negro);color:var(--hueso);--ink:var(--hueso);--bg:var(--negro);padding:30px 30px 34px}
+.p-resumen .suave,.p-resumen .chico{color:var(--gris-n)}
+.p-resumen .cuentas .raya{background:var(--hueso);opacity:.28}
+
+@media (max-width:899px){
+  .rv-datos{grid-template-columns:1fr 1fr}
+  .p-resumen{margin:0 calc(var(--margen)*-1);padding:26px var(--margen) 30px}
+}

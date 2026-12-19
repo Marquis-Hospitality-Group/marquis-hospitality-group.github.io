@@ -37,7 +37,7 @@ function pdfImprenta(titulo,caras,{sangre=3,tinta='PANTONE 2766 C',cmyk=[1,.88,.
   let p='%PDF-1.4\n'; const pos=[]; ob.forEach((o,i)=>{ pos.push(p.length); p+=`${i+1} 0 obj\n${o}\nendobj\n` }); const x=p.length; p+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n${pos.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')}trailer << /Size ${ob.length+1} /Root 1 0 R /Info ${ob.length} 0 R >>\nstartxref\n${x}\n%%EOF`; return new Blob([p],{type:'application/pdf'}); }
 
 /* ---------- piezas ---------- */
-const CONTACTO={ nombre:'Mateo', cargo:'Your concierge in Cartagena', tel:'+1 (786) 443-6990', correo:'info@grupomonarc.com', mensaje:'The evening is yours.' };
+const CONTACTO={ nombre:'Mateo', cargo:'Your concierge in Cartagena', tel:'+57 300 132 6118', correo:'info@grupomonarc.com', mensaje:'The evening is yours.' };
 const waDe=t=>'https://wa.me/'+String(t).replace(/\D/g,'');
 const partir=(s,max)=>{ const w=s.trim().split(/\s+/); if(w.length<3||s.length<=max) return [s.trim()]; let best=[s,''],dif=1e9; for(let i=1;i<w.length;i++){ const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length); if(d<dif){dif=d;best=[a,b]} } return best; };
 function tarjeta(d){ const w=90,h=50,m=7; const L=partir(d.mensaje.toUpperCase(),13); let tam=7.4; const max=52; const anc=Math.max(...L.map(l=>anchoTexto(l,{tam,f:'titulo',esp:-.035}))); if(anc>max) tam*=max/anc;
