@@ -524,6 +524,7 @@ footer .marca svg{height:3.4em}
   .portada,.cadillac,.isla,.ciudad{height:100lvh}
   .cadillac .luz{-webkit-mask-image:none;mask-image:none}
 }
+.sin-precio .rv-precio, .sin-precio #rv-pax .chico, .sin-precio #rv-fondo dl{display:none}
 </style>
 <link rel="stylesheet" href="reserva.css?v=6">
 </head>
@@ -866,7 +867,9 @@ const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
 const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : `fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => PLAN[k][3] ? `${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
-const precio = k => detalle[k]?.total ?? PLAN[k][2]*elegido.get(k);
+/* restaurantes, noche y beach clubs van sin precio */
+const conPrecio = k => !['Dinner','Nightlife','Beach clubs'].includes(PLAN[k][4]);
+const precio = k => !conPrecio(k) ? 0 : detalle[k]?.total ?? PLAN[k][2]*elegido.get(k);
 const linea = (k,n) => detalle[k]?.linea || unidad(k,n);
 const total = () => [...elegido.keys()].reduce((t,k) => t + precio(k), 0);
 
@@ -876,7 +879,7 @@ $$('.lista button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="e
 
 /* ---------- coleccion ---------- */
 const suma = icono('no','M12 3v18M3 12h18') + icono('si','M4 12.5l5.5 5.5L20 7');
-const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p><p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p><button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
+const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p>${conPrecio(k) ? `<p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p>` : ''}<button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
 const CATS = ['View all', ...new Set(Object.values(PLAN).map(v => v[4]))]; let cat = 'View all';
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-cat="${c}">${c}</button>`).join('');
 $('#m-cats').innerHTML = CATS.map(c => `<li><a href="#/collection" data-cat="${c}">${c}</a></li>`).join('');
@@ -917,7 +920,7 @@ function tallas(p){
 let reloj = 0, deshacer = null;
 const callar = () => { $('#agregado').classList.remove('ver'); clearTimeout(reloj); };
 function avisar(k, n, puesto){
-  $('#a-foto').src = foto(k); $('#a-nombre').textContent = PLAN[k][0]; $('#a-unidad').textContent = puesto ? linea(k,n) : unidad(k,n); $('#a-precio').textContent = usd(puesto ? precio(k) : PLAN[k][2]*n);
+  $('#a-foto').src = foto(k); $('#a-nombre').textContent = PLAN[k][0]; $('#a-unidad').textContent = puesto ? linea(k,n) : unidad(k,n); $('#a-precio').textContent = !conPrecio(k) ? '' : usd(puesto ? precio(k) : PLAN[k][2]*n);
   $('#a-que').textContent = puesto ? 'Added to your stay' : 'Removed'; $('#a-ver').hidden = !puesto; $('#a-deshacer').hidden = puesto;
   $('#a-ver').textContent = `View stay (${elegido.size})`; deshacer = puesto ? null : [k,n,deshacer?.[2]];
   const a = $('#agregado'); a.classList.remove('ver'); void a.offsetWidth; a.classList.add('ver'); clearTimeout(reloj); reloj = setTimeout(callar, 5200);
@@ -939,13 +942,14 @@ function pintar(){
   $$('.pieza').forEach(p => p.classList.toggle('puesta', elegido.has(p.dataset.k)));
   $('#cuenta').textContent = n; $('#bolsa').setAttribute('aria-label', `My stay, ${n} item${n === 1 ? '' : 's'}`);
   $('#t-stay').textContent = `Stay (${n})`; $('#vacio').hidden = n > 0; $('#fondo-stay').hidden = !n;
-  $('#cosas').innerHTML = [...elegido].map(([k,c]) => `<li data-k="${k}"><div class="p-foto"><img src="${foto(k)}" alt=""></div><div class="b-info"><h2>${PLAN[k][0]}</h2><button class="quita" type="button" data-quita aria-label="Remove ${PLAN[k][0]}">&times;</button><span class="que suave">${PLAN[k][1]}</span><strong>${usd(precio(k))}</strong>${detalle[k] ? `<span class="que">${detalle[k].linea}</span><a class="suelto" href="#/book/${k}">Change</a>` : PLAN[k][3] ? `<div class="cuanto"><button type="button" data-paso="-1" aria-label="Fewer" ${c < 2 ? 'disabled' : ''}>&minus;</button><span>${unidad(k,c)}</span><button type="button" data-paso="1" aria-label="More">+</button></div>` : `<a class="suelto" href="#/book/${k}">Choose date</a>`}</div></li>`).join('');
+  $('#cosas').innerHTML = [...elegido].map(([k,c]) => `<li data-k="${k}"><div class="p-foto"><img src="${foto(k)}" alt=""></div><div class="b-info"><h2>${PLAN[k][0]}</h2><button class="quita" type="button" data-quita aria-label="Remove ${PLAN[k][0]}">&times;</button><span class="que suave">${PLAN[k][1]}</span>${conPrecio(k) ? `<strong>${usd(precio(k))}</strong>` : ''}${detalle[k] ? `<span class="que">${detalle[k].linea}</span><a class="suelto" href="#/book/${k}">Change</a>` : PLAN[k][3] ? `<div class="cuanto"><button type="button" data-paso="-1" aria-label="Fewer" ${c < 2 ? 'disabled' : ''}>&minus;</button><span>${unidad(k,c)}</span><button type="button" data-paso="1" aria-label="More">+</button></div>` : `<a class="suelto" href="#/book/${k}">Choose date</a>`}</div></li>`).join('');
   $('#sugeridos').innerHTML = Object.keys(PLAN).filter(k => !elegido.has(k)).slice(0,6).map(pieza).join('');
   $('#b-total').textContent = usd(total()); $('#b-deposito').textContent = $('#p-deposito').textContent = usd(total()/2);
+  ['#b-total','#p-deposito'].forEach(s => $(s).closest('dl').style.display = total() ? '' : 'none'); $('#pagar-texto').textContent = total() ? 'Pay' : 'Send';
   $('#minis').innerHTML = [...elegido.keys()].map(k => `<li><img src="${foto(k)}" alt="${PLAN[k][0]}"></li>`).join('');
   $('#resumen').innerHTML = cuentas(); $('#final').textContent = n ? `Review my stay (${n})` : 'View the collection'; $('#final').href = n ? '#/stay' : '#/collection';
 }
-const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}${detalle[k] ? '<br><span class="suave chico">' + detalle[k].linea + '</span>' : ', ' + unidad(k,c).toLowerCase()}</dt><dd>${usd(precio(k))}</dd>`).join('') + `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>`;
+const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}${detalle[k] ? '<br><span class="suave chico">' + detalle[k].linea + '</span>' : ', ' + unidad(k,c).toLowerCase()}</dt><dd>${conPrecio(k) ? usd(precio(k)) : ''}</dd>`).join('') + (total() ? `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>` : '');
 
 /* ---------- vistas: #/collection, #/stay, #/login, #/checkout, #/receipt ---------- */
 const raiz = document.documentElement, principal = $('#inicio-pagina'), rutas = $$('.vista'); let vista = '', trasSesion = '', pedidoN = '';
@@ -955,6 +959,7 @@ function ruta(){
   if (!rutas.some(x => x.dataset.ruta === v)) v = '';
   if (v === 'book' && !PLAN[arg]) v = 'collection';
   if (v !== 'book') arg = '';
+  raiz.classList.toggle('sin-precio', !!arg && !conPrecio(arg));
   if (v === 'checkout' && !elegido.size) v = 'stay';
   if (v === 'receipt' && !pedidoN) v = 'stay';
   if (v === vista && arg === vistaArg) return;
@@ -1010,8 +1015,8 @@ $('#l-salir').onclick = () => { entrar(null); $('#l-correo').value = $('#f-corre
 const v = id => $(id).value.trim();
 function mensaje(){
   const l = ['PREVIEW RECEIPT (no payment was taken)', 'No. ' + pedidoN, '', `Hello, Marquis. This is ${v('#f-nombre')}. Here is the receipt for my stay in Cartagena.`, ''];
-  l.push(...[...elegido].map(([k,c]) => `• ${PLAN[k][0]}, ${PLAN[k][1]} (${linea(k,c)}): ${usd(precio(k))}${detalle[k]?.nota ? '\n   ' + detalle[k].nota : ''}`), '');
-  l.push('Total: ' + usd(total()), 'Deposit, 50%: ' + usd(total()/2), 'Balance on arrival: ' + usd(total()/2), '');
+  l.push(...[...elegido].map(([k,c]) => `• ${PLAN[k][0]}, ${PLAN[k][1]} (${linea(k,c)})${conPrecio(k) ? ': ' + usd(precio(k)) : ''}${detalle[k]?.nota ? '\n   ' + detalle[k].nota : ''}`), '');
+  if (total()) l.push('Total: ' + usd(total()), 'Deposit, 50%: ' + usd(total()/2), 'Balance on arrival: ' + usd(total()/2), '');
   if (v('#f-fecha')) l.push('Arriving: ' + new Date(v('#f-fecha') + 'T12:00').toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
   l.push('Email: ' + v('#f-correo'));
   if (v('#f-motivo')) l.push('The occasion: ' + v('#f-motivo'));
@@ -1029,7 +1034,7 @@ $('#forma').addEventListener('submit', e => {
   if (v('#f-fecha') && v('#f-fecha') < $('#f-fecha').min) return falta('That day has already passed.', '#f-fecha');
   f.classList.add('pagando'); $('#pagar-texto').textContent = 'One moment';
   setTimeout(() => {
-    f.classList.remove('pagando'); $('#pagar-texto').textContent = 'Pay'; pedidoN = 'PREVIEW-' + String(Date.now()).slice(-5);
+    f.classList.remove('pagando'); $('#pagar-texto').textContent = total() ? 'Pay' : 'Send'; pedidoN = 'PREVIEW-' + String(Date.now()).slice(-5);
     $('#recibo').innerHTML = `<dt>Receipt</dt><dd>${pedidoN}</dd><dt>Guest</dt><dd>${limpio(v('#f-nombre'))}</dd><div class="raya"></div>` + cuentas();
     ir('#/receipt'); enviar();
   }, 1700);
