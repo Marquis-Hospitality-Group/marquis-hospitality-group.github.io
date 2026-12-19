@@ -828,7 +828,7 @@ const CORREO = 'info@grupomonarc.com';
 const PLAN = {
   isla:['Private island','Only your people',6500,'day','Islands'],
   carmen:['Carmen','Walled City',140,'guest','Dinner'],
-  cadillac:['Premium Transportation','Luxury car with driver. 24 USD a ride, 45 USD an hour, 364 USD for 12 hours',364,'day','Cars'],
+  cadillac:['Premium Transportation','Luxury car with driver. City rides 24 USD, 36 USD from 10 PM. 45 USD an hour, 364 USD for 12 hours',364,'day','Cars'],
   nadar:['Swim stop','From the boat',150,'','On the water'],
   yate:['The long lunch','Two-deck yacht',3800,'day','On the water'],
   movida:['La Movida','Table, Walled City',600,'','Nightlife'],
@@ -854,8 +854,15 @@ const PLAN = {
 };
 /* un solo carro: el cliente no escoge vehículo, Marquis envía el que tenga disponible */
 delete TARIFA.explorer;
-/* transporte: trayecto 80.000 COP = 24 USD (precio fijo), hora 45 USD, 12 horas el precio de PLAN.cadillac (a 3.300 COP) */
-TARIFA.cadillac = [0,0,24];
+/* transporte: trayecto en la ciudad 80.000 COP = 24 USD, de 10 PM a 6 AM 120.000 COP = 36 USD, hora 45 USD, 12 horas el precio de PLAN.cadillac (a 3.300 COP). Fuera de la ciudad se cotiza */
+const DIA_USD = 24, NOCHE_USD = 36;
+TARIFA.cadillac = [0,0,DIA_USD];
+/* hora de recogida; con Now se usa la hora de Cartagena */
+const esNoche = () => {
+  const [, h, pm] = /(\d+):\d+ (AM|PM)/.exec(R.hora || '') || [];
+  const hora = R.cuando === 'now' ? +new Date().toLocaleString('en-US', {timeZone:'America/Bogota', hour:'numeric', hourCycle:'h23'}) : h ? h % 12 + (pm === 'PM' ? 12 : 0) : 12;
+  return hora >= 22 || hora < 6;
+};
 const HORA_USD = 45;
 const botonesCarro = () => {
   const g = document.querySelector('#reserva .vj-modo'); if (!g) return;
@@ -945,15 +952,20 @@ const revisaRuta = () => {
   const h = document.querySelector('#vj-hoja'), b = h?.querySelector('[data-rv="tarifa"]'), libre = [R.de, R.ha].some(k => !FIJOS.includes(k));
   if (libre) {
     const km = h?.querySelector('.vj-tarifa span'); if (km) km.textContent = 'Door to door';
-    const nota = R.fase === 'pedir' && h?.querySelector('.vj-chico'); if (nota) nota.textContent = 'Cartagena and Barú only. Fares, confirmed by your concierge.';
+    const nota = R.fase === 'pedir' && h?.querySelector('.vj-chico'); if (nota) nota.textContent = 'Fares, confirmed by your concierge.';
   }
   if (!b) return;
+  const fuera = [R.de, R.ha].some(k => k.startsWith('x:Barú:'));
+  const valor = h.querySelector('.vj-auto i'); if (valor) valor.textContent = fuera ? 'On request' : usd(tarifa(R.k, 0));
+  if (fuera) { b.disabled = true; b.textContent = 'Contact us for this fare'; return; }
   const listo = LUGARES[R.de][0] && LUGARES[R.ha][0];
   b.disabled = !listo || !vjCuando(); b.textContent = !listo ? 'Add pick-up and drop-off' : vjCuando() ? 'See fare' : 'Choose day and time';
 };
 const hojaLugares = vjHoja;
 vjHoja = () => {
+  if (R) TARIFA.cadillac[2] = esNoche() ? NOCHE_USD : DIA_USD;
   hojaLugares();
+  if (R && (R.fase === 'pedir' || R.fase === 'oferta')) document.querySelector('#vj-hoja')?.insertAdjacentHTML('beforeend', `<p class="vj-chico">City rides: ${usd(DIA_USD)}, ${usd(NOCHE_USD)} from 10 PM to 6 AM. Outside Cartagena, including Barú, there is an additional cost. <a href="https://wa.me/17864436990">Contact us</a> for the price.</p>`);
   const ruta = document.querySelector('#vj-hoja .vj-ruta');
   if (ruta) {
     const campo = (cual, t) => {
