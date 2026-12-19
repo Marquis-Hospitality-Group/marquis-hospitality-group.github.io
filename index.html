@@ -875,26 +875,27 @@ const botonesCarro = () => {
 };
 const cuentaBase = cuentaComun, abrirBase = comunAbrir, pintaBase = comunPinta, hojaBase = vjHoja, clicBase = rvClic;
 cuentaComun = () => {
-  const c = cuentaBase(); if (R.k !== 'cadillac' || !R.porHora) return c;
-  const n = R.a ? R.nh : 0;
-  return {...c, n, total:HORA_USD*n, falta:n ? '' : 'Choose the date', linea:n ? `${corto(R.a)} · ${plural(n,'hour')}` : ''};
+  const c = cuentaBase(); if (R.k !== 'cadillac' || !R.porDia) return c;
+  /* el carro no va por días: por hora, o en bloques de 12 horas (dos bloques = 24) */
+  const n = R.a ? (R.porHora ? R.nh : R.nd) : 0;
+  return {...c, n, total:(R.porHora ? HORA_USD : PLAN.cadillac[2])*n, falta:n ? '' : 'Choose the date', linea:n ? `${corto(R.a)} · ${plural(R.porHora ? n : n*12,'hour')}` : ''};
 };
 comunAbrir = () => {
   if (R.k !== 'cadillac') return abrirBase();
   R.porHora ??= !!detalle.cadillac?.porHora; R.nh ??= detalle.cadillac?.nh || 1;
-  if (R.porHora) R.b = null;
+  R.nd ??= detalle.cadillac?.nd || 1; R.b = null;
   abrirBase(); botonesCarro();
   rvCaja().querySelector('.rv-precio').textContent = R.porHora ? `${usd(HORA_USD)} / hour` : `${usd(PLAN.cadillac[2])} / 12 hours`;
-  if (!R.porHora) return;
+  if (!R.porDia) return;
+  rvCaja().querySelector('.rv-paso').innerHTML = '<b>1</b>The date';
   calendario(rvCaja().querySelector('#rv-cal'), {get a(){ return R.a; }, set a(v){ R.a = v; }, b:null, rango:false, doble:false, cambia:comunPinta});
-  rvCaja().querySelector('.rv-paso em')?.remove();
-  rvCaja().querySelector('#rv-calpie').insertAdjacentHTML('afterend', pasoDe(2,'Hours') + '<div class="rv-cuenta" id="rv-nh"></div>');
+  rvCaja().querySelector('#rv-calpie').insertAdjacentHTML('afterend', pasoDe(2,'Hours', R.porHora ? '' : 'For 24 hours, add 12 twice') + '<div class="rv-cuenta" id="rv-nh"></div>');
   comunPinta();
 };
 comunPinta = () => {
-  pintaBase(); if (R.k !== 'cadillac' || !R.porHora) return;
+  pintaBase(); if (R.k !== 'cadillac' || !R.porDia) return;
   pon('#rv-calpie', '');
-  pon('#rv-nh', `<p>${plural(R.nh,'hour')}</p>${contador('nh', R.nh, 1, Infinity, 'hours')}`);
+  pon('#rv-nh', R.porHora ? `<p>${plural(R.nh,'hour')}</p>${contador('nh', R.nh, 1, Infinity, 'hours')}` : `<p>${plural(R.nd*12,'hour')}</p>${contador('nd', R.nd, 1, Infinity, '12-hour blocks')}`);
 };
 vjHoja = () => {
   hojaBase(); if (R.k !== 'cadillac') return; botonesCarro();
@@ -907,12 +908,13 @@ rvClic = e => {
   if (k !== 'cadillac' || !b) return clicBase(e);
   const que = b.dataset.rv, v = b.dataset.v;
   if (que === 'nh') { R.nh = Math.max(1, R.nh + +v); return comunPinta(); }
+  if (que === 'nd') { R.nd = Math.max(1, R.nd + +v); return comunPinta(); }
   if (que === 'modo') {
     R.porHora = v === 'hora'; R.nh ??= 1;
     return clicBase({target:{closest:() => ({tagName:'BUTTON', dataset:{rv:'modo', v:v === 'viaje' ? 'viaje' : 'dia'}})}});
   }
   const res = clicBase(e);
-  if (que === 'listo' && R.porDia && R.porHora && detalle.cadillac) Object.assign(detalle.cadillac, {porHora:true, nh:R.nh});
+  if (que === 'listo' && R.porDia && detalle.cadillac) Object.assign(detalle.cadillac, {porHora:R.porHora, nh:R.nh, nd:R.nd});
   return res;
 };
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -927,6 +929,7 @@ const guarda = (k,v) => { try { v === null ? localStorage.removeItem(k) : localS
 const elegido = new Map((lee('marquis_stay') || []).filter(([k,n]) => PLAN[k] && n > 0));
 /* lo que se eligio en el motor de reservas: fechas, hora, personas, habitaciones o trayecto. linea = texto corto, total = precio si no es precio x cantidad */
 const detalle = lee('marquis_detalle') || {};
+if (/\bdays?\b/.test(detalle.cadillac?.linea)) delete detalle.cadillac; /* reservas guardadas cuando el carro iba por días */
 let cuentaDe = lee('marquis_cuenta');
 /* recogida y destino: el cliente escribe cualquier dirección en Cartagena o Barú. No hay buscador de direcciones,
    así que en el mapa una dirección escrita usa un punto de referencia de su zona. Clave: x:zona:dirección */
@@ -998,7 +1001,7 @@ const limpio = t => { const d = document.createElement('i'); d.textContent = t; 
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
 const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : `fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
-const unidad = (k,n) => PLAN[k][3] ? `${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
+const unidad = (k,n) => k === 'cadillac' ? plural(n*12,'hour') : PLAN[k][3] ?`${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
 /* restaurantes, noche, beach clubs y el concierge van sin precio */
 const conPrecio = k => k !== 'concierge' && !['Dinner','Nightlife','Beach clubs'].includes(PLAN[k][4]);
 const precio = k => !conPrecio(k) ? 0 : detalle[k]?.total ?? PLAN[k][2]*elegido.get(k);
@@ -1011,7 +1014,7 @@ $$('.lista button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="e
 
 /* ---------- coleccion ---------- */
 const suma = icono('no','M12 3v18M3 12h18') + icono('si','M4 12.5l5.5 5.5L20 7');
-const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p>${conPrecio(k) ? `<p>${usd(PLAN[k][2])}${PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p>` : ''}<button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
+const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p>${conPrecio(k) ? `<p>${usd(PLAN[k][2])}${k === 'cadillac' ? ' / 12 hours' : PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p>` : ''}<button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
 const CATS = ['View all', ...new Set(Object.values(PLAN).map(v => v[4]))]; let cat = 'View all';
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-cat="${c}">${c}</button>`).join('');
 $('#m-cats').innerHTML = CATS.map(c => `<li><a href="#/collection" data-cat="${c}">${c}</a></li>`).join('');
