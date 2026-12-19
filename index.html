@@ -158,7 +158,8 @@ p{max-width:44ch;text-wrap:pretty}
 .fila::-webkit-scrollbar,.indices ul::-webkit-scrollbar{display:none}
 .fila .pieza{scroll-snap-align:start;text-align:left}
 .fila .pieza :is(h2,p){padding-right:44px}
-.fila .pieza{position:relative}.fila .cruz{position:absolute;right:-12px;top:calc(100% - 76px)}
+.fila .pieza{position:relative}.fila .cruz{position:absolute;right:-12px;top:calc(100% - 54px)}
+.fila .pieza p:not(.que){display:none}
 .fila:not(.ya) .pieza{animation-play-state:paused}
 .fila.tres{grid-auto-columns:calc((100vw - var(--margen)*2 - 40px)/3)}
 .fila.dos{grid-auto-columns:calc((100vw - var(--margen)*2 - 20px)/2)}
@@ -1034,7 +1035,8 @@ const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
 $('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
   const c = f.dataset.fila, l = (CATS.includes(c) ? de(c) : c.split(',').filter(k => PLAN[k])).slice(0, +f.dataset.max || 8);
-  f.innerHTML = l.map(pieza).join(''); if (!f.classList.contains('cuadricula')) f.classList.toggle('dos', l.length < 3), f.classList.toggle('tres', l.length === 3);
+  f.innerHTML = l.map(pieza).join(''); const auto = f.querySelector('[data-k="cadillac"] .que'); if (auto) auto.textContent = PLAN.cadillac[1].split('.')[0];
+  if (!f.classList.contains('cuadricula')) f.classList.toggle('dos', l.length < 3), f.classList.toggle('tres', l.length === 3);
   const h = f.parentElement.querySelector('.e-cabeza'); if (!h || l.length < 5) return;
   h.querySelector('.todo').insertAdjacentHTML('beforebegin', `<div class="flechas"><button type="button" aria-label="Previous" disabled>${icono('','M15 5l-7 7 7 7')}</button><button type="button" aria-label="Next">${icono('','M9 5l7 7-7 7')}</button></div>`);
   const [a,b] = h.querySelectorAll('.flechas button'), va = n => f.scrollBy({left:n*f.clientWidth*.75, behavior:quieto ? 'auto' : 'smooth'}); a.onclick = () => va(-1); b.onclick = () => va(1);
