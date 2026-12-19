@@ -966,7 +966,7 @@ const hojaLugares = vjHoja;
 vjHoja = () => {
   if (R) TARIFA.cadillac[2] = esNoche() ? NOCHE_USD : DIA_USD;
   hojaLugares();
-  if (R && (R.fase === 'pedir' || R.fase === 'oferta')) document.querySelector('#vj-hoja')?.insertAdjacentHTML('beforeend', `<p class="vj-chico">City rides: ${usd(DIA_USD)}, ${usd(NOCHE_USD)} from 10 PM to 6 AM. Outside Cartagena, including Barú, there is an additional cost. <a href="https://wa.me/17864436990">Contact us</a> for the price.</p>`);
+  if (R && (R.fase === 'pedir' || R.fase === 'oferta')) document.querySelector('#vj-hoja')?.insertAdjacentHTML('beforeend', `<p class="vj-chico">City rides: ${usd(DIA_USD)}, ${usd(NOCHE_USD)} from 10 PM to 6 AM. Outside Cartagena, including Barú, there is an additional cost. <a href="https://wa.me/573001326118">Contact us</a> for the price.</p>`);
   const ruta = document.querySelector('#vj-hoja .vj-ruta');
   if (ruta) {
     const campo = (cual, t) => {
