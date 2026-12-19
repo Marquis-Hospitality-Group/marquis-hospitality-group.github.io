@@ -923,7 +923,13 @@ let cuentaDe = lee('marquis_cuenta');
 const ZONAS = {Cartagena:[10.4236,-75.5483], 'Barú':[10.2206,-75.601]};
 const FIJOS = Object.keys(LUGARES);
 /* sugerencias: lista propia de barrios y puntos conocidos; la zona se deduce del texto, el cliente no la escoge */
-const SUGERIDAS = ['Bocagrande','Castillogrande','El Laguito','Manga','Getsemaní','San Diego','Walled City','El Cabrero','Marbella','Crespo','Pie de la Popa','La Boquilla','Manzanillo del Mar','Serena del Mar','Convento de la Popa','Cartagena Convention Center','Muelle de los Pegasos','Playa Blanca, Barú','Pueblo de Barú','Santa Ana, Barú','Ararca, Barú','Cholón, Barú','National Aviary, Barú'];
+const SUGERIDAS = ['Bocagrande','Castillogrande','El Laguito','Manga','Getsemaní','San Diego','Walled City','El Cabrero','Marbella','Crespo','Pie de la Popa','La Boquilla','Manzanillo del Mar','Serena del Mar','Convento de la Popa','Cartagena Convention Center','Muelle de los Pegasos','Playa Blanca, Barú','Pueblo de Barú','Santa Ana, Barú','Ararca, Barú','Cholón, Barú','National Aviary, Barú',
+  /* hoteles */
+  'Sofitel Legend Santa Clara','Charleston Santa Teresa','Casa San Agustín','Casa Pestagua','Bastión Luxury Hotel','Ananda Hotel Boutique','Amarla Boutique Hotel','Movich Cartagena de Indias','Hyatt Regency Cartagena','InterContinental Cartagena','Hilton Cartagena','Hotel Caribe','Hotel Las Américas','Estelar Cartagena de Indias','Dann Cartagena','Radisson Cartagena Ocean Pavillion','Holiday Inn Express Bocagrande','Meliá Cartagena Karmairi','Conrad Cartagena','Sofitel Barú Calablanca','Decameron Barú','Las Islas, Barú',
+  /* restaurantes y noche */
+  'Carmen','Celele','La Vitrola','Alma','El Santísimo','La Cevichería','María','Juan del Mar','Candé','La Mulata','Interno','Lobo de Mar','Buena Vida','Demente','El Boliche','Alquímico','Café Havana',
+  /* compras y puntos de la ciudad */
+  'La Serrezuela','Plaza Bocagrande','Nao Fun and Shopping','Caribe Plaza','Mall Plaza El Castillo','Castillo de San Felipe','Torre del Reloj','Las Bóvedas','Nuevo Hospital Bocagrande'];
 const zonaDe = t => /\bbar[uú](?![a-záéíóúñ])|playa blanca|chol[oó]n|ararca/i.test(t) ? 'Barú' : 'Cartagena';
 const claveDe = (texto, zona) => {
   const t = texto.replace(/[<>"]/g, '').replace(/&/g, 'and').trim();
