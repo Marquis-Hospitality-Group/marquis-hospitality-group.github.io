@@ -922,11 +922,15 @@ let cuentaDe = lee('marquis_cuenta');
    así que en el mapa una dirección escrita usa un punto de referencia de su zona. Clave: x:zona:dirección */
 const ZONAS = {Cartagena:[10.4236,-75.5483], 'Barú':[10.2206,-75.601]};
 const FIJOS = Object.keys(LUGARES);
+/* sugerencias: lista propia de barrios y puntos conocidos; la zona se deduce del texto, el cliente no la escoge */
+const SUGERIDAS = ['Bocagrande','Castillogrande','El Laguito','Manga','Getsemaní','San Diego','Walled City','El Cabrero','Marbella','Crespo','Pie de la Popa','La Boquilla','Manzanillo del Mar','Serena del Mar','Convento de la Popa','Cartagena Convention Center','Muelle de los Pegasos','Playa Blanca, Barú','Pueblo de Barú','Santa Ana, Barú','Ararca, Barú','Cholón, Barú','National Aviary, Barú'];
+const zonaDe = t => /\bbar[uú](?![a-záéíóúñ])|playa blanca|chol[oó]n|ararca/i.test(t) ? 'Barú' : 'Cartagena';
 const claveDe = (texto, zona) => {
   const t = texto.replace(/[<>"]/g, '').replace(/&/g, 'and').trim();
+  zona ??= zonaDe(t);
   const fijo = zona === 'Cartagena' && FIJOS.find(x => LUGARES[x][0].toLowerCase() === t.toLowerCase());
   if (fijo) return fijo;
-  const k = `x:${zona}:${t}`; LUGARES[k] = [t && `${t}, ${zona}`, ...ZONAS[zona]]; return k;
+  const k = `x:${zona}:${t}`; LUGARES[k] = [t && (/bar[uú]$|cartagena/i.test(t) ? t : `${t}, ${zona}`), ...ZONAS[zona]]; return k;
 };
 [detalle.cadillac?.de, detalle.cadillac?.ha].forEach(k => {
   const [x, zona, ...t] = (k || '').split(':'); if (x === 'x' && ZONAS[zona]) claveDe(t.join(':'), zona);
@@ -947,17 +951,16 @@ vjHoja = () => {
   const ruta = document.querySelector('#vj-hoja .vj-ruta');
   if (ruta) {
     const campo = (cual, t) => {
-      const k = R[cual], fijo = FIJOS.includes(k), zona = fijo ? 'Cartagena' : k.split(':')[1], texto = fijo ? LUGARES[k][0] : k.split(':').slice(2).join(':');
-      return `<label><small>${t}</small><input type="text" data-lugar="${cual}" value="${texto}" list="mq-lugares" placeholder="Address" autocomplete="off" aria-label="${t} address" style="width:100%;min-height:40px;font-size:1rem"><select data-zona="${cual}" aria-label="${t} area" style="min-height:40px;font-size:1rem">${Object.keys(ZONAS).map(z => `<option ${z === zona ? 'selected' : ''}>${z}</option>`).join('')}</select></label>`;
+      const k = R[cual], texto = FIJOS.includes(k) ? LUGARES[k][0] : k.split(':').slice(2).join(':');
+      return `<label><small>${t}</small><input type="text" data-lugar="${cual}" value="${texto}" list="mq-lugares" placeholder="Address" autocomplete="off" aria-label="${t} address" style="width:100%;min-height:40px;font-size:1rem"></label>`;
     };
-    ruta.innerHTML = campo('de', 'Pick-up') + campo('ha', 'Drop-off') + `<datalist id="mq-lugares">${FIJOS.map(x => `<option value="${LUGARES[x][0]}"></option>`).join('')}</datalist>`;
+    ruta.innerHTML = campo('de', 'Pick-up') + campo('ha', 'Drop-off') + `<datalist id="mq-lugares">${[...FIJOS.map(x => LUGARES[x][0]), ...SUGERIDAS].map(v => `<option value="${v}"></option>`).join('')}</datalist>`;
   }
   revisaRuta();
 };
 const anotaLugar = e => {
-  const c = e.target.closest('[data-lugar], [data-zona]'); if (!c || !R) return;
-  const cual = c.dataset.lugar || c.dataset.zona, caja = c.parentElement;
-  R[cual] = claveDe(caja.querySelector('input').value, caja.querySelector('select').value);
+  const c = e.target.closest('[data-lugar]'); if (!c || !R) return;
+  R[c.dataset.lugar] = claveDe(c.value);
   revisaRuta(); if (e.type === 'change') vjPuntos(true);
 };
 document.addEventListener('input', anotaLugar);
