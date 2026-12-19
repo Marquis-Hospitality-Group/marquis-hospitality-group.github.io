@@ -114,6 +114,13 @@ p{max-width:44ch;text-wrap:pretty}
 .portada .fija::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(3,32,40,.72));opacity:calc(1 - var(--p,0))}
 .portada h1,.bajada{z-index:1}
 
+/* tarifas del transporte */
+.tarifas{margin:18px 0 22px;max-width:420px;font-size:.92rem;font-variant-numeric:tabular-nums}
+.tarifas p{margin:16px 0 4px;font-size:.78rem;text-transform:uppercase}
+.tarifas ul{list-style:none;margin:0;padding:0}
+.tarifas li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0;border-top:1px solid rgba(20,32,74,.18)}
+.tarifas li span:last-child{white-space:nowrap}
+.tarifas a{text-decoration:underline}
 /* cadillac */
 .cadillac{height:260vh;position:relative;background:#05090A}
 .cadillac .base,.cadillac .luz{position:absolute;inset:0;object-fit:cover;object-position:60% 60%}
@@ -823,7 +830,7 @@ const CORREO = 'info@grupomonarc.com';
 const PLAN = {
   isla:['Private island','Only your people',6500,'day','Islands'],
   carmen:['Carmen','Walled City',140,'guest','Dinner'],
-  cadillac:['Premium Transportation','Luxury car with driver. City rides 24 USD, 36 USD from 10 PM. Barú 121 USD. Other cities on request. 45 USD an hour, 364 USD for 12 hours, 728 USD a day',364,'day','Cars'],
+  cadillac:['Premium Transportation','Luxury car with driver',364,'day','Cars'],
   nadar:['Swim stop','From the boat',150,'','On the water'],
   yate:['The long lunch','Two-deck yacht',3800,'day','On the water'],
   movida:['La Movida','Table, Walled City',600,'','Nightlife'],
@@ -861,6 +868,12 @@ const esNoche = () => {
   return hora >= 22 || hora < 6;
 };
 const HORA_USD = 45;
+/* tarifas del transporte en lista, para la reserva */
+const tarifasCarro = () => {
+  const fila = (t,v) => `<li><span>${t}</span><span>${v}</span></li>`;
+  const grupo = (t,filas) => `<p>${t}</p><ul>${filas.join('')}</ul>`;
+  return `<div class="tarifas">${grupo('Rides', [fila('In the city', usd(DIA_USD)), fila('In the city, 10 PM to 6 AM', usd(NOCHE_USD)), fila('To Barú', usd(FUERA_USD)), fila('Other cities', '<a href="https://wa.me/573001326118">On request</a>')])}${grupo('With your driver', [fila('One hour', usd(HORA_USD)), fila('12 hours', usd(PLAN.cadillac[2])), fila('24 hours', usd(2*PLAN.cadillac[2]))])}</div>`;
+};
 const botonesCarro = () => {
   const g = document.querySelector('#reserva .vj-modo'); if (!g) return;
   const activo = !R.porDia ? 'viaje' : R.porHora ? 'hora' : R.porDias ? 'dias' : 'dia';
@@ -882,6 +895,7 @@ comunAbrir = () => {
   if (!R.porDias) R.b = null;
   abrirBase(); botonesCarro();
   rvCaja().querySelector('.rv-precio').textContent = R.porHora ? `${usd(HORA_USD)} / hour` : R.porDias ? `${usd(2*PLAN.cadillac[2])} / day` : `${usd(PLAN.cadillac[2])} / 12 hours`;
+  rvCaja().querySelector('.rv-precio').insertAdjacentHTML('afterend', tarifasCarro());
   /* por días se usa el calendario común: un día, o el primero y el último */
   if (!R.porDia || R.porDias) return;
   rvCaja().querySelector('.rv-paso').innerHTML = '<b>1</b>The date';
@@ -975,7 +989,7 @@ const hojaLugares = vjHoja;
 vjHoja = () => {
   if (R) TARIFA.cadillac[2] = tarifaTrayecto();
   hojaLugares();
-  if (R && (R.fase === 'pedir' || R.fase === 'oferta')) document.querySelector('#vj-hoja')?.insertAdjacentHTML('beforeend', `<p class="vj-chico">City rides: ${usd(DIA_USD)}, ${usd(NOCHE_USD)} from 10 PM to 6 AM. To Barú, ${usd(FUERA_USD)}. For other cities, <a href="https://wa.me/573001326118">contact us</a>.</p>`);
+  if (R && (R.fase === 'pedir' || R.fase === 'oferta')) document.querySelector('#vj-hoja')?.insertAdjacentHTML('beforeend', tarifasCarro());
   const ruta = document.querySelector('#vj-hoja .vj-ruta');
   if (ruta) {
     const campo = (cual, t) => {
