@@ -918,6 +918,50 @@ const elegido = new Map((lee('marquis_stay') || []).filter(([k,n]) => PLAN[k] &&
 /* lo que se eligio en el motor de reservas: fechas, hora, personas, habitaciones o trayecto. linea = texto corto, total = precio si no es precio x cantidad */
 const detalle = lee('marquis_detalle') || {};
 let cuentaDe = lee('marquis_cuenta');
+/* recogida y destino: el cliente escribe cualquier dirección en Cartagena o Barú. No hay buscador de direcciones,
+   así que en el mapa una dirección escrita usa un punto de referencia de su zona. Clave: x:zona:dirección */
+const ZONAS = {Cartagena:[10.4236,-75.5483], 'Barú':[10.2206,-75.601]};
+const FIJOS = Object.keys(LUGARES);
+const claveDe = (texto, zona) => {
+  const t = texto.replace(/[<>"]/g, '').replace(/&/g, 'and').trim();
+  const fijo = zona === 'Cartagena' && FIJOS.find(x => LUGARES[x][0].toLowerCase() === t.toLowerCase());
+  if (fijo) return fijo;
+  const k = `x:${zona}:${t}`; LUGARES[k] = [t && `${t}, ${zona}`, ...ZONAS[zona]]; return k;
+};
+[detalle.cadillac?.de, detalle.cadillac?.ha].forEach(k => {
+  const [x, zona, ...t] = (k || '').split(':'); if (x === 'x' && ZONAS[zona]) claveDe(t.join(':'), zona);
+});
+const revisaRuta = () => {
+  const h = document.querySelector('#vj-hoja'), b = h?.querySelector('[data-rv="tarifa"]'), libre = [R.de, R.ha].some(k => !FIJOS.includes(k));
+  if (libre) {
+    const km = h?.querySelector('.vj-tarifa span'); if (km) km.textContent = 'Door to door';
+    const nota = R.fase === 'pedir' && h?.querySelector('.vj-chico'); if (nota) nota.textContent = 'Cartagena and Barú only. Fares, confirmed by your concierge.';
+  }
+  if (!b) return;
+  const listo = LUGARES[R.de][0] && LUGARES[R.ha][0];
+  b.disabled = !listo || !vjCuando(); b.textContent = !listo ? 'Add pick-up and drop-off' : vjCuando() ? 'See fare' : 'Choose day and time';
+};
+const hojaLugares = vjHoja;
+vjHoja = () => {
+  hojaLugares();
+  const ruta = document.querySelector('#vj-hoja .vj-ruta');
+  if (ruta) {
+    const campo = (cual, t) => {
+      const k = R[cual], fijo = FIJOS.includes(k), zona = fijo ? 'Cartagena' : k.split(':')[1], texto = fijo ? LUGARES[k][0] : k.split(':').slice(2).join(':');
+      return `<label><small>${t}</small><input type="text" data-lugar="${cual}" value="${texto}" list="mq-lugares" placeholder="Address" autocomplete="off" aria-label="${t} address" style="width:100%;min-height:40px;font-size:1rem"><select data-zona="${cual}" aria-label="${t} area" style="min-height:40px;font-size:1rem">${Object.keys(ZONAS).map(z => `<option ${z === zona ? 'selected' : ''}>${z}</option>`).join('')}</select></label>`;
+    };
+    ruta.innerHTML = campo('de', 'Pick-up') + campo('ha', 'Drop-off') + `<datalist id="mq-lugares">${FIJOS.map(x => `<option value="${LUGARES[x][0]}"></option>`).join('')}</datalist>`;
+  }
+  revisaRuta();
+};
+const anotaLugar = e => {
+  const c = e.target.closest('[data-lugar], [data-zona]'); if (!c || !R) return;
+  const cual = c.dataset.lugar || c.dataset.zona, caja = c.parentElement;
+  R[cual] = claveDe(caja.querySelector('input').value, caja.querySelector('select').value);
+  revisaRuta(); if (e.type === 'change') vjPuntos(true);
+};
+document.addEventListener('input', anotaLugar);
+document.addEventListener('change', anotaLugar);
 const cruz = icono('','M12 3v18M3 12h18');
 const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
