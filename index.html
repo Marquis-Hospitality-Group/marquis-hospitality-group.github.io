@@ -867,8 +867,8 @@ const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
 const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : `fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => PLAN[k][3] ? `${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
-/* restaurantes, noche y beach clubs van sin precio */
-const conPrecio = k => !['Dinner','Nightlife','Beach clubs'].includes(PLAN[k][4]);
+/* restaurantes, noche, beach clubs y el concierge van sin precio */
+const conPrecio = k => k !== 'concierge' && !['Dinner','Nightlife','Beach clubs'].includes(PLAN[k][4]);
 const precio = k => !conPrecio(k) ? 0 : detalle[k]?.total ?? PLAN[k][2]*elegido.get(k);
 const linea = (k,n) => detalle[k]?.linea || unidad(k,n);
 const total = () => [...elegido.keys()].reduce((t,k) => t + precio(k), 0);
