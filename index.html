@@ -829,7 +829,7 @@ const CORREO = 'info@grupomonarc.com';
 const PLAN = {
   isla:['Private island','Only your people',6500,'day','Islands'],
   carmen:['Carmen','Walled City',140,'guest','Dinner'],
-  cadillac:['Premium Transportation','Luxury car with driver. City rides 24 USD, 36 USD from 10 PM. Barú 121 USD. Other cities on request. 45 USD an hour, 364 USD for 12 hours',364,'day','Cars'],
+  cadillac:['Premium Transportation','Luxury car with driver. City rides 24 USD, 36 USD from 10 PM. Barú 121 USD. Other cities on request. 45 USD an hour, 364 USD for 12 hours, 728 USD a day',364,'day','Cars'],
   nadar:['Swim stop','From the boat',150,'','On the water'],
   yate:['The long lunch','Two-deck yacht',3800,'day','On the water'],
   movida:['La Movida','Table, Walled City',600,'','Nightlife'],
@@ -869,31 +869,34 @@ const esNoche = () => {
 const HORA_USD = 45;
 const botonesCarro = () => {
   const g = document.querySelector('#reserva .vj-modo'); if (!g) return;
-  const activo = !R.porDia ? 'viaje' : R.porHora ? 'hora' : 'dia';
+  const activo = !R.porDia ? 'viaje' : R.porHora ? 'hora' : R.porDias ? 'dias' : 'dia';
   g.style.cssText = 'flex-wrap:wrap;column-gap:18px';
-  g.innerHTML = [['viaje','A ride'],['hora','By the hour'],['dia','12 hours']].map(([v,t]) => `<button type="button" data-rv="modo" data-v="${v}" aria-pressed="${v === activo}">${t}</button>`).join('');
+  g.innerHTML = [['viaje','A ride'],['hora','By the hour'],['dia','12 hours'],['dias','By day']].map(([v,t]) => `<button type="button" data-rv="modo" data-v="${v}" aria-pressed="${v === activo}">${t}</button>`).join('');
 };
 const cuentaBase = cuentaComun, abrirBase = comunAbrir, pintaBase = comunPinta, hojaBase = vjHoja, clicBase = rvClic;
 cuentaComun = () => {
   const c = cuentaBase(); if (R.k !== 'cadillac' || !R.porDia) return c;
-  /* el carro no va por días: por hora, o en bloques de 12 horas (dos bloques = 24) */
+  /* tres formas con calendario: por hora, en bloques de 12 horas, o por días (cada día vale 24 horas) */
+  if (R.porDias) return {...c, total:2*PLAN.cadillac[2]*c.n};
   const n = R.a ? (R.porHora ? R.nh : R.nd) : 0;
   return {...c, n, total:(R.porHora ? HORA_USD : PLAN.cadillac[2])*n, falta:n ? '' : 'Choose the date', linea:n ? `${corto(R.a)} · ${plural(R.porHora ? n : n*12,'hour')}` : ''};
 };
 comunAbrir = () => {
   if (R.k !== 'cadillac') return abrirBase();
   R.porHora ??= !!detalle.cadillac?.porHora; R.nh ??= detalle.cadillac?.nh || 1;
-  R.nd ??= detalle.cadillac?.nd || 1; R.b = null;
+  R.nd ??= detalle.cadillac?.nd || 1; R.porDias ??= !!detalle.cadillac?.porDias;
+  if (!R.porDias) R.b = null;
   abrirBase(); botonesCarro();
-  rvCaja().querySelector('.rv-precio').textContent = R.porHora ? `${usd(HORA_USD)} / hour` : `${usd(PLAN.cadillac[2])} / 12 hours`;
-  if (!R.porDia) return;
+  rvCaja().querySelector('.rv-precio').textContent = R.porHora ? `${usd(HORA_USD)} / hour` : R.porDias ? `${usd(2*PLAN.cadillac[2])} / day` : `${usd(PLAN.cadillac[2])} / 12 hours`;
+  /* por días se usa el calendario común: un día, o el primero y el último */
+  if (!R.porDia || R.porDias) return;
   rvCaja().querySelector('.rv-paso').innerHTML = '<b>1</b>The date';
   calendario(rvCaja().querySelector('#rv-cal'), {get a(){ return R.a; }, set a(v){ R.a = v; }, b:null, rango:false, doble:false, cambia:comunPinta});
   rvCaja().querySelector('#rv-calpie').insertAdjacentHTML('afterend', pasoDe(2,'Hours', R.porHora ? '' : 'For 24 hours, add 12 twice') + '<div class="rv-cuenta" id="rv-nh"></div>');
   comunPinta();
 };
 comunPinta = () => {
-  pintaBase(); if (R.k !== 'cadillac' || !R.porDia) return;
+  pintaBase(); if (R.k !== 'cadillac' || !R.porDia || R.porDias) return;
   pon('#rv-calpie', '');
   pon('#rv-nh', R.porHora ? `<p>${plural(R.nh,'hour')}</p>${contador('nh', R.nh, 1, Infinity, 'hours')}` : `<p>${plural(R.nd*12,'hour')}</p>${contador('nd', R.nd, 1, Infinity, '12-hour blocks')}`);
 };
@@ -910,11 +913,11 @@ rvClic = e => {
   if (que === 'nh') { R.nh = Math.max(1, R.nh + +v); return comunPinta(); }
   if (que === 'nd') { R.nd = Math.max(1, R.nd + +v); return comunPinta(); }
   if (que === 'modo') {
-    R.porHora = v === 'hora'; R.nh ??= 1;
+    R.porHora = v === 'hora'; R.porDias = v === 'dias'; R.nh ??= 1;
     return clicBase({target:{closest:() => ({tagName:'BUTTON', dataset:{rv:'modo', v:v === 'viaje' ? 'viaje' : 'dia'}})}});
   }
   const res = clicBase(e);
-  if (que === 'listo' && R.porDia && detalle.cadillac) Object.assign(detalle.cadillac, {porHora:R.porHora, nh:R.nh, nd:R.nd});
+  if (que === 'listo' && R.porDia && detalle.cadillac) Object.assign(detalle.cadillac, {porHora:R.porHora, porDias:R.porDias, nh:R.nh, nd:R.nd});
   return res;
 };
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -929,7 +932,7 @@ const guarda = (k,v) => { try { v === null ? localStorage.removeItem(k) : localS
 const elegido = new Map((lee('marquis_stay') || []).filter(([k,n]) => PLAN[k] && n > 0));
 /* lo que se eligio en el motor de reservas: fechas, hora, personas, habitaciones o trayecto. linea = texto corto, total = precio si no es precio x cantidad */
 const detalle = lee('marquis_detalle') || {};
-if (/\bdays?\b/.test(detalle.cadillac?.linea)) delete detalle.cadillac; /* reservas guardadas cuando el carro iba por días */
+if (/\bdays?\b/.test(detalle.cadillac?.linea) && !detalle.cadillac.porDias) delete detalle.cadillac; /* reservas guardadas con el cobro por días anterior */
 let cuentaDe = lee('marquis_cuenta');
 /* recogida y destino: el cliente escribe cualquier dirección en Cartagena o Barú. No hay buscador de direcciones,
    así que en el mapa una dirección escrita usa un punto de referencia de su zona. Clave: x:zona:dirección */
