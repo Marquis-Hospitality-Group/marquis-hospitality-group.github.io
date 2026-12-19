@@ -566,12 +566,12 @@ footer .marca svg{height:3.4em}
 
 <section class="estante" data-luz="isla" data-barra="oscura">
   <div class="e-cabeza"><h2>Start here.</h2><a class="todo" href="#/collection" data-cat="View all">View all</a></div>
-  <div class="fila" data-fila="cadillac,corao,yate,celele,makani,movida,arena,explorer"></div>
+  <div class="fila" data-fila="cadillac,corao,yate,celele,makani,movida,arena"></div>
 </section>
 
 <section class="cadillac" data-luz="noche" data-barra="clara">
   <div class="fija">
-    <img class="foto base" src="fotos/cadillac-noche.jpg" alt="Black Cadillac Escalade parked at night">
+    <img class="foto base" src="fotos/cadillac-noche.jpg" alt="Black luxury car parked at night">
     <img class="foto luz" src="fotos/cadillac-noche.jpg" alt="" aria-hidden="true">
     <h2>Someone is already waiting.</h2>
     <p class="nota">The door is open, the air is cool, and nobody asks where you are going.</p>
@@ -828,7 +828,7 @@ const CORREO = 'info@grupomonarc.com';
 const PLAN = {
   isla:['Private island','Only your people',6500,'day','Islands'],
   carmen:['Carmen','Walled City',140,'guest','Dinner'],
-  cadillac:['Cadillac Escalade','Black, with driver',450,'day','Cars'],
+  cadillac:['Premium Transportation','Luxury car with driver',450,'day','Cars'],
   nadar:['Swim stop','From the boat',150,'','On the water'],
   yate:['The long lunch','Two-deck yacht',3800,'day','On the water'],
   movida:['La Movida','Table, Walled City',600,'','Nightlife'],
@@ -836,7 +836,6 @@ const PLAN = {
   celele:['Celele','Getsemaní',130,'guest','Dinner'],
   proa:['The bow','Classic yacht',2400,'day','On the water'],
   corao:['Patio Corao','Boutique hotel, Walled City',180,'night','Hotels'],
-  explorer:['Ford Explorer','White, with driver',280,'day','Cars'],
   cubierta:['Sunset on deck','On the water',350,'','On the water'],
   lobo:['Lobo de Mar','Centro',110,'guest','Dinner'],
   capri:['Capri','Rosario Islands',170,'guest','Beach clubs'],
@@ -853,6 +852,8 @@ const PLAN = {
   cena:['Candlelit dinner','On the sand, for two',680,'','Dinner'],
   sabai:['Sabai','Barú',80,'guest','Beach clubs']
 };
+/* un solo carro: el cliente no escoge vehículo, Marquis envía el que tenga disponible */
+delete TARIFA.explorer;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const entre = (n,a=0,b=1) => Math.min(b,Math.max(a,n));
