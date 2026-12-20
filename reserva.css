@@ -183,6 +183,8 @@
 .mk-sello svg{height:13px;width:auto}
 .mk-carro.mio .mk-sello{width:30px;height:30px;top:-24px}.mk-carro.mio .mk-sello svg{height:17px}
 .mk-nombre{position:absolute;left:50%;top:100%;translate:-50% 4px;white-space:nowrap;font:400 10px/1 Cinzel,serif;letter-spacing:.22em;color:#14204A;background:rgba(243,240,233,.9);padding:4px 6px 3px 8px}
+.mk-nombre i{display:block;font-style:normal}
+@supports (mask-mode:luminance){.mk-nombre i{width:7.7em;aspect-ratio:555/59;overflow:hidden;white-space:nowrap;text-indent:200%;background:currentColor;mask:url("fotos/pedidos/4d5c3bfa-1.jpg") 51.38% 49.9%/132.61% auto no-repeat;mask-mode:luminance}}
 
 @media (max-width:1099px){
   .cal.doble .cal-meses{grid-template-columns:1fr}

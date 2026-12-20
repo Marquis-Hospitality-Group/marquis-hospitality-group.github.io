@@ -244,7 +244,7 @@ function anima(ms, paso, fin){ const yo = vjVivo, t0 = performance.now(), dur = 
 const luego = (ms,f) => { const yo = vjVivo; vjRelojes.push(setTimeout(() => yo === vjVivo && f(), quieto ? 0 : ms)); };
 const carroSvg = k => { const n = k === 'cadillac', c = n ? '#0B1230' : '#FFFFFF', s = n ? '#F3F0E9' : '#14204A', v = n ? '#3B4A7C' : '#14204A'; return `<svg viewBox="0 0 22 44" aria-hidden="true"><rect x="2" y="1.5" width="18" height="41" rx="6.5" fill="${c}" stroke="${s}"/><path d="M4.8 14.6q6.200-3 12.400 0l-1 6H5.800z" fill="${v}"/><path d="M5.800 31.800h10.400l.8 5q-6 1.900-12 0z" fill="${v}"/><path d="M4.300 21.800l.9 9M17.700 21.800l-.9 9" stroke="${v}" stroke-width="1.3" fill="none"/></svg>`; };
 function carroEn(k, ll, r, mio){
-  const m = L.marker(ll, {interactive:false, zIndexOffset:mio ? 900 : 300, icon:L.divIcon({className:'mk mk-carro' + (mio ? ' mio' : ''), iconSize:[44,44], iconAnchor:[22,22], html:`<div class="mk-rot" style="rotate:${r}deg">${carroSvg(k)}</div><span class="mk-sello">${sello}</span>${mio ? '<span class="mk-nombre">MARQUIS</span>' : ''}`})}).addTo(vjMapa);
+  const m = L.marker(ll, {interactive:false, zIndexOffset:mio ? 900 : 300, icon:L.divIcon({className:'mk mk-carro' + (mio ? ' mio' : ''), iconSize:[44,44], iconAnchor:[22,22], html:`<div class="mk-rot" style="rotate:${r}deg">${carroSvg(k)}</div><span class="mk-sello">${sello}</span>${mio ? '<span class="mk-nombre"><i>MARQUIS</i></span>' : ''}`})}).addTo(vjMapa);
   m.giro = r; m.mueve = (p, g) => { m.setLatLng(p); const d = ((g - m.giro + 540) % 360) - 180; if (Math.abs(d) > .5) { m.giro += d; const e = m.getElement()?.firstChild; if (e) e.style.rotate = m.giro + 'deg'; } };
   return m;
 }

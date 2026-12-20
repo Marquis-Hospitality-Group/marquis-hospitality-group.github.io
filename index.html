@@ -531,6 +531,8 @@ footer .marca svg{height:3.4em}
   .cadillac .luz{-webkit-mask-image:none;mask-image:none}
 }
 .sin-precio .rv-precio, .sin-precio #rv-pax .chico, .sin-precio #rv-fondo dl{display:none}
+/* MARQUIS con la Q de cola corta (misma imagen que las páginas interiores) */
+@supports (mask-mode:luminance){.marca span,.apertura span,.l-marca span{display:block;flex:none;width:7.7em;aspect-ratio:555/59;overflow:hidden;white-space:nowrap;text-indent:200%;margin-right:0;background:currentColor;position:relative;top:.08em;mask:url("fotos/pedidos/4d5c3bfa-1.jpg") 51.38% 49.9%/132.61% auto no-repeat;mask-mode:luminance}}
 </style>
 <link rel="stylesheet" href="reserva.css?v=6">
 <link rel="stylesheet" href="negro.css?v=1">
