@@ -1039,9 +1039,9 @@ function coleccion(){
   $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
 /* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
-const CARA = {Islands:'isla-playa',Dinner:'pedidos/e023185c-1',Cars:'cadillac-entrada','On the water':'yate-estela',Nightlife:'noche','Beach clubs':'orilla',Hotels:'cartagena'};
+const CARA = {Islands:'isla-playa',Dinner:'pedidos/e023185c-1',Cars:'cadillac-entrada','On the water':'yate-estela',Nightlife:'noche','Beach clubs':'pedidos/fb991f96-1',Hotels:'cartagena'};
 const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
-$('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c === 'Dinner' ? 'Two plates and a drink on a marble table in the sun' : ''}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
+$('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c === 'Dinner' ? 'Two plates and a drink on a marble table in the sun' : c === 'Beach clubs' ? 'Woven loungers under palm trees beside the sea' : ''}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
   const c = f.dataset.fila, l = (CATS.includes(c) ? de(c) : c.split(',').filter(k => PLAN[k])).slice(0, +f.dataset.max || 8);
   f.innerHTML = l.map(pieza).join(''); const auto = f.querySelector('[data-k="cadillac"] .que'); if (auto) auto.textContent = PLAN.cadillac[1].split('.')[0];
