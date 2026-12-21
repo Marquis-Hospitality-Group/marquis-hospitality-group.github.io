@@ -1039,7 +1039,7 @@ function coleccion(){
   $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
 /* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
-const CARA = {Islands:'isla-playa',Dinner:'mesa',Cars:'cadillac-entrada','On the water':'yate-estela',Nightlife:'noche','Beach clubs':'orilla',Hotels:'corao/piscina'};
+const CARA = {Islands:'isla-playa',Dinner:'mesa',Cars:'cadillac-entrada','On the water':'yate-estela',Nightlife:'noche','Beach clubs':'pedidos/f891b601-b872-421e-9b9a-2dc3eb8c67e6-1',Hotels:'corao/piscina'};
 const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
 $('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
