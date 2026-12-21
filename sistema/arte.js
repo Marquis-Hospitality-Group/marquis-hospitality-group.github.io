@@ -53,7 +53,7 @@ const partir=(s,max)=>{ const w=s.trim().split(/\s+/); if(w.length<3||s.length<=
 function tarjeta(d){ const w=90,h=50,m=7;
   /* Reverso estilo editorial: marfil, monograma pequeño arriba a la derecha, datos abajo a la izquierda y QR abajo a la derecha. Todo en azul y en Hanken Grotesk. */
   const t=[], may=s=>String(s||'').toUpperCase(), op={tam:2.35,esp:.06};
-  const lineas=[[may(d.empresa),'medio',0],['WHATSAPP  '+may(d.tel),'texto',5.6],[may(d.correo),'texto',3.6]];
+  const lineas=[[may(d.empresa),'medio',0],[may(d.tel),'texto',5.6],[may(d.correo),'texto',3.6]];
   let y=h-m-lineas.slice(1).reduce((a,l)=>a+l[2],0);
   lineas.forEach(([s,f,dy],i)=>{ if(i) y+=dy; if(s.trim()) t.push({c:'tinta',capa:'Textos',txt:{s,x:m,y,f,...op},d:texto(s,{x:m,y,f,...op})}); });
   const mh=9; t.push({c:'tinta',capa:'Logo',d:mono(w-m-mh*173.9/184.9/2,m+mh/2,mh)});
