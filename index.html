@@ -1031,7 +1031,7 @@ $$('.lista button').forEach(b => b.insertAdjacentHTML('beforeend', `<em class="e
 
 /* ---------- coleccion ---------- */
 const suma = icono('no','M12 3v18M3 12h18') + icono('si','M4 12.5l5.5 5.5L20 7');
-const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p>${conPrecio(k) ? `<p>${usd(PLAN[k][2])}${k === 'cadillac' ? ' / 12 hours' : PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p>` : PLAN[k][4] === 'Islands' ? '<p>Private inquiry</p>' : ''}<button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
+const pieza = (k,i) => `<article class="pieza" data-k="${k}" style="animation-delay:${Math.min(i,7)*60}ms"><div class="p-foto"><button type="button" data-tallas aria-label="Book ${PLAN[k][0]}"><img src="${foto(k)}" alt="" loading="lazy" width="800" height="1200"></button></div><h2>${PLAN[k][0]}</h2><p class="que">${PLAN[k][1]}</p>${conPrecio(k) ? `<p>${usd(PLAN[k][2])}${k === 'cadillac' ? ' / 12 hours' : PLAN[k][3] ? ' / ' + PLAN[k][3] : ''}</p>` : PLAN[k][4] === 'Islands' ? '<p>Private Inquiry</p>' : ''}<button class="cruz" type="button" data-tallas aria-label="Book ${PLAN[k][0]}">${suma}</button></article>`;
 const CATS = ['View all', ...new Set(Object.values(PLAN).map(v => v[4]))]; let cat = 'View all';
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-cat="${c}">${c}</button>`).join('');
 $('#m-cats').innerHTML = CATS.map(c => `<li><a href="#/collection" data-cat="${c}">${c}</a></li>`).join('');
