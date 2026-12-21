@@ -146,7 +146,7 @@ function cuentaCasa(){
 }
 function casaAbrir(){
   rvCaja().innerHTML = `${rvAtras()}
-    <div class="rv-galeria" id="rv-galeria">${CORAO_FOTOS.map(([f,t],i) => `<button type="button" data-rv="foto" data-v="${i}" aria-label="Open photo: ${t}"><img src="fotos/corao/${f}.jpg" alt="${t}" ${i ? 'loading="lazy"' : ''}></button>`).join('')}<button class="mas rv-todas" type="button" data-rv="foto" data-v="0">View all ${CORAO_FOTOS.length} photos</button></div>
+    <div class="rv-galeria" id="rv-galeria">${CORAO_FOTOS.map(([f,t],i) => `<button type="button" data-rv="foto" data-v="${i}" aria-label="Open photo: ${t}"><img src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/corao/${f}.jpg" alt="${t}" ${i ? 'loading="lazy"' : ''}></button>`).join('')}<button class="mas rv-todas" type="button" data-rv="foto" data-v="0">View all ${CORAO_FOTOS.length} photos</button></div>
     <div class="rv-casa">
       <div>
         <div class="rv-cabeza"><p class="rv-cat">Heritage Boutique Hotel · San Diego, Walled City</p>
@@ -200,7 +200,7 @@ function rvVisor(paso, mover){
   if (!v) { v = document.createElement('div'); v.className = 'rv-visor'; v.setAttribute('role','dialog'); v.setAttribute('aria-label','Photos of Patio Corao'); document.body.append(v);
     v.onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.x === '0' ? v.remove() : rvVisor(+b.dataset.x, true); }; }
   v.dataset.i = i; const [f,t] = CORAO_FOTOS[i];
-  v.innerHTML = `<header><span>Patio Corao · ${i+1} / ${CORAO_FOTOS.length}</span><button type="button" data-x="0" aria-label="Close photos">${icono('','M5 5l14 14M19 5L5 19')}</button></header><figure><img src="fotos/corao/${f}.jpg" alt="${t}"></figure><footer><button type="button" data-x="-1" aria-label="Previous photo">${flecha(-1)}</button><button type="button" data-x="1" aria-label="Next photo">${flecha(1)}</button></footer>`;
+  v.innerHTML = `<header><span>Patio Corao · ${i+1} / ${CORAO_FOTOS.length}</span><button type="button" data-x="0" aria-label="Close photos">${icono('','M5 5l14 14M19 5L5 19')}</button></header><figure><img src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/corao/${f}.jpg" alt="${t}"></figure><footer><button type="button" data-x="-1" aria-label="Previous photo">${flecha(-1)}</button><button type="button" data-x="1" aria-label="Next photo">${flecha(1)}</button></footer>`;
   if (!mover) v.querySelector('[data-x="1"]').focus();
 }
 

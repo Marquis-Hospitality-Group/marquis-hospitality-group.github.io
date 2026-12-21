@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Fotos desde jsDelivr (copia rápida de este mismo repositorio). Si una foto aún no está allí, se carga desde GitHub. */window.MQ_CDN='https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/';addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.src.startsWith(MQ_CDN)){t.removeAttribute('srcset');t.src='/'+t.src.slice(MQ_CDN.length)}},true)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Marquis Hospitality</title><link rel="preload" as="image" href="fotos/pedidos/5f08d439-1.jpg">
+<title>Marquis Hospitality</title><link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/5f08d439-1.jpg">
 <link rel="icon" href="marca/icono.png" type="image/png">
 <link rel="apple-touch-icon" href="marca/icono.png">
 <meta name="description" content="A day and a night in Cartagena, by car, by sea, and on an island of your own.">
@@ -23,7 +24,7 @@
 /* si una foto falla por la red, se vuelve a pedir hasta 4 veces */
 addEventListener('error', e => { const i = e.target; if (!i || i.tagName !== 'IMG') return; const n = +(i.dataset.r || 0) + 1; if (n > 4) return; i.dataset.r = n; const u = i.getAttribute('src').split('?')[0]; setTimeout(() => { if (i.getAttribute('src').split('?')[0] === u) i.src = u + '?r=' + n; }, 500*n); }, true);
 </script>
-<link rel="preload" as="image" href="fotos/portada.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/portada.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
@@ -92,7 +93,7 @@ p{max-width:44ch;text-wrap:pretty}
 .estado svg{width:14px!important;height:14px!important}
 
 /* apertura: el imagotipo se revela y deja ver el mar */
-.apertura{position:fixed;inset:0;z-index:40;background:var(--noche) url("fotos/pedidos/5f08d439-1.jpg") center/cover no-repeat;color:#F3F0E9;display:grid;place-content:center;justify-items:center;gap:34px;pointer-events:none;animation:abrir 1s cubic-bezier(.7,0,.2,1) 1.7s both}
+.apertura{position:fixed;inset:0;z-index:40;background:var(--noche) url("https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/5f08d439-1.jpg") center/cover no-repeat;color:#F3F0E9;display:grid;place-content:center;justify-items:center;gap:34px;pointer-events:none;animation:abrir 1s cubic-bezier(.7,0,.2,1) 1.7s both}
 .apertura svg{height:min(24vh,184px);width:auto;animation:revela 1.3s var(--suave) .1s both}
 .apertura span{font:400 1.25rem/1 Cinzel,"Trajan Pro",serif;letter-spacing:.6em;margin-right:-.6em;animation:aparece .8s ease .8s both}
 @keyframes revela{from{clip-path:inset(50% 0)}to{clip-path:inset(0)}}
@@ -543,11 +544,11 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 <body data-luz="noche">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="imagotipo" viewBox="0 0 173.9 184.9"><path class="trazo" d="M44.9 182.3C38.9 181.7 34.4 179.5 29.8 175.1C22.3 168.0 20.9 155.7 26.7 147.1C31.7 139.6 39.7 134.7 48.7 133.5C51.7 133.2 52.7 133.1 54.6 133.1C57.9 133.1 58.1 132.7 56.5 129.3C56.1 128.4 55.4 127.1 55.1 126.2C46.8 108.5 38.5 97.5 32.1 96.0C25.7 94.4 20.3 96.2 16.5 101.2C12.1 107.2 11.2 116.3 14.4 123.8C16.4 128.6 18.5 130.8 23.1 133.3C25.9 134.9 26.2 135.3 24.9 135.8C22.1 136.7 15.0 134.2 10.8 130.6C5.7 126.4 3.0 121.4 2.6 115.4C2.0 107.0 6.3 100.1 14.9 95.6C17.6 94.2 17.6 93.9 15.2 93.0C9.3 90.5 4.6 85.5 3.2 80.0C0.1 67.9 9.7 55.1 24.2 51.7C27.6 51.0 30.4 52.0 28.0 53.2C24.3 54.8 21.4 56.6 19.7 58.3C9.0 68.4 11.0 88.5 23.0 91.9C31.3 94.3 37.5 90.7 44.3 79.5C45.7 77.2 50.8 67.0 52.6 63.0C52.8 62.5 53.3 61.4 53.7 60.7C54.2 59.5 55.6 56.4 56.7 54.1C57.8 51.4 57.6 51.2 53.0 51.1C46.0 51.1 42.8 50.5 38.3 48.5C22.3 41.3 17.3 24.1 27.5 11.8C34.5 3.4 47.0 0.2 57.4 4.1C65.2 7.0 70.7 12.2 77.2 22.8C79.2 26.0 81.1 29.4 82.8 32.8C85.8 38.7 86.3 39.6 87.0 39.6C87.6 39.6 88.1 38.7 91.1 32.8C96.4 22.3 102.1 14.0 106.5 10.1C116.4 1.7 127.9 0.0 138.4 5.5C153.1 13.3 156.1 30.9 144.7 42.2C138.2 48.6 131.7 51.0 120.9 51.1C116.3 51.2 116.1 51.4 117.2 54.1C118.3 56.4 119.7 59.5 120.2 60.7C120.6 61.4 121.1 62.5 121.3 63.0C123.1 67.0 128.2 77.2 129.6 79.5C136.4 90.7 142.6 94.3 150.9 91.9C162.9 88.5 164.9 68.4 154.2 58.3C152.5 56.6 149.6 54.8 145.9 53.2C143.5 52.0 146.3 51.0 149.7 51.7C164.2 55.1 173.8 67.9 170.7 80.0C169.3 85.5 164.6 90.5 158.7 93.0C156.3 93.9 156.3 94.2 159.0 95.6C171.6 102.1 175.1 114.9 167.4 126.1C163.4 131.9 153.3 137.2 149.0 135.8C147.7 135.3 148.0 134.9 150.8 133.3C154.8 131.2 156.9 129.1 158.6 125.7C165.5 112.0 158.8 95.4 146.3 95.4C141.3 95.4 138.1 97.1 133.6 101.8C129.6 106.1 123.6 116.0 118.8 126.2C118.5 127.1 117.8 128.4 117.4 129.3C115.8 132.7 116.0 133.1 119.3 133.1C124.1 133.1 129.0 134.0 132.7 135.4C142.3 139.2 149.3 147.3 150.6 155.9C151.9 165.0 148.0 173.2 139.7 178.7C132.0 183.8 119.4 183.7 111.7 178.5C106.5 175.0 102.9 171.4 99.7 166.2C99.2 165.4 98.3 164.0 97.7 163.1C97.1 162.2 96.3 160.7 95.7 159.8C95.2 158.9 94.4 157.4 93.9 156.5C93.3 155.5 91.7 152.5 90.3 149.8C86.6 142.5 87.3 142.5 83.6 149.8C82.2 152.5 80.6 155.5 80.0 156.5C79.5 157.4 78.7 158.9 78.2 159.8C77.6 160.7 76.8 162.2 76.2 163.1C75.6 164.0 74.7 165.4 74.2 166.2C71.0 171.4 67.4 175.0 62.2 178.5C57.8 181.4 50.7 183.0 44.9 182.3ZM51.2 179.2C58.2 177.9 64.1 172.3 68.7 162.8C70.8 158.4 71.0 159.4 66.5 149.8C65.3 147.2 60.6 137.8 60.2 137.2C58.9 135.2 51.4 135.6 45.5 138.0C35.2 142.3 30.1 155.3 34.3 167.2C37.1 175.5 44.3 180.6 51.2 179.2ZM127.5 179.1C132.0 178.1 135.2 175.6 137.8 171.1C144.2 160.3 140.8 144.9 130.7 139.1C125.1 135.9 115.3 134.8 113.7 137.2C113.3 137.8 108.6 147.2 107.4 149.8C102.9 159.4 103.1 158.4 105.2 162.8C110.9 174.7 119.5 180.9 127.5 179.1ZM76.0 149.0C76.3 148.6 76.4 148.5 77.7 145.6C78.2 144.4 78.9 142.9 79.1 142.4C79.9 140.8 81.7 136.6 82.1 135.6C82.6 134.1 82.5 133.6 79.1 126.8C78.3 125.2 77.1 122.8 76.5 121.6C75.9 120.4 75.1 118.8 74.7 118.2C74.4 117.6 73.2 115.4 72.1 113.4C66.5 102.8 63.6 99.4 58.3 96.5C56.1 95.3 53.2 94.9 49.0 94.9C44.9 95.0 44.7 95.0 44.7 93.8C44.7 92.7 44.5 92.6 42.4 92.1C40.6 91.8 39.4 92.0 37.7 92.9C36.5 93.6 36.5 94.1 37.6 94.7C39.1 95.5 40.0 95.6 42.1 95.5C43.3 95.4 43.4 95.4 43.2 96.2C42.8 97.3 43.0 97.8 44.5 99.0C47.8 101.7 50.3 104.4 54.5 110.2C57.5 114.3 60.5 119.5 63.6 125.7C64.2 126.9 65.3 129.1 66.1 130.5C67.5 133.1 68.8 135.8 70.5 139.6C71.0 140.7 71.6 141.9 71.8 142.3C71.9 142.7 72.3 143.5 72.5 144.1C74.8 149.3 75.1 149.8 76.0 149.0ZM99.0 149.0C99.3 148.7 100.1 147.1 101.4 144.1C101.6 143.5 102.0 142.7 102.1 142.3C102.3 141.9 102.9 140.7 103.4 139.6C105.1 135.8 106.4 133.1 107.8 130.5C108.6 129.1 109.7 126.9 110.3 125.7C113.4 119.5 116.4 114.3 119.4 110.2C123.6 104.4 126.1 101.7 129.4 99.0C130.9 97.8 131.1 97.3 130.7 96.2C130.5 95.4 130.6 95.4 131.8 95.5C133.9 95.6 134.8 95.5 136.3 94.7C137.4 94.1 137.4 93.6 136.2 92.9C134.5 92.0 133.3 91.8 131.5 92.1C129.4 92.6 129.2 92.7 129.2 93.8C129.2 95.0 129.0 95.0 124.9 94.9C120.7 94.9 117.8 95.3 115.6 96.5C110.3 99.4 107.4 102.8 101.8 113.4C100.7 115.4 99.5 117.6 99.2 118.2C98.8 118.8 98.0 120.4 97.4 121.6C96.8 122.8 95.6 125.2 94.8 126.8C91.4 133.6 91.3 134.1 91.8 135.6C92.2 136.6 94.0 140.8 94.8 142.4C95.0 142.9 95.7 144.4 96.2 145.6C97.5 148.5 97.6 148.6 97.9 149.0C98.3 149.4 98.6 149.4 99.0 149.0ZM87.6 124.0C87.9 123.7 88.3 122.9 91.0 117.3C95.8 107.4 100.4 101.3 106.3 97.2C107.1 96.6 109.2 95.5 110.7 94.9C112.4 94.2 112.9 93.8 112.6 93.2C112.4 92.9 112.3 92.9 110.0 91.7C102.7 88.1 96.9 80.8 91.2 67.6C89.2 63.1 87.9 60.3 87.4 59.9C87.0 59.5 86.9 59.5 86.5 59.9C86.0 60.3 84.7 63.1 82.7 67.6C77.0 80.8 71.2 88.1 63.9 91.7C61.6 92.9 61.5 92.9 61.3 93.2C61.0 93.8 61.5 94.2 63.2 94.9C70.9 98.1 76.8 104.9 82.9 117.3C86.3 124.3 86.3 124.4 87.0 124.4C87.1 124.4 87.3 124.3 87.6 124.0ZM53.9 91.8C61.2 90.4 65.6 85.3 72.2 71.2C72.4 70.7 73.4 68.8 74.3 67.0C75.2 65.3 76.5 62.7 77.2 61.2C77.8 59.8 78.7 57.9 79.1 57.0C82.4 50.2 82.6 49.7 82.1 48.0C81.8 47.1 79.5 41.7 78.1 38.6C77.5 37.4 76.9 36.0 76.7 35.5C75.7 33.0 75.0 33.3 73.7 36.5C73.2 37.5 72.5 39.2 72.0 40.3C71.6 41.4 70.9 42.9 70.5 43.7C68.9 47.6 67.9 49.6 65.4 54.8C64.4 56.8 63.3 59.2 62.9 60.0C60.5 65.2 56.9 71.8 54.6 75.4C54.2 75.9 53.7 76.9 53.3 77.4C51.3 80.7 48.5 84.2 45.4 87.5C43.1 89.8 43.0 90.7 44.9 91.8C45.7 92.2 51.7 92.2 53.9 91.8ZM128.9 91.8C130.9 90.8 130.8 89.8 128.5 87.5C125.4 84.2 122.6 80.7 120.6 77.4C120.2 76.9 119.7 75.9 119.3 75.4C117.0 71.8 113.4 65.2 111.0 60.0C110.6 59.2 109.5 56.8 108.5 54.8C106.0 49.6 105.0 47.6 103.4 43.7C103.0 42.9 102.3 41.4 101.9 40.3C101.4 39.2 100.7 37.5 100.2 36.5C98.9 33.3 98.2 33.0 97.2 35.5C97.0 36.0 96.4 37.4 95.8 38.6C94.4 41.7 92.1 47.1 91.8 48.0C91.3 49.7 91.5 50.2 94.8 57.0C95.2 57.9 96.1 59.8 96.7 61.2C97.4 62.7 98.7 65.3 99.6 67.0C100.5 68.8 101.5 70.7 101.7 71.2C108.7 86.2 113.3 91.0 121.7 92.0C122.7 92.2 128.6 92.0 128.9 91.8ZM57.4 48.6C59.3 48.3 59.7 47.8 61.8 43.1C62.3 42.1 63.2 40.3 63.8 39.0C64.7 37.0 66.8 32.6 66.8 32.4C66.8 32.4 67.2 31.5 67.7 30.5C70.9 23.6 70.9 23.9 67.6 18.4C59.7 5.4 46.8 1.8 38.4 10.3C28.0 20.9 30.4 40.0 43.0 46.0C47.2 48.1 53.5 49.2 57.4 48.6ZM122.2 48.6C131.4 47.5 137.3 43.2 140.4 35.2C145.1 23.5 139.2 9.1 128.7 6.3C120.0 3.9 111.2 9.3 105.0 20.8C103.2 24.0 103.2 24.0 106.2 30.5C106.7 31.5 107.1 32.4 107.1 32.4C107.1 32.6 109.2 37.0 110.1 39.0C110.7 40.3 111.6 42.1 112.1 43.1C114.6 48.6 114.7 48.7 118.9 48.7C120.1 48.7 121.4 48.6 122.2 48.6Z"/></symbol></svg>
-<div class="apertura" aria-hidden="true"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" role="img" aria-label="MARQUIS"><mask id="letras-1"><image href="fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-1)"/></svg></span></div>
+<div class="apertura" aria-hidden="true"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" role="img" aria-label="MARQUIS"><mask id="letras-1"><image href="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-1)"/></svg></span></div>
 
 <header class="barra" id="barra">
   <button class="rayas" type="button" id="abre-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
-  <a class="marca" href="#/" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" aria-hidden="true"><mask id="letras-2"><image href="fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-2)"/></svg></span></a>
+  <a class="marca" href="#/" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" aria-hidden="true"><mask id="letras-2"><image href="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-2)"/></svg></span></a>
   <nav class="enlaces" aria-label="Your account">
     <a class="solo-pc" href="#/collection" id="buscar-enlace">Search</a>
     <a class="solo-pc" href="#/login" data-cuenta>Log in</a>
@@ -558,7 +559,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 <main id="inicio-pagina">
 <section class="portada" id="inicio" data-luz="noche" data-barra="clara">
   <div class="fija">
-    <img class="foto" src="fotos/portada.jpg" alt="A yacht seen from above, cutting a white wake across turquoise water" fetchpriority="high">
+    <img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/portada.jpg" alt="A yacht seen from above, cutting a white wake across turquoise water" fetchpriority="high">
     <h1><span>You arrive.</span> <span>The evening is yours.</span></h1>
     <div class="bajada">
       <p>Cartagena de Indias, in the hands of people who know it.</p>
@@ -578,8 +579,8 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 
 <section class="cadillac" data-luz="noche" data-barra="clara">
   <div class="fija">
-    <img class="foto base" src="fotos/pedidos/ce8bf67c-1.jpg" alt="Three SUVs waiting on a cobbled street in Cartagena at night">
-    <img class="foto luz" src="fotos/pedidos/ce8bf67c-1.jpg" alt="" aria-hidden="true">
+    <img class="foto base" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/ce8bf67c-1.jpg" alt="Three SUVs waiting on a cobbled street in Cartagena at night">
+    <img class="foto luz" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/ce8bf67c-1.jpg" alt="" aria-hidden="true">
     <h2>Someone is already waiting.</h2>
     <p class="nota">The door is open, the air is cool, and nobody asks where you are going.</p>
   </div>
@@ -592,7 +593,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 
 <section class="ciudad" data-luz="noche" data-barra="clara">
   <div class="fija">
-    <div class="ventana"><img class="foto" src="fotos/pedidos/5abeacf0-1.jpg" alt="Cartagena cathedral dome at night, seen from a rooftop terrace" loading="lazy"></div>
+    <div class="ventana"><img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/5abeacf0-1.jpg" alt="Cartagena cathedral dome at night, seen from a rooftop terrace" loading="lazy"></div>
     <div class="dice">
       <h2>Cartagena, after dark.</h2>
       <p>A balcony above the street. Music from a house you can’t quite place. Your concierge knows the way.</p>
@@ -602,7 +603,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 </section>
 
 <section class="estante" data-luz="isla" data-barra="oscura">
-  <figure class="franja"><img class="foto" data-vista src="fotos/pedidos/cfa2f655-9b63-4595-bd42-6f207813418f-1.jpg" alt="Cartagena's Bocagrande skyline lit up at night along the beach and the bay" loading="lazy"></figure><div class="e-cabeza"><h2>At the table.</h2><a class="todo" href="#/collection" data-cat="Dinner">View all</a></div>
+  <figure class="franja"><img class="foto" data-vista src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/cfa2f655-9b63-4595-bd42-6f207813418f-1.jpg" alt="Cartagena's Bocagrande skyline lit up at night along the beach and the bay" loading="lazy"></figure><div class="e-cabeza"><h2>At the table.</h2><a class="todo" href="#/collection" data-cat="Dinner">View all</a></div>
   <div class="fila" data-fila="alma,carmen,celele,agualeon,lobo,tropical"></div>
 </section>
 
@@ -619,19 +620,19 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
     </div>
     <div class="riel" id="riel" tabindex="0" aria-label="Boats">
       <article class="bote ancho">
-        <div class="marco"><img class="foto" src="fotos/yate-perfil.jpg" alt="Two-deck yacht on turquoise water"></div>
+        <div class="marco"><img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/yate-perfil.jpg" alt="Two-deck yacht on turquoise water"></div>
         <div class="pie"><div><h3>The long lunch</h3><p>Two decks, and a table nobody wants to leave.</p></div><button class="mas" type="button" data-plan="yate">Add</button></div>
       </article>
       <article class="bote">
-        <div class="marco"><img class="foto" style="object-position:50% 70%" src="fotos/yate-cubierta.jpg" alt="Teak deck with sun cushions"></div>
+        <div class="marco"><img class="foto" style="object-position:50% 70%" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/yate-cubierta.jpg" alt="Teak deck with sun cushions"></div>
         <div class="pie"><div><h3>The quiet deck</h3><p>Teak, linen, a book you won’t finish.</p></div><button class="mas" type="button" data-plan="lancha">Add</button></div>
       </article>
       <article class="bote ancho">
-        <div class="marco"><img class="foto" style="object-position:50% 100%" src="fotos/yate-proa.jpg" alt="Wooden bow over turquoise sea, seen from above"></div>
+        <div class="marco"><img class="foto" style="object-position:50% 100%" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/yate-proa.jpg" alt="Wooden bow over turquoise sea, seen from above"></div>
         <div class="pie"><div><h3>The bow</h3><p>Sit up front and let the island come to you.</p></div><button class="mas" type="button" data-plan="proa">Add</button></div>
       </article>
       <article class="bote">
-        <div class="marco"><img class="foto" style="object-position:50% 62%" src="fotos/yate-estela.jpg" alt="Yacht moving fast across blue water"></div>
+        <div class="marco"><img class="foto" style="object-position:50% 62%" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/yate-estela.jpg" alt="Yacht moving fast across blue water"></div>
         <div class="pie"><div><h3>The fast one</h3><p>Spray on your sunglasses, the coast behind you.</p></div><button class="mas" type="button" data-plan="rapido">Add</button></div>
       </article>
     </div>
@@ -641,7 +642,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 <section class="isla" id="isla" data-luz="isla" data-barra="clara">
   <div class="fija">
     <canvas id="lienzo" width="1440" height="810" role="img" aria-label="Aerial flight over a sandbank and an island in turquoise water"></canvas>
-    <img class="tapa" src="fotos/isla-aerea.jpg" alt="Private island with beach and pier, seen from above">
+    <img class="tapa" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/isla-aerea.jpg" alt="Private island with beach and pier, seen from above">
     <h2 class="uno">A little further out.</h2>
     <h2 class="dos" id="dos">Today, it’s yours.</h2>
     <div class="fin">
@@ -657,12 +658,12 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 </section>
 
 <section class="mitad" data-luz="isla" data-barra="oscura">
-  <figure><img class="foto" src="fotos/orilla.jpg" alt="White umbrellas and loungers beside emerald water" loading="lazy"><figcaption><h2>By the shore.</h2><p>A lounger, a cold glass, nowhere to be.</p></figcaption></figure>
+  <figure><img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/orilla.jpg" alt="White umbrellas and loungers beside emerald water" loading="lazy"><figcaption><h2>By the shore.</h2><p>A lounger, a cold glass, nowhere to be.</p></figcaption></figure>
   <div class="m-lado"><div class="fila cuadricula" data-fila="Beach clubs" data-max="4"></div><a class="mas linea" href="#/collection" data-cat="Beach clubs">View all beach clubs</a></div>
 </section>
 
 <section class="puerta" data-luz="noche" data-barra="clara">
-  <img class="foto" data-vista src="fotos/corao/entrada.jpg" alt="Stone doorway of Patio Corao, lit from inside" loading="lazy">
+  <img class="foto" data-vista src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/corao/entrada.jpg" alt="Stone doorway of Patio Corao, lit from inside" loading="lazy">
   <button class="punto" type="button" data-plan="corao" aria-label="Book Patio Corao"><i></i><span>Patio Corao</span></button>
   <div class="p-dice"><h2>Behind the door.</h2><p>A courtyard, a few rooms, and the city gone quiet.</p><a class="mas" href="#/collection" data-cat="Hotels">View hotels</a></div>
 </section>
@@ -675,25 +676,25 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
     <li><button type="button" data-plan="arrecife" data-foto="2">Island to island, no plan</button></li>
   </ul>
   <div class="visor" id="visor" aria-hidden="true">
-    <img class="foto ver" src="fotos/v/cubierta.jpg" alt="" loading="lazy">
-    <img class="foto" src="fotos/v/arena.jpg" alt="" loading="lazy">
-    <img class="foto" src="fotos/v/arrecife.jpg" alt="" loading="lazy">
+    <img class="foto ver" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/cubierta.jpg" alt="" loading="lazy">
+    <img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/arena.jpg" alt="" loading="lazy">
+    <img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/arrecife.jpg" alt="" loading="lazy">
   </div>
 </section>
 
 <section class="revista" data-luz="isla" data-barra="oscura">
-  <figure class="r-grande"><img class="foto" data-vista src="fotos/v/ed-gafas.jpg" alt="Woman in white sunglasses resting on a yacht" loading="lazy"></figure>
+  <figure class="r-grande"><img class="foto" data-vista src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/ed-gafas.jpg" alt="Woman in white sunglasses resting on a yacht" loading="lazy"></figure>
   <div class="r-texto">
     <h2>Nothing on the agenda.</h2>
     <p>Salt on the skin, a towel on the rail, lunch whenever it happens.</p>
     <a class="mas linea" href="#/collection">View the collection</a>
   </div>
-  <figure class="r-chica"><img class="foto" data-vista src="fotos/v/nadar.jpg" alt="Woman floating in clear green water, seen from above" loading="lazy"></figure>
+  <figure class="r-chica"><img class="foto" data-vista src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/nadar.jpg" alt="Woman floating in clear green water, seen from above" loading="lazy"></figure>
 </section>
 
 <section class="cierre" data-lisa id="cotizar" data-luz="noche" data-barra="clara">
   <div class="escena">
-    <img class="foto" id="noche" src="fotos/pedidos/bb417df3-e44f-43ea-92a1-f921e6aed76b-1.jpg" alt="Superyacht lit up at night over turquoise water" loading="lazy">
+    <img class="foto" id="noche" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/bb417df3-e44f-43ea-92a1-f921e6aed76b-1.jpg" alt="Superyacht lit up at night over turquoise water" loading="lazy">
     <h2>Tell us when.</h2>
   </div>
   <div class="pasos">
@@ -705,7 +706,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
     <a class="mas" href="#/collection" id="final">View the collection</a>
   </div>
   <footer>
-    <span class="marca"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" role="img" aria-label="MARQUIS"><mask id="letras-3"><image href="fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-3)"/></svg></span></span>
+    <span class="marca"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" role="img" aria-label="MARQUIS"><mask id="letras-3"><image href="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-3)"/></svg></span></span>
     <p>Marquis Hospitality Group. Luxury concierge services through a curated network of trusted partners. Cartagena, Colombia. Images are for inspiration; every detail is confirmed with you personally. Venues, prices and payment are shown as a preview of the concept.</p>
     <nav class="contacto" aria-label="Contact"><a href="https://wa.me/573001326118">+57 300 132 6118</a><a href="mailto:info@grupomonarc.com">info@grupomonarc.com</a><a href="https://www.instagram.com/marquishospitality">Instagram</a></nav>
   </footer>
@@ -715,7 +716,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 <!-- aviso al agregar -->
 <aside class="agregado" id="agregado" role="status" aria-live="polite">
   <div class="a-cabeza"><span id="a-que"></span><button type="button" id="a-cerrar" aria-label="Close">&times;</button></div>
-  <a class="a-foto" href="#/stay"><img id="a-foto" alt="" src="fotos/v/isla.jpg"></a>
+  <a class="a-foto" href="#/stay"><img id="a-foto" alt="" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/isla.jpg"></a>
   <div class="a-datos"><b id="a-nombre"></b><span id="a-unidad"></span><span id="a-precio"></span></div>
   <div class="a-pie"><button type="button" class="mas linea" id="a-deshacer">Undo</button><a class="mas" href="#/stay" id="a-ver">View stay</a></div>
 </aside>
@@ -761,7 +762,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
 <!-- inicio de sesion (muestra) -->
 <section class="vista partida" data-ruta="login" hidden aria-labelledby="t-login">
   <div class="l-lado">
-    <a class="l-marca" href="#/" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" aria-hidden="true"><mask id="letras-4"><image href="fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-4)"/></svg></span></a>
+    <a class="l-marca" href="#/" aria-label="Marquis Hospitality, home"><svg viewBox="0 0 173.9 184.9" aria-hidden="true"><use href="#imagotipo"/></svg><span><svg class="letras" viewBox="93 769 555 59" aria-hidden="true"><mask id="letras-4"><image href="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/4d5c3bfa-1.jpg" width="736" height="1600"/></mask><rect x="93" y="769" width="555" height="59" fill="currentColor" mask="url(#letras-4)"/></svg></span></a>
     <div id="l-fuera">
       <h1 id="t-login" tabindex="-1">Log in or register</h1>
       <form id="f-login" novalidate>
@@ -782,7 +783,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
       <button class="suelto" type="button" id="l-salir">Log out</button>
     </div>
   </div>
-  <div class="l-foto"><img src="fotos/v/ed-auto.jpg" alt="Woman stepping out of a black car at night"></div>
+  <div class="l-foto"><img src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/ed-auto.jpg" alt="Woman stepping out of a black car at night"></div>
 </section>
 
 <!-- pago de muestra -->
@@ -1012,7 +1013,7 @@ document.addEventListener('change', anotaLugar);
 const cruz = icono('','M12 3v18M3 12h18');
 const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
-const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : k === 'makani' ? 'fotos/pedidos/5aed1da2-167a-44ca-b9e3-c049f24cc08f-1.jpg' : k === 'agualeon' ? 'fotos/pedidos/29de9476-94be-41d5-80bb-baea7ffcb990-1.jpg' : k === 'carmen' ? 'fotos/pedidos/2ecf357c-d3e4-4ae5-a6b1-6281999cacff-1.jpg' : k === 'lobo' ? 'fotos/pedidos/854adba1-faba-4dbd-aa92-8dd09f0bc876-1.jpg' : k === 'tropical' ? 'fotos/pedidos/daa669cf-8562-4af4-ac30-cf0d45af4f0b-1.jpg' : k === 'alma' ? 'fotos/pedidos/82d6fe9f-2ddc-4c50-90dc-cd5352148977-1.jpg' : k === 'bora' ? 'fotos/pedidos/37b58ac6-1037-4fb4-8632-f2adcccb49ee-1.jpg' :`fotos/v/${k}.jpg`;
+const foto = k => k === 'corao' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : k === 'makani' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/5aed1da2-167a-44ca-b9e3-c049f24cc08f-1.jpg' : k === 'agualeon' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/29de9476-94be-41d5-80bb-baea7ffcb990-1.jpg' : k === 'carmen' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/2ecf357c-d3e4-4ae5-a6b1-6281999cacff-1.jpg' : k === 'lobo' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/854adba1-faba-4dbd-aa92-8dd09f0bc876-1.jpg' : k === 'tropical' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/daa669cf-8562-4af4-ac30-cf0d45af4f0b-1.jpg' : k === 'alma' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/82d6fe9f-2ddc-4c50-90dc-cd5352148977-1.jpg' : k === 'bora' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/37b58ac6-1037-4fb4-8632-f2adcccb49ee-1.jpg' :`https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => k === 'cadillac' ? plural(n*12,'hour') : PLAN[k][3] ?`${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
 /* restaurantes, noche, beach clubs, islas y el concierge van sin precio; las islas dicen "Private inquiry" */
@@ -1041,7 +1042,7 @@ function coleccion(){
 /* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
 const CARA = {Islands:'pedidos/9131f7d1-f7ce-4551-8876-b79da02b682a-1',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'pedidos/1c5d6ac0-2afa-4b63-85fa-a727985a40c1-1','On the water':'yate-estela',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
 const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
-$('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
+$('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
   const c = f.dataset.fila, l = (CATS.includes(c) ? de(c) : c.split(',').filter(k => PLAN[k])).slice(0, +f.dataset.max || 8);
   f.innerHTML = l.map(pieza).join(''); const auto = f.querySelector('[data-k="cadillac"] .que'); if (auto) auto.textContent = PLAN.cadillac[1].split('.')[0];
@@ -1206,7 +1207,7 @@ function cargarIsla(){
   if (cargada) return; cargada = true;
   /* primero uno de cada ocho, luego el resto: siempre hay algo que mostrar */
   const orden = [...Array(N).keys()].sort((a,b) => (a%8 ? 1 : 0) - (b%8 ? 1 : 0) || a - b);
-  orden.forEach(i => { const im = new Image(); im.onload = () => { cuadros[i] = im; ultimo = -1; mover(); }; const u = `isla/${String(i+1).padStart(3,'0')}.jpg`; let n = 0; im.onerror = () => { if (n++ < 3) setTimeout(() => im.src = u + '?r=' + n, 600*n); }; im.src = u; });
+  orden.forEach(i => { const im = new Image(); im.onload = () => { cuadros[i] = im; ultimo = -1; mover(); }; const u = `https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/isla/${String(i+1).padStart(3,'0')}.jpg`; let n = 0; im.onerror = () => { if (n++ < 3) setTimeout(() => im.src = u + '?r=' + n, 600*n); }; im.src = u; });
 }
 function dibujar(i){
   let k = i; for (let d = 0; d < N && !cuadros[k]; d++) k = cuadros[i-d] ? i-d : cuadros[i+d] ? i+d : k;
