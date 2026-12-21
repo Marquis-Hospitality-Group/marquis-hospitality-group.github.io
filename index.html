@@ -854,8 +854,8 @@ const PLAN = {
 };
 /* un solo carro: el cliente no escoge vehículo, Marquis envía el que tenga disponible */
 delete TARIFA.explorer;
-/* transporte: trayecto en la ciudad 80.000 COP = 24 USD, de 10 PM a 6 AM 120.000 COP = 36 USD, hora 45 USD, 12 horas el precio de PLAN.cadillac (a 3.300 COP). A Barú 400.000 COP = 121 USD; a otras ciudades, a consultar */
-const DIA_USD = 24, NOCHE_USD = 36, FUERA_USD = 121;
+/* transporte: trayecto en la ciudad 130.000 COP = 39 USD, de 10 PM a 6 AM 150.000 COP = 45 USD, hora 45 USD, 12 horas el precio de PLAN.cadillac (a 3.300 COP). A Barú 400.000 COP = 121 USD; a otras ciudades, a consultar */
+const DIA_USD = 39, NOCHE_USD = 45, FUERA_USD = 121;
 const haciaFuera = () => [R.de, R.ha].some(k => String(k).startsWith('x:Barú:'));
 const tarifaTrayecto = () => haciaFuera() ? FUERA_USD : esNoche() ? NOCHE_USD : DIA_USD;
 TARIFA.cadillac = [0,0,DIA_USD];
@@ -871,7 +871,7 @@ const tarifasCarro = () => {
   const fila = (t,v) => `<li><span>${t}</span><span>${v}</span></li>`;
   const grupo = (t,filas) => `<p>${t}</p><ul>${filas.join('')}</ul>`;
   const cop = (c,u) => `${c.toLocaleString('en-US')} COP (${usd(u)})`;
-  return `<div class="tarifas">${grupo('Rides', [fila('In the city', cop(80000, DIA_USD)), fila('In the city, 10 PM to 6 AM', cop(120000, NOCHE_USD)), fila('To Barú', cop(400000, FUERA_USD)), fila('Other cities', '<a href="https://wa.me/573001326118">On request</a>')])}${grupo('With your driver', [fila('One hour', cop(150000, HORA_USD)), fila('12 hours', cop(1200000, PLAN.cadillac[2]))])}<small style="display:block;margin-top:14px;color:#2F6FD6;font-size:.78rem;line-height:1.45">All rates are set in Colombian pesos (COP). USD amounts are approximate and may vary according to the daily exchange rate.</small></div>`;
+  return `<div class="tarifas">${grupo('Rides', [fila('In the city', cop(130000, DIA_USD)), fila('In the city, 10 PM to 6 AM', cop(150000, NOCHE_USD)), fila('To Barú', cop(400000, FUERA_USD)), fila('Other cities', '<a href="https://wa.me/573001326118">On request</a>')])}${grupo('With your driver', [fila('One hour', cop(150000, HORA_USD)), fila('12 hours', cop(1200000, PLAN.cadillac[2]))])}<small style="display:block;margin-top:14px;color:#2F6FD6;font-size:.78rem;line-height:1.45">All rates are set in Colombian pesos (COP). USD amounts are approximate and may vary according to the daily exchange rate.</small></div>`;
 };
 const botonesCarro = () => {
   const g = document.querySelector('#reserva .vj-modo'); if (!g) return;
