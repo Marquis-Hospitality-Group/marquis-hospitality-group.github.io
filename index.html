@@ -694,7 +694,7 @@ footer .marca svg{height:3.4em}
 
 <section class="cierre" data-lisa id="cotizar" data-luz="noche" data-barra="clara">
   <div class="escena">
-    <video class="foto" id="noche" src="video/yate-noche.mp4" poster="fotos/yate-noche.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <img class="foto" id="noche" src="fotos/pedidos/bb417df3-e44f-43ea-92a1-f921e6aed76b-1.jpg" alt="Superyacht lit up at night over turquoise water" loading="lazy">
     <h2>Tell us when.</h2>
   </div>
   <div class="pasos">
@@ -1214,7 +1214,6 @@ function dibujar(i){
   if (!cuadros[k] || k === ultimo) return; ultimo = k; pincel.drawImage(cuadros[k], 0, 0, lienzo.width, lienzo.height);
 }
 new IntersectionObserver((e,o) => { if (e[0].isIntersecting) { cargarIsla(); o.disconnect(); } }, {rootMargin:'250% 0px'}).observe($('#isla'));
-new IntersectionObserver(e => { const v = $('#noche'); e[0].isIntersecting && !quieto ? v.play().catch(() => {}) : v.pause(); }).observe($('#noche'));
 
 /* ---------- movimiento al deslizar ---------- */
 const partes = $$('section[data-luz]'), botes = $('#botes'), riel = $('#riel'), ancho = matchMedia('(min-width:900px)');
