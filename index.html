@@ -1039,7 +1039,7 @@ function coleccion(){
   $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
 /* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
-const CARA = {Islands:'pedidos/9131f7d1-f7ce-4551-8876-b79da02b682a-1',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'cadillac-entrada','On the water':'yate-estela',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
+const CARA = {Islands:'pedidos/9131f7d1-f7ce-4551-8876-b79da02b682a-1',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'pedidos/1c5d6ac0-2afa-4b63-85fa-a727985a40c1-1','On the water':'yate-estela',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
 const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
 $('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
