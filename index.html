@@ -1012,7 +1012,7 @@ document.addEventListener('change', anotaLugar);
 const cruz = icono('','M12 3v18M3 12h18');
 const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
-const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : `fotos/v/${k}.jpg`;
+const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : `fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => k === 'cadillac' ? plural(n*12,'hour') : PLAN[k][3] ?`${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
 /* restaurantes, noche, beach clubs y el concierge van sin precio */
