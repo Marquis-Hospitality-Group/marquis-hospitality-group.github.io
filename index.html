@@ -876,7 +876,8 @@ const HORA_USD = 45;
 const tarifasCarro = () => {
   const fila = (t,v) => `<li><span>${t}</span><span>${v}</span></li>`;
   const grupo = (t,filas) => `<p>${t}</p><ul>${filas.join('')}</ul>`;
-  return `<div class="tarifas">${grupo('Rides', [fila('In the city', usd(DIA_USD)), fila('In the city, 10 PM to 6 AM', usd(NOCHE_USD)), fila('To Barú', usd(FUERA_USD)), fila('Other cities', '<a href="https://wa.me/573001326118">On request</a>')])}${grupo('With your driver', [fila('One hour', usd(HORA_USD)), fila('12 hours', usd(PLAN.cadillac[2])), fila('24 hours', usd(2*PLAN.cadillac[2]))])}</div>`;
+  const cop = (c,u) => `${c.toLocaleString('en-US')} COP (${usd(u)})`;
+  return `<div class="tarifas">${grupo('Rides', [fila('In the city', cop(80000, DIA_USD)), fila('In the city, 10 PM to 6 AM', cop(120000, NOCHE_USD)), fila('To Barú', cop(400000, FUERA_USD)), fila('Other cities', '<a href="https://wa.me/573001326118">On request</a>')])}${grupo('With your driver', [fila('One hour', usd(HORA_USD)), fila('12 hours', usd(PLAN.cadillac[2])), fila('24 hours', usd(2*PLAN.cadillac[2]))])}<small style="display:block;margin-top:14px;color:#2F6FD6;font-size:.78rem;line-height:1.45">Ride rates are set in Colombian pesos (COP). USD amounts are approximate and may vary according to the daily exchange rate.</small></div>`;
 };
 const botonesCarro = () => {
   const g = document.querySelector('#reserva .vj-modo'); if (!g) return;
