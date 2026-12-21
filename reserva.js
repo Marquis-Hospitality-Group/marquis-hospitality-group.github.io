@@ -117,6 +117,7 @@ function comunAbrir(){
       <p class="rv-cat">${p[4]} · ${p[1]}</p>
       <h2 class="rv-nombre">${p[0]}</h2>
       <p class="rv-precio">${usd(p[2])}${p[3] ? ' / ' + p[3] : ''}</p>
+      ${p[4] === 'Dinner' ? '<p class="rv-nota"><b>Choosing a date and time does not confirm your table.</b> We receive your request, process it and arrange it with the restaurant. The final confirmation comes directly from the restaurant.</p>' : ''}
       ${pasoDe(i++, fechas, m === 'dias' ? 'One day, or first and last' : '')}<div id="rv-cal" tabindex="-1"></div><div id="rv-calpie"></div>
       ${horas.length ? pasoDe(i++, HORA_ES(p[4])) + '<div class="rv-horas" id="rv-horas"></div>' : ''}
       ${carro ? '' : pasoDe(i++, 'Guests') + '<div class="rv-cuenta" id="rv-pax"></div>'}
