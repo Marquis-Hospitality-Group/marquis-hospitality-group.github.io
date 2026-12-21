@@ -570,7 +570,7 @@ footer .marca svg{height:3.4em}
 
 <section class="estante" data-luz="isla" data-barra="oscura">
   <div class="e-cabeza"><h2>Start here.</h2><a class="todo" href="#/collection" data-cat="View all">View all</a></div>
-  <div class="fila" data-fila="cadillac,yate,celele,makani,movida,arena,corao"></div>
+  <div class="fila" data-fila="cadillac,yate,celele,makani,movida,agualeon,corao"></div>
 </section>
 
 <section class="cadillac" data-luz="noche" data-barra="clara">
@@ -838,6 +838,7 @@ const PLAN = {
   movida:['La Movida','Table, Walled City',600,'','Nightlife'],
   makani:['Makani','Tierra Bomba',95,'guest','Beach clubs'],
   celele:['Celele','Getsemaní',130,'guest','Dinner'],
+  agualeon:['Agua de León','Restaurant',130,'guest','Dinner'],
   proa:['The bow','Classic yacht',2400,'day','On the water'],
   corao:['Patio Corao','Boutique hotel, Walled City',180,'night','Hotels'],
   cubierta:['Sunset on deck','On the water',350,'','On the water'],
@@ -1012,7 +1013,7 @@ document.addEventListener('change', anotaLugar);
 const cruz = icono('','M12 3v18M3 12h18');
 const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
-const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : k === 'makani' ? 'fotos/pedidos/5aed1da2-167a-44ca-b9e3-c049f24cc08f-1.jpg' : `fotos/v/${k}.jpg`;
+const foto = k => k === 'corao' ? 'fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : k === 'makani' ? 'fotos/pedidos/5aed1da2-167a-44ca-b9e3-c049f24cc08f-1.jpg' : k === 'agualeon' ? 'fotos/pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1.jpg' : `fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => k === 'cadillac' ? plural(n*12,'hour') : PLAN[k][3] ?`${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
 /* restaurantes, noche, beach clubs y el concierge van sin precio */
