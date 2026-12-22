@@ -621,19 +621,19 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
     <div class="riel" id="riel" tabindex="0" aria-label="Boats">
       <article class="bote ancho">
         <div class="marco"><img class="foto" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/power-marfil-1.jpg" alt="Power Marfil, a white motorboat on the bay with the Cartagena skyline behind"></div>
-        <div class="pie"><div><h3>Power Marfil</h3><p>Two decks, and a table nobody wants to leave.</p></div><button class="mas" type="button" data-plan="yate">Add</button></div>
+        <div class="pie"><div><h3>Power Marfil</h3><p>The skyline on one side, the open bay on the other.</p></div><button class="mas" type="button" data-plan="yate">Add</button></div>
       </article>
       <article class="bote">
         <div class="marco"><img class="foto" style="object-position:50% 60%" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/th-raptor-1.jpg" alt="TH Raptor, a black speedboat on turquoise water near a beach"></div>
-        <div class="pie"><div><h3>TH Raptor</h3><p>Teak, linen, a book you won’t finish.</p></div><button class="mas" type="button" data-plan="lancha">Add</button></div>
+        <div class="pie"><div><h3>TH Raptor</h3><p>Black hull, twin engines, the islands in no time.</p></div><button class="mas" type="button" data-plan="lancha">Add</button></div>
       </article>
       <article class="bote ancho">
         <div class="marco"><img class="foto" style="object-position:50% 50%" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/sugar-1.jpg" alt="Sugar, a white boat with a lounge bow and table, seen from above"></div>
-        <div class="pie"><div><h3>Sugar</h3><p>Sit up front and let the island come to you.</p></div><button class="mas" type="button" data-plan="proa">Add</button></div>
+        <div class="pie"><div><h3>Sugar</h3><p>A sunken lounge up front, a table and music on board.</p></div><button class="mas" type="button" data-plan="proa">Add</button></div>
       </article>
       <article class="bote">
         <div class="marco"><img class="foto" style="object-position:50% 50%" src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/freeland-1.jpg" alt="Freeland, a white flybridge yacht on dark water at sunset, seen from above"></div>
-        <div class="pie"><div><h3>Freeland</h3><p>Spray on your sunglasses, the coast behind you.</p></div><button class="mas" type="button" data-plan="rapido">Add</button></div>
+        <div class="pie"><div><h3>Freeland</h3><p>A flybridge, a teak deck and the sun going down.</p></div><button class="mas" type="button" data-plan="rapido">Add</button></div>
       </article>
     </div>
   </div>
@@ -834,23 +834,23 @@ const PLAN = {
   alma:['Salvaje','Walled City',120,'guest','Dinner'],
   carmen:['Carmen','Walled City',140,'guest','Dinner'],
   cadillac:['Premium Transportation','Luxury car with driver',364,'day','Cars'],
-  yate:['Power Marfil','Two-deck yacht',3800,'day','On the water'],
+  yate:['Power Marfil','Center-console power boat',3800,'day','On the water'],
   movida:['La Movida','Table, Walled City',600,'','Nightlife'],
   makani:['Makani','Tierra Bomba',95,'guest','Beach clubs'],
   celele:['Celele','Getsemaní',130,'guest','Dinner'],
   agualeon:['Agua de León','Restaurant',130,'guest','Dinner'],
-  proa:['Sugar','Classic yacht',2400,'day','On the water'],
+  proa:['Sugar','Lounge boat',2400,'day','On the water'],
   corao:['Patio Corao','Boutique hotel, Walled City',180,'night','Hotels'],
   cubierta:['Sunset on deck','On the water',350,'','On the water'],
   lobo:['Lobo de Mar','Centro',110,'guest','Dinner'],
   capri:['Capri','Rosario Islands',170,'guest','Beach clubs'],
   arena:['A beach for two','Just the two of you',420,'','Islands'],
-  lancha:['TH Raptor','Day boat',1600,'day','On the water'],
+  lancha:['TH Raptor','Twin-engine speedboat',1600,'day','On the water'],
   tropical:['Salón Tropical','Getsemaní',100,'guest','Dinner'],
   apogeo:['Apogeo','Table, rooftop',350,'','Nightlife'],
   bora:['Cocoa Beach Club','Rosario Islands',140,'guest','Beach clubs'],
   concierge:['Your concierge','In Cartagena',200,'day','Cars'],
-  rapido:['Freeland','Speed yacht',2100,'day','On the water'],
+  rapido:['Freeland','Azimut 55 flybridge yacht',2100,'day','On the water'],
   apple:['Blue Apple Beach','Tierra Bomba',85,'guest','Beach clubs'],
   arrecife:['Island hopping','By boat',900,'day','Islands'],
   sabai:['Sabai','Barú',80,'guest','Beach clubs']
@@ -1013,7 +1013,7 @@ document.addEventListener('change', anotaLugar);
 const cruz = icono('','M12 3v18M3 12h18');
 const limpio = t => { const d = document.createElement('i'); d.textContent = t; return d.innerHTML; };
 const usd = n => Math.round(n).toLocaleString('en-US') + ' USD';
-const foto = k => k === 'corao' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : k === 'makani' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/5aed1da2-167a-44ca-b9e3-c049f24cc08f-1.jpg' : k === 'agualeon' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/29de9476-94be-41d5-80bb-baea7ffcb990-1.jpg' : k === 'carmen' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/2ecf357c-d3e4-4ae5-a6b1-6281999cacff-1.jpg' : k === 'lobo' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/854adba1-faba-4dbd-aa92-8dd09f0bc876-1.jpg' : k === 'tropical' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/daa669cf-8562-4af4-ac30-cf0d45af4f0b-1.jpg' : k === 'alma' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/82d6fe9f-2ddc-4c50-90dc-cd5352148977-1.jpg' : k === 'apogeo' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/apogeo-rooftop-1.jpg' : k === 'bora' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/37b58ac6-1037-4fb4-8632-f2adcccb49ee-1.jpg' :`https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/${k}.jpg`;
+const foto = k => k === 'corao' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/corao/tarjeta.jpg' : k === 'concierge' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/f493f475-1.jpg' : k === 'cadillac' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/29a48a1a-8413-49c0-bf92-a931fe6d37b6-1.jpg' : k === 'movida' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/f9c251ef-858b-44e7-a90b-a35e84fefc49-1.jpg' : k === 'celele' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/2051849d-a5dc-49ca-9430-8d7768b8ac98-1.jpg' : k === 'makani' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/5aed1da2-167a-44ca-b9e3-c049f24cc08f-1.jpg' : k === 'agualeon' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/29de9476-94be-41d5-80bb-baea7ffcb990-1.jpg' : k === 'carmen' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/2ecf357c-d3e4-4ae5-a6b1-6281999cacff-1.jpg' : k === 'lobo' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/854adba1-faba-4dbd-aa92-8dd09f0bc876-1.jpg' : k === 'tropical' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/daa669cf-8562-4af4-ac30-cf0d45af4f0b-1.jpg' : k === 'alma' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/82d6fe9f-2ddc-4c50-90dc-cd5352148977-1.jpg' : k === 'apogeo' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/apogeo-rooftop-1.jpg' : k === 'yate' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/power-marfil-1.jpg' : k === 'lancha' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/th-raptor-1.jpg' : k === 'proa' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/sugar-1.jpg' : k === 'rapido' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/freeland-1.jpg' : k === 'bora' ? 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/37b58ac6-1037-4fb4-8632-f2adcccb49ee-1.jpg' :`https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/v/${k}.jpg`;
 const inicial = k => PLAN[k][3] === 'guest' ? 2 : 1;
 const unidad = (k,n) => k === 'cadillac' ? plural(n*12,'hour') : PLAN[k][3] ?`${n} ${PLAN[k][3]}${n > 1 ? 's' : ''}` : 'One evening';
 /* restaurantes, noche, beach clubs, islas y el concierge van sin precio; las islas dicen "Private inquiry" */
@@ -1040,7 +1040,7 @@ function coleccion(){
   $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
 /* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
-const CARA = {Islands:'pedidos/9131f7d1-f7ce-4551-8876-b79da02b682a-1',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'pedidos/1c5d6ac0-2afa-4b63-85fa-a727985a40c1-1','On the water':'yate-estela',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
+const CARA = {Islands:'pedidos/9131f7d1-f7ce-4551-8876-b79da02b682a-1',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'pedidos/1c5d6ac0-2afa-4b63-85fa-a727985a40c1-1','On the water':'pedidos/power-marfil-1',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
 const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
 $('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
