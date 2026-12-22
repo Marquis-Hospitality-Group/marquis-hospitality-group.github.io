@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14204A">
+<title>Agenda de traslados · Marquis</title>
+<link rel="icon" href="../marca/icono.png">
+<link rel="apple-touch-icon" href="../marca/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#14204A;--noche:#0B1230;--hueso:#F3F0E9;--alba:#C8D3DE;--oro:#B89B5E;--rojo:#9E3B33;--verde:#3F6B4E;--gris:#6B7084}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--hueso);color:var(--azul);min-height:100vh;padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--azul);color:var(--hueso);padding:calc(14px + env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;max-width:900px;margin:auto}
+.top img{width:34px;height:34px;border-radius:8px}
+h1{font:400 17px/1.1 Cinzel,serif;letter-spacing:.12em;flex:1}
+h1 small{display:block;font:12px/1.4 -apple-system,sans-serif;letter-spacing:0;opacity:.7;margin-top:3px}
+.vivo{font-size:12px;opacity:.8;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.vivo i{width:8px;height:8px;border-radius:50%;background:#7BC38F;box-shadow:0 0 0 0 #7BC38F88;animation:p 2s infinite}
+.vivo.mal i{background:#E08A7E;animation:none}
+@keyframes p{70%{box-shadow:0 0 0 7px #7BC38F00}}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:14px 18px 4px;max-width:900px;margin:auto;scrollbar-width:none}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:0 0 auto;border:1px solid #14204A22;background:#fff;border-radius:12px;padding:8px 12px;text-align:center;min-width:62px;cursor:pointer}
+.dia b{display:block;font-size:19px;font-weight:600}
+.dia span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.dia em{display:block;font-style:normal;font-size:11px;margin-top:2px;color:var(--oro);font-weight:600;min-height:14px}
+.dia.si{background:var(--azul);color:var(--hueso);border-color:var(--azul)}
+.dia.si em{color:#E3C98E}
+main{max-width:900px;margin:auto;padding:10px 18px}
+h2{font:400 15px Cinzel,serif;letter-spacing:.1em;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 12px -apple-system,sans-serif;background:#14204A14;border-radius:20px;padding:2px 9px;letter-spacing:0}
+h2.alerta{color:var(--rojo)}
+.card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--azul);box-shadow:0 1px 2px #14204A12;display:grid;grid-template-columns:86px 1fr;gap:4px 14px;cursor:default}
+.eq .card{cursor:pointer}
+.card.porasignar{border-left-color:var(--rojo)}
+.card.curso{border-left-color:var(--oro)}
+.card.hecho{opacity:.55;border-left-color:var(--verde)}
+.card.cancelado{opacity:.45;text-decoration:line-through;border-left-color:var(--gris)}
+.hora{font-weight:700;font-size:17px;line-height:1.15}
+.hora small{display:block;font-weight:400;font-size:12px;opacity:.65}
+.qui b{font-size:16px}
+.ruta{grid-column:2;font-size:14px}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:12px;background:#14204A0F;border-radius:20px;padding:3px 9px}
+.chip.e{background:#9E3B3318;color:var(--rojo);font-weight:600}
+.chip.c{background:#B89B5E22;color:#7A6230;font-weight:600}
+.chip.h{background:#3F6B4E1C;color:var(--verde);font-weight:600}
+.nota{grid-column:2;font-size:13px;color:var(--gris);margin-top:2px}
+.tel{color:inherit}
+.vacio{background:#fff;border-radius:14px;padding:26px;text-align:center;color:var(--gris)}
+.mas{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--azul);color:var(--hueso);border:0;border-radius:30px;padding:15px 22px;font-weight:600;box-shadow:0 6px 20px #14204A55;cursor:pointer}
+.entrar{max-width:380px;margin:12vh auto;padding:28px;text-align:center}
+.entrar img{width:64px;border-radius:14px;margin-bottom:16px}
+.entrar h1{color:var(--azul);font-size:20px;margin-bottom:8px}
+.entrar p{color:var(--gris);margin-bottom:18px}
+input,select,textarea{width:100%;border:1px solid #14204A33;border-radius:10px;padding:11px 12px;background:#fff}
+.btn{background:var(--azul);color:var(--hueso);border:0;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;width:100%;margin-top:10px}
+.btn.s{background:#fff;color:var(--azul);border:1px solid #14204A33}
+.err{color:var(--rojo);font-size:14px;margin-top:10px;min-height:20px}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);max-height:92vh;color:var(--azul)}
+dialog::backdrop{background:#0B1230aa}
+form{padding:22px}
+form h3{font:400 17px Cinzel,serif;letter-spacing:.1em;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin:10px 0 4px;opacity:.75}
+.choque{background:#9E3B3314;color:var(--rojo);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.choque:empty{display:none}
+.fila{display:flex;gap:10px}
+.salir{background:none;border:0;color:var(--hueso);opacity:.7;font-size:12px;text-decoration:underline;cursor:pointer}
+@media (max-width:520px){.card{grid-template-columns:70px 1fr}.hora{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<script>
+const URL_='https://ozebooomlicmblrvvaxg.supabase.co/rest/v1/rpc/', KEY='sb_publishable_XMV_1ZHPon6B-FBxFeJouQ_0P79JnZj', TZ='America/Bogota';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const ESTADOS=['Por asignar','Agendado','En curso','Hecho','Cancelado'];
+let clave=new URLSearchParams(location.search).get('k')||localStorage.getItem('mq-agenda')||'', D={traslados:[],vehiculos:[],quien:''}, dia=hoy(), ok=0, hora='';
+if(new URLSearchParams(location.search).get('k')){ localStorage.setItem('mq-agenda',clave); history.replaceState(0,'',location.pathname) }
+function hoy(){ return new Date().toLocaleDateString('en-CA',{timeZone:TZ}) }
+const diaDe=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:TZ});
+const hm=t=>new Date(t).toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s?a\.\s?m\./,' am').replace(/\s?p\.\s?m\./,' pm');
+const hm24=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const mas=(f,n)=>new Date(Date.parse(f+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+async function rpc(f,b){ const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_clave:clave,...b})}); if(!r.ok) throw new Error(r.status); return r.json() }
+
+async function cargar(){
+ try{ const r=await rpc('agenda_leer',{p_desde:mas(hoy(),-1),p_dias:45});
+  if(r.error){ clave=''; localStorage.removeItem('mq-agenda'); return pintar() }
+  D=r; ok=1; hora=new Date().toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+ }catch{ ok=0 }
+ if(!$('#dlg').open) pintar(); else marcaVivo() }
+function marcaVivo(){ const v=$('.vivo'); if(v){ v.className='vivo'+(ok?'':' mal'); v.lastChild.textContent=ok?' En vivo · '+hora:' Sin conexión' } }
+
+function pintar(){
+ if(!clave) return entrar();
+ const eq=D.quien==='equipo', del=D.traslados.filter(t=>diaDe(t.inicio)===dia), activos=del.filter(t=>t.estado!=='Cancelado');
+ const sin=activos.filter(t=>!t.vehiculo||!t.conductor||t.estado==='Por asignar'), conV=activos.filter(t=>!sin.includes(t));
+ const porV={}; conV.forEach(t=>(porV[t.vehiculo]??=[]).push(t));
+ const fecha=new Date(dia+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+ $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Agenda de traslados<small>${eq?'Equipo Marquis':'Conductores'}</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'En vivo · '+hora:'Sin conexión'}</span></div></header>
+ <nav class="dias">${[...Array(15)].map((_,i)=>{ const f=mas(hoy(),i), n=D.traslados.filter(t=>diaDe(t.inicio)===f&&t.estado!=='Cancelado').length, d=new Date(f+'T12:00:00');
+  return `<button class="dia ${f===dia?'si':''}" data-dia="${f}"><span>${i===0?'Hoy':i===1?'Mañana':d.toLocaleDateString('es-CO',{weekday:'short'}).replace('.','')}</span><b>${d.getDate()}</b><em>${n?n+(n>1?' viajes':' viaje'):''}</em></button>` }).join('')}</nav>
+ <main class="${eq?'eq':''}"><h2 style="margin-top:12px;text-transform:capitalize">${esc(fecha)} <span class="n">${activos.length} ${activos.length===1?'traslado':'traslados'}</span></h2>
+ ${sin.length?`<h2 class="alerta">Por asignar <span class="n">${sin.length}</span></h2>${sin.map(card).join('')}`:''}
+ ${Object.keys(porV).sort().map(v=>`<h2>${esc(v)} <span class="n">${porV[v].length}</span></h2>${porV[v].map(card).join('')}`).join('')}
+ ${del.filter(t=>t.estado==='Cancelado').length?`<h2>Cancelados</h2>${del.filter(t=>t.estado==='Cancelado').map(card).join('')}`:''}
+ ${!del.length?`<div class="vacio">No hay traslados para este día.</div>`:''}
+ <p style="text-align:center;margin-top:26px"><button class="salir" style="color:var(--gris)" id="salir">Salir</button></p></main>
+ ${eq?'<button class="mas" id="nuevo">+ Agendar traslado</button>':''}`;
+ document.querySelectorAll('.dia').forEach(b=>b.onclick=()=>{ dia=b.dataset.dia; pintar() });
+ if(eq){ $('#nuevo').onclick=()=>editar(); document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{ if(!e.target.closest('a')) editar(D.traslados.find(t=>t.id===c.dataset.id)) }) }
+ $('#salir').onclick=()=>{ localStorage.removeItem('mq-agenda'); clave=''; pintar() };
+}
+function card(t){
+ const cl={'Por asignar':'porasignar','En curso':'curso','Hecho':'hecho','Cancelado':'cancelado'}[t.estado]||'';
+ const ch={'Por asignar':'e','En curso':'c','Hecho':'h'}[t.estado]||'';
+ return `<div class="card ${!t.vehiculo||!t.conductor?'porasignar':cl}" data-id="${t.id}"><div class="hora">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div>
+ <div class="qui"><b>${esc(t.cliente||'Cliente')}</b>${t.telefono?` · <a class="tel" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">${esc(t.telefono)}</a>`:''}</div>
+ <div class="ruta">${esc(t.recogida||'Recogida por confirmar')} → ${esc(t.destino||'Destino por confirmar')}</div>
+ <div class="meta"><span class="chip ${ch}">${esc(t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:'<span class="chip e">Sin vehículo</span>'}${t.conductor?`<span class="chip">👤 ${esc(t.conductor)}</span>`:'<span class="chip e">Sin conductor</span>'}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}</div>
+ ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}</div>` }
+
+function entrar(){
+ $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt="Marquis"><h1>Agenda de traslados</h1><p>Escribe el código del sistema de Marquis o el código de conductores.</p>
+ <input id="cl" type="password" placeholder="Código" autocomplete="current-password"><button class="btn" id="ir">Entrar</button><div class="err" id="er"></div></div>`;
+ const ir=async()=>{ clave=$('#cl').value.trim(); if(!clave) return; try{ const r=await rpc('agenda_leer',{p_dias:1}); if(r.error){ $('#er').textContent='Ese código no es válido.'; clave=''; return } localStorage.setItem('mq-agenda',clave); cargar() }catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.' } };
+ $('#ir').onclick=ir; $('#cl').onkeydown=e=>{ if(e.key==='Enter') ir() } }
+
+function editar(t){
+ t=t||{inicio:new Date(Date.parse(dia+'T09:00:00-05:00')).toISOString(),fin:new Date(Date.parse(dia+'T10:30:00-05:00')).toISOString(),estado:'Agendado'};
+ const conductores=[...new Set(D.traslados.map(x=>x.conductor).filter(Boolean))], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
+ $('#frm').innerHTML=`<h3>${t.id?'Editar traslado':'Agendar traslado'}</h3>
+ <label>Fecha</label><input type="date" name="fecha" value="${diaDe(t.inicio)}" required>
+ <div class="g2"><div><label>Sale</label><input type="time" name="ini" value="${hm24(t.inicio)}" required></div><div><label>Termina</label><input type="time" name="fin" value="${hm24(t.fin)}" required></div></div>
+ <div class="g2"><div><label>Vehículo</label><input name="vehiculo" list="lv" value="${esc(t.vehiculo)}" placeholder="Sin asignar"><datalist id="lv">${vehs.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+ <div><label>Conductor</label><input name="conductor" list="lc" value="${esc(t.conductor)}" placeholder="Sin asignar"><datalist id="lc">${conductores.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div></div>
+ <div class="g2"><div><label>Cliente</label><input name="cliente" value="${esc(t.cliente)}"></div><div><label>WhatsApp</label><input name="telefono" type="tel" value="${esc(t.telefono)}"></div></div>
+ <div class="g2"><div><label>Recogida</label><input name="recogida" value="${esc(t.recogida)}" placeholder="Aeropuerto, hotel…"></div><div><label>Destino</label><input name="destino" value="${esc(t.destino)}"></div></div>
+ <div class="g2"><div><label>Pasajeros</label><input name="pasajeros" value="${esc(t.pasajeros)}"></div><div><label>Estado</label><select name="estado">${ESTADOS.map(e=>`<option ${e===t.estado?'selected':''}>${e}</option>`).join('')}</select></div></div>
+ <label>Nota</label><textarea name="nota" rows="2">${esc(t.nota)}</textarea>
+ <div class="choque" id="ch"></div>
+ <div class="fila"><button type="button" class="btn s" id="cancelar">Cerrar</button><button type="submit" class="btn" id="guardar">Guardar</button></div>`;
+ $('#cancelar').onclick=()=>{ $('#dlg').close(); pintar() };
+ $('#frm').onsubmit=async e=>{ e.preventDefault(); const f=Object.fromEntries(new FormData($('#frm')));
+  let ini=Date.parse(f.fecha+'T'+f.ini+':00-05:00'), fin=Date.parse(f.fecha+'T'+f.fin+':00-05:00'); if(fin<=ini) fin+=864e5;
+  const p={id:t.id||'',inicio:new Date(ini).toISOString(),fin:new Date(fin).toISOString(),vehiculo:f.vehiculo.trim(),conductor:f.conductor.trim(),cliente:f.cliente,telefono:f.telefono,recogida:f.recogida,destino:f.destino,pasajeros:f.pasajeros,estado:(!f.vehiculo.trim()||!f.conductor.trim())&&f.estado==='Agendado'?'Por asignar':f.estado,nota:f.nota};
+  $('#guardar').disabled=true;
+  try{ const r=await rpc('agenda_guardar',{p_t:p});
+   if(r.error==='choque'){ const c=r.con||{}; $('#ch').innerHTML=`No se puede: choca con <b>${esc(c.cliente||'otro traslado')}</b>, ${hm(c.inicio)} a ${hm(c.fin)} (${esc([c.vehiculo,c.conductor].filter(Boolean).join(' · '))}). Cambia la hora, el vehículo o el conductor.` }
+   else if(r.error==='horas') $('#ch').textContent='La hora de fin debe ser después de la de salida.';
+   else if(r.error) $('#ch').textContent='No tienes permiso para editar.';
+   else { dia=f.fecha; $('#dlg').close(); await cargar() }
+  }catch{ $('#ch').textContent='Sin conexión. Intenta de nuevo.' }
+  $('#guardar').disabled=false };
+ $('#dlg').showModal() }
+
+pintar(); if(clave) cargar();
+setInterval(()=>{ if(!document.hidden&&clave) cargar() },15000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&clave) cargar() });
+</script>
+</body>
+</html>
