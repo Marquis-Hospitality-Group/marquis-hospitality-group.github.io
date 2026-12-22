@@ -64,7 +64,7 @@ input,select,textarea{width:100%;border:1px solid #14204A33;border-radius:10px;p
 .btn{background:var(--azul);color:var(--hueso);border:0;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;width:100%;margin-top:10px}
 .btn.s{background:#fff;color:var(--azul);border:1px solid #14204A33}
 .err{color:var(--rojo);font-size:14px;margin-top:10px;min-height:20px}
-dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);max-height:92vh;color:var(--azul)}
+dialog{margin:auto;border:0;border-radius:18px;padding:0;width:min(520px,94vw);max-height:92vh;color:var(--azul)}
 dialog::backdrop{background:#0B1230aa}
 form{padding:22px}
 form h3{font:400 17px Cinzel,serif;letter-spacing:.1em;margin-bottom:14px}
@@ -74,6 +74,17 @@ label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin:1
 .choque:empty{display:none}
 .fila{display:flex;gap:10px}
 .salir{background:none;border:0;color:var(--hueso);opacity:.7;font-size:12px;text-decoration:underline;cursor:pointer}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{border:1px solid #14204A2E;background:#fff;border-radius:20px;padding:8px 13px;font-size:14px;cursor:pointer}
+.op.si{background:var(--azul);color:var(--hueso);border-color:var(--azul)}
+.horas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hh{border:1px solid #14204A2E;background:#fff;border-radius:10px;padding:9px 0;font-size:13px;cursor:pointer}
+.hh.si{background:var(--azul);color:var(--hueso);border-color:var(--azul);font-weight:600}
+.hh.oc{background:#14204A0D;color:#14204A55;text-decoration:line-through;cursor:not-allowed}
+.borrar{background:none;border:0;color:var(--rojo);font-size:13px;margin-top:14px;text-decoration:underline;cursor:pointer;width:100%}
+.serv{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--oro);font-weight:700}
+.editar{grid-column:2;justify-self:start;margin-top:6px;background:none;border:1px solid #14204A33;border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer}
+.g{color:var(--gris)}
 @media (max-width:520px){.card{grid-template-columns:70px 1fr}.hora{font-size:15px}}
 </style>
 </head>
@@ -125,10 +136,10 @@ function card(t){
  const cl={'Por asignar':'porasignar','En curso':'curso','Hecho':'hecho','Cancelado':'cancelado'}[t.estado]||'';
  const ch={'Por asignar':'e','En curso':'c','Hecho':'h'}[t.estado]||'';
  return `<div class="card ${!t.vehiculo||!t.conductor?'porasignar':cl}" data-id="${t.id}"><div class="hora">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div>
- <div class="qui"><b>${esc(t.cliente||'Cliente')}</b>${t.telefono?` · <a class="tel" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">${esc(t.telefono)}</a>`:''}</div>
+ <div class="qui">${t.servicio?`<div class="serv">${esc(t.servicio)}</div>`:''}<b>${esc(t.cliente||'Cliente')}</b>${t.telefono?` · <a class="tel" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">${esc(t.telefono)}</a>`:''}</div>
  <div class="ruta">${esc(t.recogida||'Recogida por confirmar')} → ${esc(t.destino||'Destino por confirmar')}</div>
  <div class="meta"><span class="chip ${ch}">${esc(t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:'<span class="chip e">Sin vehículo</span>'}${t.conductor?`<span class="chip">👤 ${esc(t.conductor)}</span>`:'<span class="chip e">Sin conductor</span>'}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}</div>
- ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}</div>` }
+ ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}${D.quien==='equipo'?'<button class="editar">✎ Editar</button>':''}</div>` }
 
 function entrar(){
  $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt="Marquis"><h1>Agenda de traslados</h1><p>Escribe el código del sistema de Marquis o el código de conductores.</p>
@@ -136,33 +147,58 @@ function entrar(){
  const ir=async()=>{ clave=$('#cl').value.trim(); if(!clave) return; try{ const r=await rpc('agenda_leer',{p_dias:1}); if(r.error){ $('#er').textContent='Ese código no es válido.'; clave=''; return } localStorage.setItem('mq-agenda',clave); cargar() }catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.' } };
  $('#ir').onclick=ir; $('#cl').onkeydown=e=>{ if(e.key==='Enter') ir() } }
 
+const SERV=[['Aeropuerto',1],['Traslado en la ciudad',1],['Conductor por horas',4],['Fuera de Cartagena',3],['Evento o cena',3]];
+const hLabel=h=>{ const x=h%24, s=x<12?'am':'pm', y=x%12||12; return y+':00 '+s };
 function editar(t){
- t=t||{inicio:new Date(Date.parse(dia+'T09:00:00-05:00')).toISOString(),fin:new Date(Date.parse(dia+'T10:30:00-05:00')).toISOString(),estado:'Agendado'};
+ const nuevo=!t; t=t||{inicio:new Date(Date.parse(dia+'T09:00:00-05:00')).toISOString(),fin:new Date(Date.parse(dia+'T10:00:00-05:00')).toISOString(),estado:'Agendado',servicio:'Traslado en la ciudad'};
  const conductores=[...new Set(D.traslados.map(x=>x.conductor).filter(Boolean))], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
- $('#frm').innerHTML=`<h3>${t.id?'Editar traslado':'Agendar traslado'}</h3>
- <label>Fecha</label><input type="date" name="fecha" value="${diaDe(t.inicio)}" required>
- <div class="g2"><div><label>Sale</label><input type="time" name="ini" value="${hm24(t.inicio)}" required></div><div><label>Termina</label><input type="time" name="fin" value="${hm24(t.fin)}" required></div></div>
- <div class="g2"><div><label>Vehículo</label><input name="vehiculo" list="lv" value="${esc(t.vehiculo)}" placeholder="Sin asignar"><datalist id="lv">${vehs.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
- <div><label>Conductor</label><input name="conductor" list="lc" value="${esc(t.conductor)}" placeholder="Sin asignar"><datalist id="lc">${conductores.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div></div>
- <div class="g2"><div><label>Cliente</label><input name="cliente" value="${esc(t.cliente)}"></div><div><label>WhatsApp</label><input name="telefono" type="tel" value="${esc(t.telefono)}"></div></div>
- <div class="g2"><div><label>Recogida</label><input name="recogida" value="${esc(t.recogida)}" placeholder="Aeropuerto, hotel…"></div><div><label>Destino</label><input name="destino" value="${esc(t.destino)}"></div></div>
- <div class="g2"><div><label>Pasajeros</label><input name="pasajeros" value="${esc(t.pasajeros)}"></div><div><label>Estado</label><select name="estado">${ESTADOS.map(e=>`<option ${e===t.estado?'selected':''}>${e}</option>`).join('')}</select></div></div>
- <label>Nota</label><textarea name="nota" rows="2">${esc(t.nota)}</textarea>
- <div class="choque" id="ch"></div>
- <div class="fila"><button type="button" class="btn s" id="cancelar">Cerrar</button><button type="submit" class="btn" id="guardar">Guardar</button></div>`;
- $('#cancelar').onclick=()=>{ $('#dlg').close(); pintar() };
- $('#frm').onsubmit=async e=>{ e.preventDefault(); const f=Object.fromEntries(new FormData($('#frm')));
-  let ini=Date.parse(f.fecha+'T'+f.ini+':00-05:00'), fin=Date.parse(f.fecha+'T'+f.fin+':00-05:00'); if(fin<=ini) fin+=864e5;
-  const p={id:t.id||'',inicio:new Date(ini).toISOString(),fin:new Date(fin).toISOString(),vehiculo:f.vehiculo.trim(),conductor:f.conductor.trim(),cliente:f.cliente,telefono:f.telefono,recogida:f.recogida,destino:f.destino,pasajeros:f.pasajeros,estado:(!f.vehiculo.trim()||!f.conductor.trim())&&f.estado==='Agendado'?'Por asignar':f.estado,nota:f.nota};
-  $('#guardar').disabled=true;
-  try{ const r=await rpc('agenda_guardar',{p_t:p});
-   if(r.error==='choque'){ const c=r.con||{}; $('#ch').innerHTML=`No se puede: choca con <b>${esc(c.cliente||'otro traslado')}</b>, ${hm(c.inicio)} a ${hm(c.fin)} (${esc([c.vehiculo,c.conductor].filter(Boolean).join(' · '))}). Cambia la hora, el vehículo o el conductor.` }
-   else if(r.error==='horas') $('#ch').textContent='La hora de fin debe ser después de la de salida.';
-   else if(r.error) $('#ch').textContent='No tienes permiso para editar.';
-   else { dia=f.fecha; $('#dlg').close(); await cargar() }
-  }catch{ $('#ch').textContent='Sin conexión. Intenta de nuevo.' }
-  $('#guardar').disabled=false };
- $('#dlg').showModal() }
+ const h0=+hm24(t.inicio).slice(0,2), m0=+hm24(t.inicio).slice(3), dur0=Math.max(1,Math.round((new Date(t.fin)-new Date(t.inicio))/36e5));
+ const F={fecha:diaDe(t.inicio),hora:h0,min:m0,dur:dur0,vehiculo:t.vehiculo||'',conductor:t.conductor||'',servicio:t.servicio||'Traslado en la ciudad',estado:t.estado||'Agendado'};
+ const chip=(n,v,sel,txt)=>`<button type="button" class="op ${sel?'si':''}" data-n="${n}" data-v="${esc(v)}">${txt??esc(v)}</button>`;
+ // horas ocupadas por el carro o el conductor elegidos ese día (sin contar este mismo viaje)
+ const ocupadas=()=>{ const o={}; D.traslados.filter(x=>x.id!==t.id&&x.estado!=='Cancelado'&&diaDe(x.inicio)===F.fecha&&((F.vehiculo&&x.vehiculo===F.vehiculo)||(F.conductor&&x.conductor===F.conductor))).forEach(x=>{ const i=+hm24(x.inicio).slice(0,2), f=Math.ceil((new Date(x.fin)-new Date(x.inicio))/36e5); for(let k=0;k<f;k++) o[i+k]=x.cliente||'otro viaje' }); return o };
+ const pinta=()=>{ const oc=ocupadas(), libre=h=>{ for(let k=0;k<F.dur;k++) if(oc[h+k]) return false; return true };
+  $('#frm').innerHTML=`<h3>${nuevo?'Agendar traslado':'Editar traslado'}</h3>
+  <label>Servicio</label><div class="ops">${SERV.map(([n])=>chip('servicio',n,F.servicio===n)).join('')}</div>
+  <div class="g2"><div><label>Fecha</label><input type="date" id="fFecha" value="${F.fecha}"></div>
+  <div><label>Duración</label><select id="fDur">${[1,2,3,4,5,6,8,10,12].map(d=>`<option value="${d}" ${d===F.dur?'selected':''}>${d} ${d>1?'horas':'hora'}</option>`).join('')}</select></div></div>
+  <label>Hora de salida <span style="font-weight:400">· ${F.vehiculo||F.conductor?'gris = ocupado':'elige carro para ver lo ocupado'}</span></label>
+  <div class="horas">${[...Array(19)].map((_,i)=>{ const h=i+5, l=libre(h); return `<button type="button" class="hh ${h===F.hora?'si':''} ${l?'':'oc'}" data-h="${h}" ${l?'':`disabled title="Ocupado: ${esc(oc[h]||oc[h+1]||'')}"`}>${hLabel(h)}</button>` }).join('')}</div>
+  <p class="g" style="font-size:13px;margin-top:6px">Sale <b>${hLabel(F.hora).replace(':00',F.min?':'+String(F.min).padStart(2,'0'):':00')}</b> · termina <b>${hLabel(F.hora+F.dur)}</b></p>
+  <label>Vehículo</label><div class="ops">${vehs.map(v=>chip('vehiculo',v,F.vehiculo===v,'🚘 '+esc(v))).join('')}${chip('vehiculo','',!F.vehiculo,'Sin asignar')}${chip('vehiculo','__otro','', '+ Otro')}</div>
+  <label>Conductor</label><div class="ops">${conductores.map(v=>chip('conductor',v,F.conductor===v,'👤 '+esc(v))).join('')}${chip('conductor','',!F.conductor,'Sin asignar')}${chip('conductor','__otro','','+ Otro')}</div>
+  <div class="g2"><div><label>Cliente</label><input name="cliente" value="${esc(t.cliente)}"></div><div><label>WhatsApp</label><input name="telefono" type="tel" value="${esc(t.telefono)}"></div></div>
+  <div class="g2"><div><label>Recogida</label><input name="recogida" value="${esc(t.recogida)}" placeholder="Aeropuerto, hotel…"></div><div><label>Destino</label><input name="destino" value="${esc(t.destino)}"></div></div>
+  <label>Pasajeros</label><div class="ops">${['1','2','3','4','5','6','7+'].map(v=>chip('pasajeros',v,String(t.pasajeros??'')===v)).join('')}</div>
+  <label>Estado</label><div class="ops">${ESTADOS.map(e=>chip('estado',e,F.estado===e)).join('')}</div>
+  <label>Nota</label><textarea name="nota" rows="2">${esc(t.nota)}</textarea>
+  <div class="choque" id="ch"></div>
+  <div class="fila"><button type="button" class="btn s" id="cancelar">Cerrar</button><button type="submit" class="btn" id="guardar">Guardar</button></div>
+  ${nuevo?'':'<button type="button" class="borrar" id="borrar">Borrar este traslado</button>'}`;
+  const guardaTexto=()=>{ ['cliente','telefono','recogida','destino','nota'].forEach(k=>{ const e=$('#frm [name='+k+']'); if(e) t[k]=e.value }) };
+  $('#frm').querySelectorAll('.op').forEach(b=>b.onclick=()=>{ guardaTexto(); let {n,v}=b.dataset;
+   if(v==='__otro'){ v=(prompt(n==='vehiculo'?'Nombre del vehículo':'Nombre del conductor')||'').trim(); if(!v) return }
+   if(n==='pasajeros') t.pasajeros=v; else F[n]=v;
+   if(n==='servicio'&&nuevo){ F.dur=(SERV.find(x=>x[0]===v)||[,1])[1] }
+   pinta() });
+  $('#frm').querySelectorAll('.hh').forEach(b=>b.onclick=()=>{ guardaTexto(); F.hora=+b.dataset.h; F.min=0; pinta() });
+  $('#fFecha').onchange=e=>{ guardaTexto(); F.fecha=e.target.value; pinta() };
+  $('#fDur').onchange=e=>{ guardaTexto(); F.dur=+e.target.value; pinta() };
+  $('#cancelar').onclick=()=>{ $('#dlg').close(); pintar() };
+  if(!nuevo) $('#borrar').onclick=async()=>{ if(!confirm('¿Borrar este traslado de la agenda?')) return; try{ await rpc('agenda_borrar',{p_id:t.id}); $('#dlg').close(); await cargar() }catch{ $('#ch').textContent='Sin conexión. Intenta de nuevo.' } };
+  $('#frm').onsubmit=async e=>{ e.preventDefault(); guardaTexto();
+   const ini=Date.parse(F.fecha+'T'+String(F.hora).padStart(2,'0')+':'+String(F.min).padStart(2,'0')+':00-05:00'), fin=ini+F.dur*36e5;
+   const est=(!F.vehiculo||!F.conductor)&&F.estado==='Agendado'?'Por asignar':(F.vehiculo&&F.conductor&&F.estado==='Por asignar'?'Agendado':F.estado);
+   const p={id:t.id||'',inicio:new Date(ini).toISOString(),fin:new Date(fin).toISOString(),vehiculo:F.vehiculo,conductor:F.conductor,servicio:F.servicio,cliente:t.cliente,telefono:t.telefono,recogida:t.recogida,destino:t.destino,pasajeros:t.pasajeros,estado:est,nota:t.nota};
+   $('#guardar').disabled=true;
+   try{ const r=await rpc('agenda_guardar',{p_t:p});
+    if(r.error==='choque'){ const c=r.con||{}; $('#ch').innerHTML=`No se puede: choca con <b>${esc(c.cliente||'otro traslado')}</b>, ${hm(c.inicio)} a ${hm(c.fin)} (${esc([c.vehiculo,c.conductor].filter(Boolean).join(' · '))}). Cambia la hora, el vehículo o el conductor.` }
+    else if(r.error==='horas') $('#ch').textContent='Revisa la hora y la duración.';
+    else if(r.error) $('#ch').textContent='Para editar entra con el código del sistema.';
+    else { dia=F.fecha; $('#dlg').close(); await cargar() }
+   }catch{ $('#ch').textContent='Sin conexión. Intenta de nuevo.' }
+   $('#guardar').disabled=false } };
+ pinta(); $('#dlg').showModal() }
 
 pintar(); if(clave) cargar();
 setInterval(()=>{ if(!document.hidden&&clave) cargar() },15000);
