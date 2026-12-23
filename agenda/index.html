@@ -143,9 +143,14 @@ function card(t){
  ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}${D.quien==='equipo'?'<button class="editar">✎ Editar</button>':''}</div>` }
 
 function entrar(){
- $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt="Marquis"><h1>Agenda de traslados</h1><p>Escribe el código del sistema de Marquis o el código de conductores.</p>
- <input id="cl" type="password" placeholder="Código" autocomplete="current-password"><button class="btn" id="ir">Entrar</button><div class="err" id="er"></div></div>`;
- const ir=async()=>{ clave=$('#cl').value.trim(); if(!clave) return; try{ const r=await rpc('agenda_leer',{p_dias:1}); if(r.error){ $('#er').textContent='Ese código no es válido.'; clave=''; return } localStorage.setItem('mq-agenda',clave); cargar() }catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.' } };
+ $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt="Marquis"><h1>Agenda de traslados</h1><p>Escribe el PIN del sistema de Marquis para editar.</p>
+ <input id="cl" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><button class="btn" id="ir">Entrar</button><div class="err" id="er"></div></div>`;
+ const ir=async()=>{ const v=$('#cl').value.trim(); if(!v) return; clave=v; try{ let r=await rpc('agenda_leer',{p_dias:1});
+  if(r.error){ // el PIN del sistema (el mismo con el que entras al sistema) se cambia por su llave
+   const e=await fetch(URL_+'web_entrar',{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_sitio:'marquis',p_pin:v})}).then(x=>x.json());
+   if(e.codigo){ clave=e.codigo; r=await rpc('agenda_leer',{p_dias:1}) }
+   else { clave=''; $('#er').textContent=e.error==='espera'?'Demasiados intentos. Espera una hora.':'Ese código no es válido.'; return } }
+  if(r.error){ $('#er').textContent='Ese código no es válido.'; clave=''; return } localStorage.setItem('mq-agenda',clave); cargar() }catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.' } };
  $('#ir').onclick=ir; $('#cl').onkeydown=e=>{ if(e.key==='Enter') ir() } }
 
 const SERV=[['Aeropuerto',1],['Traslado en la ciudad',1],['Conductor por horas',4],['Fuera de Cartagena',3],['Evento o cena',3]];
