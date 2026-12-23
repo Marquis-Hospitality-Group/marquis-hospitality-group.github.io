@@ -144,12 +144,12 @@ function card(t){
 
 function entrar(modo){
  const cond=modo==='conductor';
- $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt="Marquis"><h1>Agenda de traslados</h1><p>${cond?'Escribe el PIN de conductores para ver tus viajes.':'Escribe el PIN del sistema de Marquis para editar.'}</p>
- <input id="cl" type="password" inputmode="numeric" placeholder="${cond?'PIN de conductores':'PIN'}" autocomplete="off"><button class="btn" id="ir">Entrar</button>
- <button class="btn s" id="otro">${cond?'Soy del equipo Marquis':'🚘 Entrar como conductor'}</button><div class="err" id="er"></div></div>`;
- $('#otro').onclick=()=>entrar(cond?'':'conductor');
+ $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt="Marquis"><h1>Agenda de traslados</h1><p>Equipo Marquis: escribe tu PIN para editar.<br>Conductores: toca "Entrar como conductor".</p>
+ <input id="cl" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><button class="btn" id="ir">Entrar</button>
+ <button class="btn s" id="otro">🚘 Entrar como conductor</button><div class="err" id="er"></div></div>`;
+ $('#otro').onclick=()=>{ clave='conductor'; localStorage.setItem('mq-agenda',clave); cargar() };
  const ir=async()=>{ const v=$('#cl').value.trim(); if(!v) return; clave=v; try{ let r=await rpc('agenda_leer',{p_dias:1});
-  if(r.error&&!cond){ // el PIN del sistema (el mismo con el que entras al sistema) se cambia por su llave
+  if(r.error||r.quien!=='equipo'){ // el PIN del sistema (el mismo con el que entras al sistema) se cambia por su llave
    const e=await fetch(URL_+'web_entrar',{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_sitio:'marquis',p_pin:v})}).then(x=>x.json());
    if(e.codigo){ clave=e.codigo; r=await rpc('agenda_leer',{p_dias:1}) }
    else { clave=''; $('#er').textContent=e.error==='espera'?'Demasiados intentos. Espera una hora.':'Ese PIN no es válido.'; return } }
