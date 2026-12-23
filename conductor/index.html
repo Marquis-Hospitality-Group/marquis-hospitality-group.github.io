@@ -67,7 +67,7 @@ const diaDe=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:TZ}), hoy=()=>ne
 const hm=t=>new Date(t).toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s?a\.\s?m\./,' am').replace(/\s?p\.\s?m\./,' pm');
 const pesos=n=>'$'+Number(n||0).toLocaleString('es-CO');
 async function rpc(f,b){ const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify(b)}); if(!r.ok) throw 0; return r.json() }
-async function cargar(){ if(!tok) return pintar(); try{ D=await rpc('conductor_leer',{p_token:tok}); hora=new Date().toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}) }catch{} if(!$('#dlg').open) pintar() }
+async function cargar(){ if(!tok) return pintar(); try{ D=await rpc('conductor_leer',{p_token:tok}); hora=new Date().toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}) }catch{} const a=document.activeElement; if(!$('#dlg').open&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))) pintar() }
 const SIG={Agendado:['aceptar','✓ Aceptar viaje',''],'Por asignar':['aceptar','✓ Aceptar viaje',''],Aceptado:['camino','🚘 Voy en camino','oro'],'En camino':['curso','👤 Recogí al cliente','oro'],'En curso':['terminar','🏁 Terminar viaje','verde']};
 function pintar(){
  if(!tok||D?.error) return $('#app').innerHTML=`<main><div class="vacio" style="margin-top:20vh">Este link no es válido.<br>Pídele a Marquis tu link de conductor.</div></main>`;

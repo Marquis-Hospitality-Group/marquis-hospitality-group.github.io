@@ -127,7 +127,9 @@ async function cargar(){
   if(r.error){ clave=''; localStorage.removeItem('mq-agenda'); return pintar() }
   D=r; ok=1; hora=new Date().toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
  }catch{ ok=0 }
- if(!$('#dlg').open) pintar(); else marcaVivo() }
+ if(!$('#dlg').open&&!escribiendo()) pintar(); else marcaVivo() }
+// no recargar mientras alguien escribe (Uber, gasolina, conductor nuevo…)
+const escribiendo=()=>{ const a=document.activeElement; return !!(a&&a.closest&&a.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) };
 function marcaVivo(){ const v=$('.vivo'); if(v){ v.className='vivo'+(ok?'':' mal'); v.lastChild.textContent=ok?' En vivo · '+hora:' Sin conexión' } }
 
 function pintar(){
