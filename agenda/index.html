@@ -113,7 +113,7 @@ const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const ESTADOS=['Por asignar','Agendado','Aceptado','En camino','En curso','Hecho','Cancelado'], MEDIOS=['Datáfono','Efectivo','Transferencia','Ya pagado a Marquis'];
 const pesos=n=>'$'+Math.round(Number(n||0)).toLocaleString('es-CO'), num=v=>Number(String(v??'').replace(/\D/g,''))||0;
 let vista='agenda', semana=0, modoCierre='dia', fDia=new Date().toLocaleDateString('en-CA',{timeZone:'America/Bogota'});
-let clave=new URLSearchParams(location.search).get('k')||localStorage.getItem('mq-agenda')||'', D={traslados:[],vehiculos:[],quien:''}, dia=hoy(), ok=0, hora='';
+let clave=new URLSearchParams(location.search).get('k')||localStorage.getItem('mq-agente')||localStorage.getItem('mq-agenda')||''  // dentro del sistema entra sola, D={traslados:[],vehiculos:[],quien:''}, dia=hoy(), ok=0, hora='';
 if(new URLSearchParams(location.search).get('k')){ localStorage.setItem('mq-agenda',clave); history.replaceState(0,'',location.pathname) }
 function hoy(){ return new Date().toLocaleDateString('en-CA',{timeZone:TZ}) }
 const diaDe=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:TZ});
