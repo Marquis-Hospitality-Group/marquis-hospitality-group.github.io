@@ -95,7 +95,8 @@ input.t{width:100%;border:1px solid #14204A26;border-radius:14px;padding:13px}
 .dia b{display:block;font-size:19px}.dia span{font-size:11px;text-transform:uppercase;color:var(--gris)}.dia em{display:block;font-style:normal;font-size:11px;color:var(--oro);font-weight:800;min-height:14px}
 .dia.si{background:var(--azul);color:var(--hueso)}.dia.si span{color:#F3F0E9AA}
 .chip{display:inline-block;font-size:12px;background:#14204A0F;border-radius:20px;padding:3px 9px;margin:6px 4px 0 0}
-.chip.tuyo{background:var(--azul);color:var(--hueso);font-weight:700}
+.viaje .q .chip{display:inline-block;font-size:12px;color:var(--azul)}
+.chip.tuyo,.viaje .q .chip.tuyo{background:var(--azul);color:var(--hueso);font-weight:700}
 nav.abajo{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav.abajo .in{display:flex;max-width:560px;width:100%}
 nav.abajo button{flex:1;border:0;background:none;padding:6px;font-size:12px;font-weight:700;color:var(--gris);display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -142,6 +143,7 @@ function pintar(){
  <nav class="abajo"><div class="in">${[['hoy','🏠','Mi día'],['agenda','📅','Agenda'],['cierre','💰','Cierre']].map(([k,i,n])=>`<button class="${tab===k?'si':''}" data-tab="${k}"><i>${i}</i>${n}</button>`).join('')}</div></nav>`;
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; pintar(); scrollTo(0,0) });
  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>detalle(b.dataset.v));
+ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>verAgenda(b.dataset.a));
  document.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{ diaAg=b.dataset.ag; pintar() });
  document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{ modo=b.dataset.modo; pintar() });
  document.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{ diaC=mas(diaC,+b.dataset.dc); pintar() });
@@ -183,6 +185,20 @@ function detalle(id){ const t=D.traslados.find(x=>x.id===id); if(!t) return; con
  if($('#atras')) $('#atras').onclick=()=>paso(t.id,'deshacer');
  if($('#corr')) $('#corr').onclick=()=>cobro(t);
  if(!d.open) d.showModal() }
+function verAgenda(id){ const t=(D.agenda||[]).find(x=>x.id===id); if(!t) return; const d=$('#dlg'), libre=!t.conductor, [e,c]=ESTADO(t);
+ d.innerHTML=`<div class="agarre"></div><span class="est ${c}">${e}</span><h3 style="margin-top:8px">${hm(t.inicio)} · ${esc(t.servicio||'Traslado')}</h3><p style="color:var(--gris)">${Cap(nomDia(diaDe(t.inicio)))}, hasta las ${hm(t.fin)}</p>
+ <div class="fila"><i>📍</i><div><span style="color:var(--gris);font-size:13px">Recoger</span><br>${esc(t.recogida||'Por confirmar')}</div></div>
+ <div class="fila"><i>🏁</i><div><span style="color:var(--gris);font-size:13px">Llevar a</span><br>${esc(t.destino||'Por confirmar')}</div></div>
+ ${t.vehiculo?`<div class="fila"><i>🚘</i><div>${esc(t.vehiculo)}</div></div>`:''}
+ <div class="fila"><i>👤</i><div>${libre?'<b>Sin conductor todavía</b>':'Lo hace <b>'+esc(t.conductor)+'</b>'}</div></div>
+ ${libre?'<button class="btn" id="tomar">✋ Tomar y aceptar este viaje</button><div class="err" id="er"></div>':'<p class="nota">Este viaje es de otro conductor. Si necesitas cambiarlo, avisa a Marquis.</p>'}
+ <a class="wa" href="https://wa.me/${MARQUIS_WA}?text=${encodeURIComponent('Hola Marquis, soy '+D.nombre+'. Sobre el viaje de '+nomDia(diaDe(t.inicio))+' '+hm(t.inicio)+' ('+(t.recogida||'')+' → '+(t.destino||'')+'): ')}">💬 Escribir a Marquis sobre este viaje</a>
+ <button class="btn s" id="cerrar" style="margin-top:14px">Cerrar</button>`;
+ $('#cerrar').onclick=()=>{ d.close(); pintar() };
+ if(libre) $('#tomar').onclick=async()=>{ $('#tomar').disabled=true; try{ const r=await rpc('conductor_tomar',{p_token:tok,p_id:id});
+  if(r.error){ $('#er').textContent=r.error==='choque'?'Ya tienes otro viaje a esa hora.':r.error==='ocupado'?'Otro conductor lo tomó primero.':'No se pudo. Intenta de nuevo.'; $('#tomar').disabled=false; return }
+  await cargar(true); detalle(id) }catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.'; $('#tomar').disabled=false } };
+ if(!d.open) d.showModal() }
 async function paso(id,p){ try{ const r=await rpc('conductor_marcar',{p_token:tok,p_id:id,p_paso:p}); if(r.error) alert('No se pudo. Intenta de nuevo.') }catch{ alert('Sin conexión. Intenta de nuevo.') } await cargar(true); detalle(id) }
 function cobro(t){ let medio=t.medio||''; const d=$('#dlg');
  d.innerHTML=`<div class="agarre"></div><h3>${t.estado==='Hecho'?'Corregir cobro':'¿Cómo pagó el cliente?'}</h3><p style="color:var(--gris)">${esc(t.cliente||'')}${t.precio?' · debe cobrar <b>'+pesos(t.precio)+'</b>':''}</p>
@@ -206,8 +222,8 @@ function vAgenda(){ diaAg=diaAg||hoy();
  const A=D.agenda||[], dias=[...Array(14)].map((_,i)=>mas(hoy(),i)), l=A.filter(t=>diaDe(t.inicio)===diaAg);
  return `<div class="gana" style="padding:12px 10px"><div class="dias">${dias.map(d=>{ const n=A.filter(t=>diaDe(t.inicio)===d).length, x=new Date(d+'T12:00:00'); return `<button class="dia ${d===diaAg?'si':''}" data-ag="${d}"><span>${d===hoy()?'Hoy':x.toLocaleDateString('es-CO',{weekday:'short'}).replace('.','')}</span><b>${x.getDate()}</b><em>${n||''}</em></button>` }).join('')}</div></div>
  <h2>${Cap(nomDia(diaAg))} <span class="n">${l.length} ${l.length===1?'viaje':'viajes'}</span></h2>
- ${l.map(t=>{ const mio=t.conductor===D.nombre, [e,c]=ESTADO(t); return `<${mio?`button data-v="${t.id}"`:'div'} class="viaje" style="${mio?'':'box-shadow:none;background:#ffffffaa'}"><div class="h">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div><div class="q"><b>${esc(t.recogida||'Recogida')} → ${esc(t.destino||'Destino')}</b><span>${esc(t.servicio||'')}</span>
-  <div>${mio?'<span class="chip tuyo">Tuyo</span>':`<span class="chip">👤 ${esc(t.conductor||'Sin conductor')}</span>`}${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:''}<span class="est ${c}">${e}</span></div></div>${mio?'<div class="flecha">›</div>':''}</${mio?'button':'div'}>` }).join('')||'<div class="vacio">No hay viajes este día.</div>'}` }
+ ${l.map(t=>{ const mio=t.conductor===D.nombre, libre=!t.conductor, [e,c]=ESTADO(t); return `<button data-${mio?'v':'a'}="${t.id}" class="viaje" style="${mio||libre?'':'box-shadow:none;background:#ffffffaa'}"><div class="h">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div><div class="q"><b>${esc(t.recogida||'Recogida')} → ${esc(t.destino||'Destino')}</b><span>${esc(t.servicio||'')}</span>
+  <div>${mio?'<span class="chip tuyo">Tuyo</span>':libre?'<span class="chip" style="background:#B89B5E33;font-weight:700">✋ Libre: puedes tomarlo</span>':`<span class="chip">👤 ${esc(t.conductor)}</span>`}${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:''}<span class="est ${c}">${e}</span></div></div><div class="flecha">›</div></button>` }).join('')||'<div class="vacio">No hay viajes este día.</div>'}` }
 
 // ---- Cierre: ingresos, gastos y ganancia ----
 function vCierre(){ diaC=diaC||hoy();
@@ -231,6 +247,7 @@ function vCierre(){ diaC=diaC||hoy();
  <h2>Viajes terminados <span class="n">${c.a.length}</span></h2>${c.a.map(t=>filaViaje(t)).join('')||'<div class="vacio">No hay viajes terminados este día.</div>'}
  <p class="nota">Toca un viaje terminado si necesitas corregir el cobro.</p>` }
 
+$('#dlg').addEventListener('click',e=>{ const r=e.target.getBoundingClientRect(); if(e.target.id==='dlg'&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)){ e.target.close(); pintar() } });
 pintar(); cargar(true);
 setInterval(()=>{ if(!document.hidden) cargar() },15000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cargar() });
