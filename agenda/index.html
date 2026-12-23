@@ -157,7 +157,7 @@ const SERV=[['Aeropuerto',1],['Traslado en la ciudad',1],['Conductor por horas',
 const hLabel=h=>{ const x=h%24, s=x<12?'am':'pm', y=x%12||12; return y+':00 '+s };
 function editar(t){
  const nuevo=!t; t=t||{inicio:new Date(Date.parse(dia+'T09:00:00-05:00')).toISOString(),fin:new Date(Date.parse(dia+'T10:00:00-05:00')).toISOString(),estado:'Agendado',servicio:'Traslado en la ciudad'};
- const conductores=[...new Set(D.traslados.map(x=>x.conductor).filter(Boolean))], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
+ let conductores=[...new Set(D.traslados.map(x=>x.conductor).filter(Boolean))], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
  const h0=+hm24(t.inicio).slice(0,2), m0=+hm24(t.inicio).slice(3), dur0=Math.max(1,Math.round((new Date(t.fin)-new Date(t.inicio))/36e5));
  const F={fecha:diaDe(t.inicio),hora:h0,min:m0,dur:dur0,vehiculo:t.vehiculo||'',conductor:t.conductor||'',servicio:t.servicio||'Traslado en la ciudad',estado:t.estado||'Agendado'};
  const chip=(n,v,sel,txt)=>`<button type="button" class="op ${sel?'si':''}" data-n="${n}" data-v="${esc(v)}">${txt??esc(v)}</button>`;
@@ -185,6 +185,8 @@ function editar(t){
   $('#frm').querySelectorAll('.op').forEach(b=>b.onclick=()=>{ guardaTexto(); let {n,v}=b.dataset;
    if(v==='__otro'){ v=(prompt(n==='vehiculo'?'Nombre del vehículo':'Nombre del conductor')||'').trim(); if(!v) return }
    if(n==='pasajeros') t.pasajeros=v; else F[n]=v;
+   if(n==='conductor'&&v&&!conductores.includes(v)) conductores.push(v); // el nombre nuevo queda marcado al instante
+   if(n==='vehiculo'&&v&&!vehs.includes(v)) vehs.push(v);
    if(n==='servicio'&&nuevo){ F.dur=(SERV.find(x=>x[0]===v)||[,1])[1] }
    pinta() });
   $('#frm').querySelectorAll('.hh').forEach(b=>b.onclick=()=>{ guardaTexto(); F.hora=+b.dataset.h; F.min=0; pinta() });
