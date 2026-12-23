@@ -96,7 +96,7 @@ function card(t){
  return `<div class="v" data-e="${esc(t.estado)}"><div class="hora">${hm(t.inicio)} <small>a ${hm(t.fin)}</small></div>
  ${t.servicio?`<div class="serv">${esc(t.servicio)}</div>`:''}<div class="cli">${esc(t.cliente||'Cliente')}</div>
  ${t.telefono?`<a class="lla" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">💬 WhatsApp ${esc(t.telefono)}</a>`:''}
- <div class="ruta"><b>Recoger</b>${esc(t.recogida||'Por confirmar')}</div><div class="ruta"><b>Llevar a</b>${esc(t.destino||'Por confirmar')}</div>
+ ${t.precio?`<div class="cob" style="background:#14204A0D;margin:8px 0 4px">Debe cobrar: <b style="font-size:18px">${pesos(t.precio)}</b></div>`:''}<div class="ruta"><b>Recoger</b>${esc(t.recogida||'Por confirmar')}</div><div class="ruta"><b>Llevar a</b>${esc(t.destino||'Por confirmar')}</div>
  <div class="meta"><span class="chip ${hecho?'h':'e'}">${hecho?'✓ Terminado':esc(t.estado==='Por asignar'||t.estado==='Agendado'?'Sin aceptar':t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:''}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}</div>
  ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}
  ${hecho?`<div class="cob">Cobrado: <b>${t.medio==='Ya pagado a Marquis'?'Ya pagado a Marquis':pesos(t.cobrado)+' · '+esc(t.medio)}</b></div>`:''}
