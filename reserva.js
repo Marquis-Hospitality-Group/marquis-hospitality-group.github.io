@@ -227,7 +227,9 @@ function rvClic(e){
   if (que === 'auto') { if (v === k) return; R.k = vistaArg = v; history.replaceState(null, '', '#/book/' + v); document.title = PLAN[v][0] + ' · Marquis Hospitality'; return vjHoja(); }
   if (que === 'tarifa') return vjBuscar();
   if (que === 'cambiar') { R.fase = 'pedir'; vjLimpia(); vjHoja(); return vjPuntos(true); }
-  if (que === 'aceptar') return vjAceptar();
+  if (que === 'aceptar') { if (!vjVerif()) { R.fase = 'datos'; return vjHoja(); } return vjAceptar(); }
+  if (que === 'verificar') return vjVerificar();
+  if (que === 'otro-numero') { try { localStorage.removeItem('marquis_verif'); } catch {} R.fase = 'datos'; return vjHoja(); }
   if (que === 'cancelar') { if (elegido.has(k)) { elegido.delete(k); delete detalle[k]; pintar(); } R.fase = 'pedir'; vjLimpia(); vjHoja(); return vjPuntos(true); }
   if (que === 'estancia') return ir('#/stay');
 }
@@ -288,12 +290,48 @@ function vjPuntos(mover){
   requestAnimationFrame(f);
 }
 const HORAS_CARRO = ['6:00 AM','8:00 AM','10:00 AM','12:00 PM','2:00 PM','4:00 PM','6:00 PM','8:00 PM','10:00 PM','12:00 AM'];
+/* ---- datos y teléfono verificado de quien pide el viaje ---- */
+const vjEsc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const BOT = 'https://ozebooomlicmblrvvaxg.supabase.co/functions/v1/wa-bot?tarea=';
+const vjGuardado = () => { try { return JSON.parse(localStorage.getItem('marquis_verif')); } catch { return null; } };
+const vjVerif = () => { const g = vjGuardado(); return g && g.ok && g.id ? g : null; };
+async function vjVerificar(){
+  const val = id => (document.querySelector(id)?.value || '').trim(), err = t => { const e = document.querySelector('#vd-error'); if (e) e.textContent = t; };
+  const d = {nombre:val('#vd-nombre'), apellido:val('#vd-apellido'), telefono:val('#vd-tel'), correo:val('#vd-correo')};
+  if (!d.nombre || !d.apellido) return err('Write your first and last name.');
+  if (d.telefono.replace(/\D/g, '').length < 7) return err('Write your mobile number with the country code, like +1 305 555 0123.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.correo)) return err('Write a full email, like anna@mail.com.');
+  err(''); const b = document.querySelector('[data-rv="verificar"]'); if (b) { b.disabled = true; b.textContent = 'One moment…'; }
+  const w = window.open('', '_blank'); /* se abre ya, al tocar, para que el navegador no lo bloquee */
+  try {
+    const r = await fetch(BOT + 'verificar', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(d)}).then(x => x.json());
+    if (!r.id) throw 0;
+    localStorage.setItem('marquis_verif', JSON.stringify({...d, id:r.id, ok:false}));
+    R.codigo = r.codigo; R.waLink = `https://wa.me/573001326118?text=${encodeURIComponent('Código de verificación MARQUIS: ' + r.codigo)}`;
+    if (w) w.location = R.waLink; else window.open(R.waLink, '_blank', 'noopener');
+    R.fase = 'verificando'; vjHoja(); vjEspera(r.id, 0);
+  } catch { if (w) w.close(); err('We could not connect. Please try again.'); if (b) { b.disabled = false; b.textContent = 'Verify with WhatsApp'; } }
+}
+function vjEspera(id, n){
+  if (R.fase !== 'verificando' || n > 300) return;
+  setTimeout(async () => {
+    try { const r = await fetch(BOT + 'verificado', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({id})}).then(x => x.json());
+      if (r.ok) { const g = {...vjGuardado(), ok:true, telefono:r.telefono}; localStorage.setItem('marquis_verif', JSON.stringify(g)); if (R.fase === 'verificando') { R.fase = 'oferta'; vjAceptar(); } return; } } catch {}
+    vjEspera(id, n + 1);
+  }, 2000);
+}
+function vjEnviar(k, precio){
+  const g = vjVerif(); if (!g) return;
+  const d = detalle[k], texto = `Hello, Marquis. This is ${g.nombre} ${g.apellido}. Ride request.\n• ${PLAN[k][0]} (${d.linea}): ${usd(precio)}\nEmail: ${g.correo}`;
+  const lugar = x => (LUGARES[x] || [String(x)])[0];
+  try { fetch(BOT + 'web', {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain'}, body:JSON.stringify({texto, nombre:`${g.nombre} ${g.apellido}`, correo:g.correo, verif:g.id, viajes:[{de:lugar(d.de), ha:lugar(d.ha), fecha:d.cuando === 'now' ? '' : (d.a || ''), hora:d.cuando === 'now' ? 'now' : (d.hora || ''), auto:PLAN[k][0]}]})}); } catch {}
+}
 function vjCuando(){ return R.cuando === 'now' ? 'Now' : R.a && R.hora ? `${corto(R.a)} · ${R.hora}` : ''; }
 function vjHoja(){
   const k = R.k, h = document.querySelector('#vj-hoja'); if (!h) return; const r = rutaDe(R.de, R.ha), km = (r.m/1000).toFixed(1), min = Math.max(4, Math.round(r.s/60*1.5)), precio = tarifa(k, r.m), auto = PLAN[k];
   const cab = `<div class="vj-cab">${rvAtras()}<div class="vj-modo" role="group" aria-label="How"><button type="button" data-rv="modo" data-v="viaje" aria-pressed="true">A ride</button><button type="button" data-rv="modo" data-v="dia" aria-pressed="false">By the day</button></div></div>`;
   const chofer = `<div class="vj-chofer"><span class="vj-sello">${sello}</span><div><b>${auto[0]}</b><span>${auto[1]} · Marquis chauffeur</span></div><img src="${foto(k)}" alt=""></div>`;
-  const pie = `<button class="mas" type="button" data-rv="estancia">View my stay (${elegido.size})</button><button class="suelto" type="button" data-rv="cancelar">Cancel this ride</button><p class="vj-chico">Preview of the service. No car is dispatched and nothing is charged.</p>`;
+  const pie = `<button class="mas" type="button" data-rv="estancia">View my stay (${elegido.size})</button><button class="suelto" type="button" data-rv="cancelar">Cancel this ride</button><p class="vj-chico">Your ride is in the Marquis drivers' schedule. Nothing is charged online; your concierge will write to you on WhatsApp.</p>`;
   if (R.fase === 'pedir') {
     const sel = (cual, t) => `<label><small>${t}</small><select data-rv="${cual}" aria-label="${t}">${Object.entries(LUGARES).map(([x,l]) => `<option value="${x}" ${R[cual] === x ? 'selected' : ''}>${l[0]}</option>`).join('')}</select></label>`;
     h.innerHTML = `${cab}<h2 class="vj-t">Where to?</h2>
@@ -304,6 +342,19 @@ function vjHoja(){
       <button class="mas" type="button" data-rv="tarifa" ${vjCuando() ? '' : 'disabled'}>${vjCuando() ? 'See fare' : 'Choose day and time'}</button>
       <p class="vj-chico">${km} km · about ${min} min. Sample fares, confirmed by your concierge.</p>`;
     const c = h.querySelector('#vj-cal'); if (c) calendario(c, {get a(){ return R.a; }, set a(v){ R.a = v; }, b:null, rango:false, doble:false, cambia:vjHoja});
+  } else if (R.fase === 'datos') {
+    const g = vjGuardado() || {};
+    h.innerHTML = `${cab}<h2 class="vj-t">Your details</h2>
+      <p class="suave" style="margin:-8px 0 16px">Before we book your ride, tell us who is travelling. We verify your phone with one WhatsApp message.</p>
+      <div class="campos vj-datos"><div><label for="vd-nombre">First name</label><input id="vd-nombre" autocomplete="given-name" value="${vjEsc(g.nombre || '')}"></div><div><label for="vd-apellido">Last name</label><input id="vd-apellido" autocomplete="family-name" value="${vjEsc(g.apellido || '')}"></div>
+      <div class="ancho2"><label for="vd-tel">Mobile with WhatsApp, with country code</label><input id="vd-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 305 555 0123" value="${vjEsc(g.telefono || '')}"></div>
+      <div class="ancho2"><label for="vd-correo">Email</label><input id="vd-correo" type="email" autocomplete="email" inputmode="email" value="${vjEsc(g.correo || '')}"></div></div>
+      <p class="error" id="vd-error" role="alert" style="color:#9E3B33;margin-top:12px"></p>
+      <button class="mas" type="button" data-rv="verificar" style="margin-top:18px">Verify with WhatsApp</button>
+      <p class="vj-chico">WhatsApp opens with a short code. Send it as it is, then come back here: your ride is booked as soon as it arrives.</p>`;
+  } else if (R.fase === 'verificando') {
+    h.innerHTML = `<div class="vj-busca" role="status"><span class="vj-sello">${sello}</span><h2 class="vj-t" style="margin:0">Waiting for your WhatsApp</h2><p class="suave">Send the message with the code <b>${vjEsc(R.codigo || '')}</b> to Marquis, then come back to this page.</p>
+      <a class="mas" href="${R.waLink || '#'}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:16px">Open WhatsApp again</a><button class="mas linea" type="button" data-rv="otro-numero">Use another number</button></div>`;
   } else if (R.fase === 'buscando') {
     h.innerHTML = `<div class="vj-busca" role="status"><span class="vj-sello">${sello}</span><h2 class="vj-t" style="margin:0">Finding your Marquis</h2><p class="suave">Looking for the nearest ${auto[0]} to ${LUGARES[R.de][0]}.</p></div>`;
   } else if (R.fase === 'oferta') {
@@ -320,7 +371,7 @@ function vjHoja(){
   } else if (R.fase === 'ruta') {
     h.innerHTML = `<h2 class="vj-t">On the way</h2><p class="vj-eta"><span>To ${LUGARES[R.ha][0]}</span><span id="vj-min"></span></p><div class="vj-avance"><i id="vj-barra"></i></div>${chofer}${pie}`;
   } else {
-    h.innerHTML = `<h2 class="vj-t">You have arrived</h2><p class="suave" style="margin:-8px 0 14px">${LUGARES[R.ha][0]}. ${usd(precio)}, added to your stay.</p>${chofer}<button class="mas" type="button" data-rv="estancia">View my stay (${elegido.size})</button><button class="mas linea" type="button" data-rv="cambiar">Book another ride</button><p class="vj-chico">Preview of the service. No car is dispatched and nothing is charged.</p>`;
+    h.innerHTML = `<h2 class="vj-t">You have arrived</h2><p class="suave" style="margin:-8px 0 14px">${LUGARES[R.ha][0]}. ${usd(precio)}, added to your stay.</p>${chofer}<button class="mas" type="button" data-rv="estancia">View my stay (${elegido.size})</button><button class="mas linea" type="button" data-rv="cambiar">Book another ride</button><p class="vj-chico">Your ride is in the Marquis drivers' schedule. Nothing is charged online; your concierge will write to you on WhatsApp.</p>`;
   }
   h.scrollTop = 0;
 }
@@ -333,7 +384,8 @@ function vjBuscar(){
 }
 function vjAceptar(){
   const k = R.k, r = rutaDe(R.de, R.ha), precio = tarifa(k, r.m);
-  elegido.set(k, 1); detalle[k] = {linea:`Ride · ${LUGARES[R.de][0]} → ${LUGARES[R.ha][0]} · ${vjCuando()}`, total:precio, tipo:'viaje', de:R.de, ha:R.ha, cuando:R.cuando, a:R.a, hora:R.hora}; pintar();
+  elegido.set(k, 1); detalle[k] = {linea:`Ride · ${LUGARES[R.de][0]} → ${LUGARES[R.ha][0]} · ${vjCuando()}`, total:precio, tipo:'viaje', de:R.de, ha:R.ha, cuando:R.cuando, a:R.a, hora:R.hora, enviado:true}; pintar();
+  vjEnviar(k, precio);
   vuela(foto(k), document.querySelector('#vj-hoja')).then(late);
   R.fase = 'camino'; vjHoja(); if (!vjMapa) return;
   /* los que rondaban se van; el tuyo llega por una calle cercana */

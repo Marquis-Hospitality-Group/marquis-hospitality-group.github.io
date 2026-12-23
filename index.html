@@ -1175,7 +1175,7 @@ function mensaje(){
 const enviar = () => window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`, '_blank', 'noopener');
 /* traslados del pedido, ordenados para la agenda de conductores */
 const lugarWeb = k => (LUGARES[k] || [String(k).split(':')[1] || String(k)])[0];
-const viajesWeb = () => [...elegido].filter(([k]) => detalle[k]?.tipo === 'viaje').map(([k]) => { const d = detalle[k]; return {de:lugarWeb(d.de), ha:lugarWeb(d.ha), fecha:d.cuando === 'now' ? '' : (d.a || ''), hora:d.cuando === 'now' ? 'now' : (d.hora || ''), auto:PLAN[k][0]}; });
+const viajesWeb = () => [...elegido].filter(([k]) => detalle[k]?.tipo === 'viaje' && !detalle[k].enviado).map(([k]) => { const d = detalle[k]; return {de:lugarWeb(d.de), ha:lugarWeb(d.ha), fecha:d.cuando === 'now' ? '' : (d.a || ''), hora:d.cuando === 'now' ? 'now' : (d.hora || ''), auto:PLAN[k][0]}; });
 /* avisa al equipo de Marquis (alerta en el celular) apenas llega un pedido, aunque el cliente no envíe el WhatsApp */
 const avisarEquipo = () => { try { fetch('https://ozebooomlicmblrvvaxg.supabase.co/functions/v1/wa-bot?tarea=web', {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain'}, body: JSON.stringify({texto: mensaje(), nombre: v('#f-nombre'), correo: v('#f-correo'), viajes: viajesWeb()})}); } catch (e) {} };
 { const h = new Date(); h.setMinutes(h.getMinutes() - h.getTimezoneOffset()); $('#f-fecha').min = h.toISOString().slice(0,10); }
