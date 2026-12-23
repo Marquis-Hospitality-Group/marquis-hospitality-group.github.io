@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14204A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mis viajes · Marquis</title>
+<link rel="icon" href="../marca/icono.png">
+<link rel="apple-touch-icon" href="../marca/icono.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#14204A;--hueso:#F3F0E9;--oro:#B89B5E;--rojo:#9E3B33;--verde:#3F6B4E;--gris:#6B7084}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--hueso);color:var(--azul);min-height:100vh;padding-bottom:40px}
+button,input{font:inherit;color:inherit}
+header{background:var(--azul);color:var(--hueso);padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:3}
+.top{display:flex;align-items:center;gap:12px;max-width:640px;margin:auto}
+.top img{width:36px;height:36px;border-radius:8px}
+h1{font:400 17px/1.15 Cinzel,serif;letter-spacing:.1em;flex:1}
+h1 small{display:block;font:13px -apple-system,sans-serif;letter-spacing:0;opacity:.75;margin-top:3px}
+.vivo{font-size:12px;opacity:.8;white-space:nowrap}
+main{max-width:640px;margin:auto;padding:8px 16px}
+h2{font:400 15px Cinzel,serif;letter-spacing:.1em;margin:22px 0 10px;text-transform:capitalize}
+.v{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #14204A14;border-left:5px solid var(--azul)}
+.v.Aceptado{border-left-color:#5B7FB8}.v.En.camino,.v[data-e="En camino"]{border-left-color:var(--oro)}.v[data-e="En curso"]{border-left-color:var(--oro)}.v[data-e="Hecho"]{border-left-color:var(--verde);opacity:.75}
+.hora{font-size:22px;font-weight:700}
+.hora small{font-size:14px;font-weight:400;opacity:.7}
+.serv{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--oro);font-weight:700;margin-top:6px}
+.cli{font-size:17px;font-weight:600;margin-top:2px}
+.ruta{margin-top:6px}
+.ruta b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;background:#14204A0F;border-radius:20px;padding:4px 10px}
+.chip.e{background:var(--azul);color:var(--hueso);font-weight:600}
+.chip.h{background:#3F6B4E22;color:var(--verde);font-weight:600}
+.nota{font-size:14px;color:var(--gris);margin-top:8px}
+.acc{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:12px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;background:var(--azul);color:var(--hueso)}
+.btn.verde{background:var(--verde)}.btn.oro{background:var(--oro)}
+.btn.s{flex:0 0 auto;background:#fff;color:var(--azul);border:1px solid #14204A33;font-weight:500;font-size:14px;padding:15px 14px}
+.lla{display:inline-block;margin-top:8px;color:var(--azul);font-weight:600;font-size:14px}
+.vacio{background:#fff;border-radius:16px;padding:28px;text-align:center;color:var(--gris)}
+.cob{background:#3F6B4E12;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+dialog{margin:auto;border:0;border-radius:20px;padding:22px;width:min(440px,94vw);color:var(--azul)}
+dialog::backdrop{background:#0B1230bb}
+dialog h3{font:400 18px Cinzel,serif;letter-spacing:.08em;margin-bottom:6px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;opacity:.8}
+.monto{width:100%;font-size:28px;font-weight:700;border:1px solid #14204A33;border-radius:12px;padding:12px 14px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op{border:1px solid #14204A33;background:#fff;border-radius:12px;padding:14px 8px;font-weight:600;cursor:pointer;font-size:15px}
+.op.si{background:var(--azul);color:var(--hueso);border-color:var(--azul)}
+input.t{width:100%;border:1px solid #14204A33;border-radius:12px;padding:12px}
+.err{color:var(--rojo);font-size:14px;margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+const URL_='https://ozebooomlicmblrvvaxg.supabase.co/rest/v1/rpc/', KEY='sb_publishable_XMV_1ZHPon6B-FBxFeJouQ_0P79JnZj', TZ='America/Bogota';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let tok=new URLSearchParams(location.search).get('t')||localStorage.getItem('mq-conductor')||'', D=null, hora='';
+if(new URLSearchParams(location.search).get('t')){ localStorage.setItem('mq-conductor',tok); history.replaceState(0,'',location.pathname) }
+const diaDe=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:TZ}), hoy=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+const hm=t=>new Date(t).toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s?a\.\s?m\./,' am').replace(/\s?p\.\s?m\./,' pm');
+const pesos=n=>'$'+Number(n||0).toLocaleString('es-CO');
+async function rpc(f,b){ const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify(b)}); if(!r.ok) throw 0; return r.json() }
+async function cargar(){ if(!tok) return pintar(); try{ D=await rpc('conductor_leer',{p_token:tok}); hora=new Date().toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}) }catch{} if(!$('#dlg').open) pintar() }
+const SIG={Agendado:['aceptar','✓ Aceptar viaje',''],'Por asignar':['aceptar','✓ Aceptar viaje',''],Aceptado:['camino','🚘 Voy en camino','oro'],'En camino':['curso','👤 Recogí al cliente','oro'],'En curso':['terminar','🏁 Terminar viaje','verde']};
+function pintar(){
+ if(!tok||D?.error) return $('#app').innerHTML=`<main><div class="vacio" style="margin-top:20vh">Este link no es válido.<br>Pídele a Marquis tu link de conductor.</div></main>`;
+ if(!D) return $('#app').innerHTML='<main><div class="vacio" style="margin-top:20vh">Cargando…</div></main>';
+ const l=D.traslados, h=hoy(), dias=[...new Set(l.map(t=>diaDe(t.inicio)))].filter(d=>d>=h||l.some(t=>diaDe(t.inicio)===d&&t.estado!=='Hecho'));
+ $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Mis viajes<small>${esc(D.nombre)}</small></h1><span class="vivo">● ${hora}</span></div></header><main>${miDia()}
+ ${dias.length?dias.map(d=>`<h2>${d===h?'Hoy':new Date(d+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}</h2>${l.filter(t=>diaDe(t.inicio)===d).map(card).join('')}`).join(''):'<div class="vacio" style="margin-top:30px">No tienes viajes agendados.</div>'}
+ </main>`;
+ document.querySelectorAll('[data-paso]').forEach(b=>b.onclick=()=>paso(b.dataset.id,b.dataset.paso));
+ document.querySelectorAll('#midia input.din').forEach(e=>e.oninput=()=>{ const n=e.value.replace(/\D/g,''); e.value=n?'$'+Number(n).toLocaleString('es-CO'):'' });
+ $('#gDia').onclick=async()=>{ const b=$('#gDia'), n=v=>Number(String(v).replace(/\D/g,''))||0; b.disabled=true;
+  try{ const r=await rpc('conductor_dia',{p_token:tok,p_fecha:hoy(),p_uber:n($('#uber').value),p_gasolina:n($('#gas').value),p_nota:''}); b.textContent=r.error?'No se pudo':'✓ Guardado'; if(!r.error) setTimeout(cargar,800) }catch{ b.textContent='Sin conexión' } b.disabled=false };
+}
+// mi día: Uber, gasolina y lo que me toca (porcentaje del neto)
+function miDia(){
+ const h=hoy(), d=(D.dias||[]).find(x=>x.fecha===h)||{}, pct=Number(D.porcentaje||20);
+ const viajes=D.traslados.filter(t=>diaDe(t.inicio)===h&&t.estado==='Hecho').reduce((s,t)=>s+Number(t.cobrado||0),0);
+ const neto=viajes+Number(d.uber||0)-Number(d.gasolina||0);
+ return `<div class="v" id="midia" style="border-left-color:var(--oro);margin-top:16px"><div class="cli">Mi día de hoy</div>
+ <div class="ops" style="margin-top:10px"><div><label style="margin-top:0">🚗 Uber de hoy</label><input class="monto din" id="uber" style="font-size:20px" inputmode="numeric" value="${d.uber?pesos(d.uber):''}" placeholder="$0"></div>
+ <div><label style="margin-top:0">⛽ Gasolina de hoy</label><input class="monto din" id="gas" style="font-size:20px" inputmode="numeric" value="${d.gasolina?pesos(d.gasolina):''}" placeholder="$0"></div></div>
+ <button class="btn oro" id="gDia" style="width:100%;margin-top:12px">Guardar Uber y gasolina</button>
+ <div class="cob" style="background:#B89B5E18">Viajes Marquis ${pesos(viajes)} + Uber ${pesos(d.uber)} − gasolina ${pesos(d.gasolina)} = <b>${pesos(neto)}</b><br>Tu ganancia de hoy (${pct}%): <b style="font-size:18px">${pesos(Math.round(neto*pct/100))}</b></div></div>` }
+function card(t){
+ const s=SIG[t.estado], hecho=t.estado==='Hecho';
+ return `<div class="v" data-e="${esc(t.estado)}"><div class="hora">${hm(t.inicio)} <small>a ${hm(t.fin)}</small></div>
+ ${t.servicio?`<div class="serv">${esc(t.servicio)}</div>`:''}<div class="cli">${esc(t.cliente||'Cliente')}</div>
+ ${t.telefono?`<a class="lla" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">💬 WhatsApp ${esc(t.telefono)}</a>`:''}
+ <div class="ruta"><b>Recoger</b>${esc(t.recogida||'Por confirmar')}</div><div class="ruta"><b>Llevar a</b>${esc(t.destino||'Por confirmar')}</div>
+ <div class="meta"><span class="chip ${hecho?'h':'e'}">${hecho?'✓ Terminado':esc(t.estado==='Por asignar'||t.estado==='Agendado'?'Sin aceptar':t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:''}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}</div>
+ ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}
+ ${hecho?`<div class="cob">Cobrado: <b>${t.medio==='Ya pagado a Marquis'?'Ya pagado a Marquis':pesos(t.cobrado)+' · '+esc(t.medio)}</b></div>`:''}
+ ${s?`<div class="acc">${t.estado!=='Agendado'&&t.estado!=='Por asignar'?`<button class="btn s" data-paso="deshacer" data-id="${t.id}">↶</button>`:''}<button class="btn ${s[2]}" data-paso="${s[0]}" data-id="${t.id}">${s[1]}</button></div>`:''}</div>` }
+async function paso(id,p){
+ if(p==='terminar') return terminar(id);
+ try{ const r=await rpc('conductor_marcar',{p_token:tok,p_id:id,p_paso:p}); if(r.error) alert('No se pudo. Intenta de nuevo.'); }catch{ alert('Sin conexión. Intenta de nuevo.') }
+ cargar() }
+function terminar(id){
+ const t=D.traslados.find(x=>x.id===id); let medio='';
+ const dlg=$('#dlg');
+ dlg.innerHTML=`<h3>Terminar viaje</h3><p style="color:var(--gris);font-size:14px">${esc(t.cliente||'')}</p>
+ <label>¿Cómo pagó el cliente?</label><div class="ops">${['Datáfono','Efectivo','Transferencia','Ya pagado a Marquis'].map(m=>`<button type="button" class="op" data-m="${m}">${m==='Datáfono'?'💳 ':m==='Efectivo'?'💵 ':m==='Transferencia'?'📲 ':'✓ '}${m}</button>`).join('')}</div>
+ <div id="mon"><label>¿Cuánto cobraste? (pesos)</label><input class="monto" id="valor" inputmode="numeric" placeholder="$0"></div>
+ <label>Nota (opcional)</label><input class="t" id="nota" placeholder="Ej.: propina aparte, peaje…">
+ <div class="err" id="er"></div>
+ <div class="acc"><button class="btn s" id="cerrar">Cancelar</button><button class="btn verde" id="ok">Terminar viaje</button></div>`;
+ dlg.querySelectorAll('.op').forEach(b=>b.onclick=()=>{ medio=b.dataset.m; dlg.querySelectorAll('.op').forEach(x=>x.classList.toggle('si',x===b)); $('#mon').hidden=medio==='Ya pagado a Marquis' });
+ $('#valor').oninput=e=>{ const n=e.target.value.replace(/\D/g,''); e.target.value=n?'$'+Number(n).toLocaleString('es-CO'):'' };
+ $('#cerrar').onclick=()=>{ dlg.close(); pintar() };
+ $('#ok').onclick=async()=>{ const v=Number($('#valor').value.replace(/\D/g,''))||null;
+  if(!medio) return $('#er').textContent='Escoge cómo pagó el cliente.';
+  if(medio!=='Ya pagado a Marquis'&&!v) return $('#er').textContent='Escribe cuánto cobraste.';
+  $('#ok').disabled=true;
+  try{ const r=await rpc('conductor_marcar',{p_token:tok,p_id:id,p_paso:'terminar',p_cobrado:v,p_medio:medio,p_nota:$('#nota').value}); if(r.error){ $('#er').textContent='No se pudo guardar. Intenta de nuevo.'; $('#ok').disabled=false; return } dlg.close(); cargar() }
+  catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.'; $('#ok').disabled=false } };
+ dlg.showModal() }
+pintar(); cargar(); setInterval(()=>{ if(!document.hidden) cargar() },15000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cargar() });
+</script>
+</body>
+</html>

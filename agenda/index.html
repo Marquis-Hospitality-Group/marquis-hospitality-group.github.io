@@ -85,6 +85,22 @@ label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin:1
 .serv{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--oro);font-weight:700}
 .editar{grid-column:2;justify-self:start;margin-top:6px;background:none;border:1px solid #14204A33;border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer}
 .g{color:var(--gris)}
+.tabs{margin-top:12px;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tab{background:transparent;border:1px solid #F3F0E955;color:var(--hueso);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer}
+.tab.si{background:var(--hueso);color:var(--azul);border-color:var(--hueso);font-weight:600}
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.resumen div{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px #14204A12}
+.resumen span{display:block;font-size:12px;opacity:.7}.resumen b{font-size:20px}
+.resumen div:first-child{background:var(--azul);color:var(--hueso)}
+.cierre-top{display:flex;align-items:center;gap:10px;margin:16px 0}
+.tabla{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 1px 2px #14204A12}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #14204A12}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;font-weight:600;opacity:.7}
+tfoot td{font-weight:700;background:#14204A08}
+td.mal{color:var(--rojo);font-weight:700}td.bien{color:var(--verde);font-weight:600}
+a.op{color:inherit}
 @media (max-width:520px){.card{grid-template-columns:70px 1fr}.hora{font-size:15px}}
 </style>
 </head>
@@ -94,7 +110,9 @@ label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin:1
 <script>
 const URL_='https://ozebooomlicmblrvvaxg.supabase.co/rest/v1/rpc/', KEY='sb_publishable_XMV_1ZHPon6B-FBxFeJouQ_0P79JnZj', TZ='America/Bogota';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const ESTADOS=['Por asignar','Agendado','En curso','Hecho','Cancelado'];
+const ESTADOS=['Por asignar','Agendado','Aceptado','En camino','En curso','Hecho','Cancelado'], MEDIOS=['Datáfono','Efectivo','Transferencia','Ya pagado a Marquis'];
+const pesos=n=>'$'+Math.round(Number(n||0)).toLocaleString('es-CO'), num=v=>Number(String(v??'').replace(/\D/g,''))||0;
+let vista='agenda', semana=0, modoCierre='dia', fDia=new Date().toLocaleDateString('en-CA',{timeZone:'America/Bogota'});
 let clave=new URLSearchParams(location.search).get('k')||localStorage.getItem('mq-agenda')||'', D={traslados:[],vehiculos:[],quien:''}, dia=hoy(), ok=0, hora='';
 if(new URLSearchParams(location.search).get('k')){ localStorage.setItem('mq-agenda',clave); history.replaceState(0,'',location.pathname) }
 function hoy(){ return new Date().toLocaleDateString('en-CA',{timeZone:TZ}) }
@@ -114,11 +132,13 @@ function marcaVivo(){ const v=$('.vivo'); if(v){ v.className='vivo'+(ok?'':' mal
 
 function pintar(){
  if(!clave) return entrar();
- const eq=D.quien==='equipo', del=D.traslados.filter(t=>diaDe(t.inicio)===dia), activos=del.filter(t=>t.estado!=='Cancelado');
+ const eq=D.quien==='equipo'; if(!eq) vista='agenda';
+ if(vista!=='agenda') return vistaEquipo();
+ const del=D.traslados.filter(t=>diaDe(t.inicio)===dia), activos=del.filter(t=>t.estado!=='Cancelado');
  const sin=activos.filter(t=>!t.vehiculo||!t.conductor||t.estado==='Por asignar'), conV=activos.filter(t=>!sin.includes(t));
  const porV={}; conV.forEach(t=>(porV[t.vehiculo]??=[]).push(t));
  const fecha=new Date(dia+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
- $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Agenda de traslados<small>${eq?'Equipo Marquis':'Conductores'}</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'En vivo · '+hora:'Sin conexión'}</span></div>${eq?'':'<div class="top" style="margin-top:10px"><button class="btn s" id="soyeq" style="margin:0">🔑 Entrar como equipo para editar</button></div>'}</header>
+ $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Agenda de traslados<small>${eq?'Equipo Marquis':'Conductores'}</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'En vivo · '+hora:'Sin conexión'}</span></div>${eq?`<div class="top tabs">${[['agenda','Agenda'],['conductores','Conductores'],['uber','Uber y gasolina'],['cierre','Cierre']].map(([k,n])=>`<button class="tab ${vista===k?'si':''}" data-v="${k}">${n}</button>`).join('')}</div>`:'<div class="top" style="margin-top:10px"><button class="btn s" id="soyeq" style="margin:0">🔑 Entrar como equipo para editar</button></div>'}</header>
  <nav class="dias">${[...Array(15)].map((_,i)=>{ const f=mas(hoy(),i), n=D.traslados.filter(t=>diaDe(t.inicio)===f&&t.estado!=='Cancelado').length, d=new Date(f+'T12:00:00');
   return `<button class="dia ${f===dia?'si':''}" data-dia="${f}"><span>${i===0?'Hoy':i===1?'Mañana':d.toLocaleDateString('es-CO',{weekday:'short'}).replace('.','')}</span><b>${d.getDate()}</b><em>${n?n+(n>1?' viajes':' viaje'):''}</em></button>` }).join('')}</nav>
  <main class="${eq?'eq':''}"><h2 style="margin-top:12px;text-transform:capitalize">${esc(fecha)} <span class="n">${activos.length} ${activos.length===1?'traslado':'traslados'}</span></h2>
@@ -129,17 +149,80 @@ function pintar(){
  <p style="text-align:center;margin-top:26px"><button class="salir" style="color:var(--gris)" id="salir">Salir</button></p></main>
  ${eq?'<button class="mas" id="nuevo">+ Agendar traslado</button>':''}`;
  document.querySelectorAll('.dia').forEach(b=>b.onclick=()=>{ dia=b.dataset.dia; pintar() });
+ tabs();
  if(eq){ $('#nuevo').onclick=()=>editar(); document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{ if(!e.target.closest('a')) editar(D.traslados.find(t=>t.id===c.dataset.id)) }) }
  $('#salir').onclick=()=>{ localStorage.removeItem('mq-agenda'); clave=''; pintar() };
  if(!eq) $('#soyeq').onclick=()=>{ localStorage.removeItem('mq-agenda'); clave=''; pintar() };
 }
+const cuadra=t=>t.medio==='Ya pagado a Marquis'||!t.precio||num(t.cobrado)===num(t.precio);
+function tabs(){ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ vista=b.dataset.v; pintar() }) }
+function cab(eq){ return `<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Agenda de traslados<small>Equipo Marquis</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'En vivo · '+hora:'Sin conexión'}</span></div><div class="top tabs">${[['agenda','Agenda'],['conductores','Conductores'],['uber','Uber y gasolina'],['cierre','Cierre']].map(([k,n])=>`<button class="tab ${vista===k?'si':''}" data-v="${k}">${n}</button>`).join('')}</div></header>` }
+const linkDe=c=>location.origin+location.pathname.replace(/agenda\/?$/,'conductor/').replace(/agenda\/index\.html$/,'conductor/')+'?t='+c.token;
+async function vistaEquipo(){
+ if(vista==='conductores'){
+  const cs=D.conductores||[];
+  $('#app').innerHTML=cab()+`<main><h2>Conductores <span class="n">${cs.length}</span></h2>
+  <p class="g" style="margin-bottom:14px;font-size:14px">Cada conductor tiene su link: ahí acepta el viaje, marca "en camino", "recogí al cliente" y al terminar escribe cuánto cobró y cómo. Mándaselo por WhatsApp.</p>
+  ${cs.map(c=>`<div class="card" style="grid-template-columns:1fr;cursor:default"><div class="qui"><b>👤 ${esc(c.nombre)}</b></div>
+   <div class="meta" style="grid-column:1"><button class="op" data-copiar="${esc(linkDe(c))}">📋 Copiar link</button><a class="op" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent('Hola '+c.nombre+', este es tu link de viajes de Marquis: '+linkDe(c))}" target="_blank">💬 Enviar por WhatsApp</a><button class="op" data-nuevo="${esc(c.nombre)}">🔄 Cambiar link</button><button class="op" data-quitar="${esc(c.nombre)}">Quitar</button></div></div>`).join('')||'<div class="vacio">Aún no hay conductores.</div>'}
+  <div class="fila" style="margin-top:14px"><input id="nuevoC" placeholder="Nombre del conductor nuevo"><button class="btn" id="agregarC" style="margin:0;width:auto">Agregar</button></div><div class="err" id="er"></div></main>`;
+  tabs();
+  document.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copiar); b.textContent='✓ Copiado' }catch{ prompt('Copia el link:',b.dataset.copiar) } });
+  const acc=async(n,a)=>{ try{ await rpc('agenda_conductor',{p_nombre:n,p_accion:a}); await cargar() }catch{ $('#er').textContent='Sin conexión.' } };
+  document.querySelectorAll('[data-nuevo]').forEach(b=>b.onclick=()=>{ if(confirm('¿Cambiar el link de '+b.dataset.nuevo+'? El link viejo deja de funcionar.')) acc(b.dataset.nuevo,'nuevo_link') });
+  document.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{ if(confirm('¿Quitar a '+b.dataset.quitar+'? Su link deja de funcionar.')) acc(b.dataset.quitar,'quitar') });
+  $('#agregarC').onclick=()=>{ const n=$('#nuevoC').value.trim(); if(n) acc(n,'crear') };
+  return }
+ // ---- Uber y gasolina / cierre (día o semana) ----
+ const h=hoy();
+ if(vista==='uber'){
+  $('#app').innerHTML=cab()+`<main><div class="cierre-top"><button class="op" id="ant">‹</button><h2 style="margin:0;flex:1;text-align:center;text-transform:capitalize">${new Date(fDia+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}</h2><button class="op" id="sig">›</button></div><div id="cierre"><div class="vacio">Cargando…</div></div></main>`;
+  tabs(); $('#ant').onclick=()=>{ fDia=mas(fDia,-1); pintar() }; $('#sig').onclick=()=>{ fDia=mas(fDia,1); pintar() };
+  let r; try{ r=await rpc('agenda_cierre',{p_desde:fDia,p_hasta:fDia}) }catch{ $('#cierre').innerHTML='<div class="vacio">Sin conexión.</div>'; return }
+  const noms=[...new Set([...(D.conductores||[]).map(c=>c.nombre),...r.dias.map(d=>d.conductor)])].sort();
+  $('#cierre').innerHTML=`<p class="g" style="font-size:14px;margin-bottom:12px">Lo que cada conductor hizo en Uber y lo que gastó en gasolina este día. Ellos lo pueden llenar desde su link; aquí lo corriges.</p>
+  ${noms.map(n=>{ const d=r.dias.find(x=>x.conductor===n)||{}; return `<div class="card" style="grid-template-columns:1fr;cursor:default" data-n="${esc(n)}"><div class="qui"><b>👤 ${esc(n)}</b>${d.actualizado?` <span class="g" style="font-size:12px">· guardado</span>`:''}</div>
+   <div class="g2" style="grid-column:1"><div><label>🚗 Uber del día</label><input class="u" inputmode="numeric" value="${d.uber?pesos(d.uber):''}" placeholder="$0"></div><div><label>⛽ Gasolina del día</label><input class="gs" inputmode="numeric" value="${d.gasolina?pesos(d.gasolina):''}" placeholder="$0"></div></div>
+   <input class="nt" style="grid-column:1;margin-top:8px" value="${esc(d.nota)}" placeholder="Nota (opcional)"><button class="btn" style="grid-column:1" data-g="${esc(n)}">Guardar</button></div>` }).join('')||'<div class="vacio">Primero agrega conductores.</div>'}`;
+  document.querySelectorAll('#cierre input.u,#cierre input.gs').forEach(e=>e.oninput=()=>{ const n=e.value.replace(/\D/g,''); e.value=n?'$'+Number(n).toLocaleString('es-CO'):'' });
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{ const c=b.closest('.card'); b.disabled=true;
+   try{ const x=await rpc('agenda_dia',{p_fecha:fDia,p_conductor:b.dataset.g,p_uber:num(c.querySelector('.u').value),p_gasolina:num(c.querySelector('.gs').value),p_nota:c.querySelector('.nt').value}); b.textContent=x.error?'No se pudo':'✓ Guardado' }catch{ b.textContent='Sin conexión' } b.disabled=false });
+  return }
+ // cierre: día o semana (lunes a domingo)
+ const dw=(new Date(h+'T12:00:00').getDay()+6)%7, lun=mas(h,-dw+semana*7), dom=mas(lun,6), esDia=modoCierre==='dia', ini=esDia?fDia:lun, fin=esDia?fDia:dom;
+ const titulo=esDia?new Date(fDia+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}):`Semana ${new Date(lun+'T12:00:00').toLocaleDateString('es-CO',{day:'numeric',month:'short'})} – ${new Date(dom+'T12:00:00').toLocaleDateString('es-CO',{day:'numeric',month:'short'})}`;
+ $('#app').innerHTML=cab()+`<main><div class="ops" style="justify-content:center;margin-top:14px">${[['dia','Cierre del día'],['semana','Cierre de la semana']].map(([k,n])=>`<button class="op ${modoCierre===k?'si':''}" data-m="${k}">${n}</button>`).join('')}</div>
+ <div class="cierre-top"><button class="op" id="ant">‹</button><h2 style="margin:0;flex:1;text-align:center;text-transform:capitalize">${titulo}</h2><button class="op" id="sig">›</button></div><div id="cierre"><div class="vacio">Cargando…</div></div></main>`;
+ tabs(); document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ modoCierre=b.dataset.m; pintar() });
+ $('#ant').onclick=()=>{ esDia?fDia=mas(fDia,-1):semana--; pintar() }; $('#sig').onclick=()=>{ esDia?fDia=mas(fDia,1):semana++; pintar() };
+ let r; try{ r=await rpc('agenda_cierre',{p_desde:ini,p_hasta:fin}) }catch{ $('#cierre').innerHTML='<div class="vacio">Sin conexión.</div>'; return }
+ const pct=Number(r.porcentaje||20), l=r.traslados||[], hechos=l.filter(t=>t.estado==='Hecho'), pend=l.filter(t=>t.estado!=='Hecho'&&new Date(t.fin)<new Date());
+ const valor=t=>t.medio==='Ya pagado a Marquis'?num(t.precio):num(t.cobrado);
+ const noms=[...new Set([...hechos.map(t=>t.conductor||'Sin conductor'),...r.dias.map(d=>d.conductor)])].sort();
+ const calc=n=>{ const a=hechos.filter(t=>(t.conductor||'Sin conductor')===n), ds=r.dias.filter(d=>d.conductor===n), su=(x,f)=>x.reduce((s,y)=>s+f(y),0), med=m=>su(a.filter(t=>t.medio===m),t=>num(t.cobrado));
+  const mq=su(a,valor), ub=su(ds,d=>num(d.uber)), gas=su(ds,d=>num(d.gasolina)), neto=mq+ub-gas, cond=Math.round(neto*pct/100);
+  return {n,viajes:a.length,mq,dat:med('Datáfono'),efe:med('Efectivo'),tra:med('Transferencia'),ya:su(a.filter(t=>t.medio==='Ya pagado a Marquis'),t=>num(t.precio)),ub,gas,neto,cond,marquis:neto-cond,desc:a.filter(t=>!cuadra(t)).length} };
+ const filas=noms.map(calc), T=filas.reduce((s,f)=>{ for(const k in f) if(typeof f[k]==='number') s[k]=(s[k]||0)+f[k]; return s },{n:'Total'});
+ const tr=f=>`<tr><td><b>${esc(f.n)}</b></td><td>${f.viajes}</td><td>${pesos(f.mq)}</td><td>${pesos(f.ub)}</td><td class="mal">−${pesos(f.gas)}</td><td><b>${pesos(f.neto)}</b></td><td class="bien"><b>${pesos(f.cond)}</b></td><td><b>${pesos(f.marquis)}</b></td></tr>`;
+ const tr2=f=>`<tr><td><b>${esc(f.n)}</b></td><td>${pesos(f.dat)}</td><td>${pesos(f.efe)}</td><td>${pesos(f.tra)}</td><td>${pesos(f.ya)}</td><td class="${f.desc?'mal':'bien'}">${f.desc?f.desc+' no cuadra'+(f.desc>1?'n':''):'✓'}</td></tr>`;
+ $('#cierre').innerHTML=`<div class="resumen"><div><span>Hicimos (neto)</span><b>${pesos(T.neto||0)}</b></div><div><span>Conductores (${pct}%)</span><b>${pesos(T.cond||0)}</b></div><div><span>Queda para Marquis</span><b>${pesos(T.marquis||0)}</b></div></div>
+ <h2>Ganancias</h2><div class="tabla"><table><thead><tr><th>Conductor</th><th>Viajes</th><th>Viajes Marquis</th><th>🚗 Uber</th><th>⛽ Gasolina</th><th>Neto</th><th>Conductor ${pct}%</th><th>Marquis</th></tr></thead>
+ <tbody>${filas.map(tr).join('')||'<tr><td colspan="8" class="g">Sin movimientos.</td></tr>'}</tbody>${filas.length>1?`<tfoot>${tr(T)}</tfoot>`:''}</table></div>
+ <h2>Cómo se cobraron los viajes Marquis</h2><div class="tabla"><table><thead><tr><th>Conductor</th><th>💳 Datáfono</th><th>💵 Efectivo</th><th>📲 Transferencia</th><th>✓ Ya pagado</th><th>Cuadre con precio</th></tr></thead>
+ <tbody>${filas.map(tr2).join('')||'<tr><td colspan="6" class="g">Sin viajes terminados.</td></tr>'}</tbody>${filas.length>1?`<tfoot>${tr2({...T,desc:T.desc})}</tfoot>`:''}</table></div>
+ ${pend.length?`<h2 class="alerta">Ya pasaron y no los han terminado <span class="n">${pend.length}</span></h2>${pend.map(card).join('')}`:''}
+ ${hechos.filter(t=>!cuadra(t)).length?`<h2 class="alerta">Lo cobrado no coincide con el precio</h2>${hechos.filter(t=>!cuadra(t)).map(card).join('')}`:''}
+ <h2>Viajes terminados <span class="n">${hechos.length}</span></h2>${hechos.map(card).join('')||'<div class="vacio">Ninguno.</div>'}
+ <p class="g" style="font-size:13px;margin-top:14px">Neto = viajes Marquis + Uber − gasolina. El conductor gana el ${pct}% del neto. Uber y gasolina se llenan en la pestaña "Uber y gasolina" o desde el link de cada conductor.</p>`;
+ document.querySelectorAll('#cierre .card').forEach(c=>c.onclick=()=>editar(l.find(t=>t.id===c.dataset.id)));
+}
 function card(t){
- const cl={'Por asignar':'porasignar','En curso':'curso','Hecho':'hecho','Cancelado':'cancelado'}[t.estado]||'';
- const ch={'Por asignar':'e','En curso':'c','Hecho':'h'}[t.estado]||'';
+ const cl={'Por asignar':'porasignar','Aceptado':'curso','En camino':'curso','En curso':'curso','Hecho':'hecho','Cancelado':'cancelado'}[t.estado]||'';
+ const ch={'Por asignar':'e','Aceptado':'c','En camino':'c','En curso':'c','Hecho':'h'}[t.estado]||'';
  return `<div class="card ${!t.vehiculo||!t.conductor?'porasignar':cl}" data-id="${t.id}"><div class="hora">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div>
  <div class="qui">${t.servicio?`<div class="serv">${esc(t.servicio)}</div>`:''}<b>${esc(t.cliente||'Cliente')}</b>${t.telefono?` · <a class="tel" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">${esc(t.telefono)}</a>`:''}</div>
  <div class="ruta">${esc(t.recogida||'Recogida por confirmar')} → ${esc(t.destino||'Destino por confirmar')}</div>
- <div class="meta"><span class="chip ${ch}">${esc(t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:'<span class="chip e">Sin vehículo</span>'}${t.conductor?`<span class="chip">👤 ${esc(t.conductor)}</span>`:'<span class="chip e">Sin conductor</span>'}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}</div>
+ <div class="meta"><span class="chip ${ch}">${esc(t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:'<span class="chip e">Sin vehículo</span>'}${t.conductor?`<span class="chip">👤 ${esc(t.conductor)}</span>`:'<span class="chip e">Sin conductor</span>'}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}${D.quien==='equipo'&&t.precio?`<span class="chip">Precio ${pesos(t.precio)}</span>`:''}${D.quien==='equipo'&&t.medio?`<span class="chip ${cuadra(t)?'h':'e'}">Cobró ${t.medio==='Ya pagado a Marquis'?'· ya pagado':pesos(t.cobrado)+' · '+esc(t.medio)}</span>`:''}</div>
  ${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}${D.quien==='equipo'?'<button class="editar">✎ Editar</button>':''}</div>` }
 
 function entrar(modo){
@@ -161,9 +244,9 @@ const SERV=[['Aeropuerto',1],['Traslado en la ciudad',1],['Conductor por horas',
 const hLabel=h=>{ const x=h%24, s=x<12?'am':'pm', y=x%12||12; return y+':00 '+s };
 function editar(t){
  const nuevo=!t; t=t||{inicio:new Date(Date.parse(dia+'T09:00:00-05:00')).toISOString(),fin:new Date(Date.parse(dia+'T10:00:00-05:00')).toISOString(),estado:'Agendado',servicio:'Traslado en la ciudad'};
- let conductores=[...new Set(D.traslados.map(x=>x.conductor).filter(Boolean))], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
+ let conductores=[...new Set([...(D.conductores||[]).map(c=>c.nombre),...D.traslados.map(x=>x.conductor).filter(Boolean)])], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
  const h0=+hm24(t.inicio).slice(0,2), m0=+hm24(t.inicio).slice(3), dur0=Math.max(1,Math.round((new Date(t.fin)-new Date(t.inicio))/36e5));
- const F={fecha:diaDe(t.inicio),hora:h0,min:m0,dur:dur0,vehiculo:t.vehiculo||'',conductor:t.conductor||'',servicio:t.servicio||'Traslado en la ciudad',estado:t.estado||'Agendado'};
+ const F={fecha:diaDe(t.inicio),hora:h0,min:m0,dur:dur0,vehiculo:t.vehiculo||'',conductor:t.conductor||'',servicio:t.servicio||'Traslado en la ciudad',estado:t.estado||'Agendado',medio:t.medio||''};
  const chip=(n,v,sel,txt)=>`<button type="button" class="op ${sel?'si':''}" data-n="${n}" data-v="${esc(v)}">${txt??esc(v)}</button>`;
  // horas ocupadas por el carro o el conductor elegidos ese día (sin contar este mismo viaje)
  const ocupadas=()=>{ const o={}; D.traslados.filter(x=>x.id!==t.id&&x.estado!=='Cancelado'&&diaDe(x.inicio)===F.fecha&&((F.vehiculo&&x.vehiculo===F.vehiculo)||(F.conductor&&x.conductor===F.conductor))).forEach(x=>{ const i=+hm24(x.inicio).slice(0,2), f=Math.ceil((new Date(x.fin)-new Date(x.inicio))/36e5); for(let k=0;k<f;k++) o[i+k]=x.cliente||'otro viaje' }); return o };
@@ -181,11 +264,14 @@ function editar(t){
   <div class="g2"><div><label>Recogida</label><input name="recogida" value="${esc(t.recogida)}" placeholder="Aeropuerto, hotel…"></div><div><label>Destino</label><input name="destino" value="${esc(t.destino)}"></div></div>
   <label>Pasajeros</label><div class="ops">${['1','2','3','4','5','6','7+'].map(v=>chip('pasajeros',v,String(t.pasajeros??'')===v)).join('')}</div>
   <label>Estado</label><div class="ops">${ESTADOS.map(e=>chip('estado',e,F.estado===e)).join('')}</div>
-  <label>Nota</label><textarea name="nota" rows="2">${esc(t.nota)}</textarea>
+  <div class="g2"><div><label>Precio del servicio (COP)</label><input name="precio" inputmode="numeric" value="${t.precio?pesos(t.precio):''}" placeholder="$0"></div>
+  <div><label>Cobrado por el conductor</label><input name="cobrado" inputmode="numeric" value="${t.cobrado!=null?pesos(t.cobrado):''}" placeholder="Lo llena el conductor"></div></div>
+  <label>Medio de pago</label><div class="ops">${MEDIOS.map(m=>chip('medio',m,F.medio===m)).join('')}</div>
+  <label>Nota</label><textarea name="nota" rows="2">${esc(t.nota)}</textarea>${t.cobro_nota?`<p class="g" style="font-size:13px;margin-top:6px">Nota del conductor: ${esc(t.cobro_nota)}</p>`:''}
   <div class="choque" id="ch"></div>
   <div class="fila"><button type="button" class="btn s" id="cancelar">Cerrar</button><button type="submit" class="btn" id="guardar">Guardar</button></div>
   ${nuevo?'':'<button type="button" class="borrar" id="borrar">Borrar este traslado</button>'}`;
-  const guardaTexto=()=>{ ['cliente','telefono','recogida','destino','nota'].forEach(k=>{ const e=$('#frm [name='+k+']'); if(e) t[k]=e.value }) };
+  const guardaTexto=()=>{ ['cliente','telefono','recogida','destino','nota','precio','cobrado'].forEach(k=>{ const e=$('#frm [name='+k+']'); if(e) t[k]=e.value }) };
   $('#frm').querySelectorAll('.op').forEach(b=>b.onclick=()=>{ guardaTexto(); let {n,v}=b.dataset;
    if(v==='__otro'){ v=(prompt(n==='vehiculo'?'Nombre del vehículo':'Nombre del conductor')||'').trim(); if(!v) return }
    if(n==='pasajeros') t.pasajeros=v; else F[n]=v;
@@ -194,6 +280,7 @@ function editar(t){
    if(n==='servicio'&&nuevo){ F.dur=(SERV.find(x=>x[0]===v)||[,1])[1] }
    pinta() });
   $('#frm').querySelectorAll('.hh').forEach(b=>b.onclick=()=>{ guardaTexto(); F.hora=+b.dataset.h; F.min=0; pinta() });
+  ['precio','cobrado'].forEach(k=>{ const e=$('#frm [name='+k+']'); e.oninput=()=>{ const n=e.value.replace(/\D/g,''); e.value=n?'$'+Number(n).toLocaleString('es-CO'):'' } });
   $('#fFecha').onchange=e=>{ guardaTexto(); F.fecha=e.target.value; pinta() };
   $('#fDur').onchange=e=>{ guardaTexto(); F.dur=+e.target.value; pinta() };
   $('#cancelar').onclick=()=>{ $('#dlg').close(); pintar() };
@@ -201,7 +288,7 @@ function editar(t){
   $('#frm').onsubmit=async e=>{ e.preventDefault(); guardaTexto();
    const ini=Date.parse(F.fecha+'T'+String(F.hora).padStart(2,'0')+':'+String(F.min).padStart(2,'0')+':00-05:00'), fin=ini+F.dur*36e5;
    const est=(!F.vehiculo||!F.conductor)&&F.estado==='Agendado'?'Por asignar':(F.vehiculo&&F.conductor&&F.estado==='Por asignar'?'Agendado':F.estado);
-   const p={id:t.id||'',inicio:new Date(ini).toISOString(),fin:new Date(fin).toISOString(),vehiculo:F.vehiculo,conductor:F.conductor,servicio:F.servicio,cliente:t.cliente,telefono:t.telefono,recogida:t.recogida,destino:t.destino,pasajeros:t.pasajeros,estado:est,nota:t.nota};
+   const p={id:t.id||'',inicio:new Date(ini).toISOString(),fin:new Date(fin).toISOString(),vehiculo:F.vehiculo,conductor:F.conductor,servicio:F.servicio,cliente:t.cliente,telefono:t.telefono,recogida:t.recogida,destino:t.destino,pasajeros:t.pasajeros,estado:est,nota:t.nota,precio:t.precio==null?'':String(num(t.precio)||''),cobrado:t.cobrado==null||t.cobrado===''?'':String(num(t.cobrado)),medio:F.medio};
    $('#guardar').disabled=true;
    try{ const r=await rpc('agenda_guardar',{p_t:p});
     if(r.error==='choque'){ const c=r.con||{}; $('#ch').innerHTML=`No se puede: choca con <b>${esc(c.cliente||'otro traslado')}</b>, ${hm(c.inicio)} a ${hm(c.fin)} (${esc([c.vehiculo,c.conductor].filter(Boolean).join(' · '))}). Cambia la hora, el vehículo o el conductor.` }
