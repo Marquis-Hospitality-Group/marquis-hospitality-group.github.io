@@ -112,8 +112,10 @@ nav.abajo button.si i{filter:none;opacity:1}
 <script>
 const URL_='https://ozebooomlicmblrvvaxg.supabase.co/rest/v1/rpc/', KEY='sb_publishable_XMV_1ZHPon6B-FBxFeJouQ_0P79JnZj', TZ='America/Bogota', MARQUIS_WA='573001326118';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let tok=new URLSearchParams(location.search).get('t')||localStorage.getItem('mq-conductor')||'', D=null, hora='', tab='hoy', diaAg=null, modo='dia', diaC=null;
-if(new URLSearchParams(location.search).get('t')){ localStorage.setItem('mq-conductor',tok); history.replaceState(0,'',location.pathname) }
+let guardado=''; try{ guardado=localStorage.getItem('mq-conductor')||'' }catch{}
+let tok=new URLSearchParams(location.search).get('t')||guardado, D=null, hora='', tab='hoy', diaAg=null, modo='dia', diaC=null;
+// el link completo se queda siempre en la dirección: se puede copiar y abrir en cualquier teléfono o computador
+if(tok){ try{ localStorage.setItem('mq-conductor',tok) }catch{} if(new URLSearchParams(location.search).get('t')!==tok) history.replaceState(0,'',location.pathname+'?t='+encodeURIComponent(tok)) }
 const hoy=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ}), diaDe=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:TZ});
 const mas=(f,n)=>new Date(Date.parse(f+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
 const hm=t=>new Date(t).toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s?a\.\s?m\./,' am').replace(/\s?p\.\s?m\./,' pm');
