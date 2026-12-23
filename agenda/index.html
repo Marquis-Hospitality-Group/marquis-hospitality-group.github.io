@@ -221,7 +221,7 @@ async function vistaEquipo(){
 function card(t){
  const cl={'Por asignar':'porasignar','Aceptado':'curso','En camino':'curso','En curso':'curso','Hecho':'hecho','Cancelado':'cancelado'}[t.estado]||'';
  const ch={'Por asignar':'e','Aceptado':'c','En camino':'c','En curso':'c','Hecho':'h'}[t.estado]||'';
- return `<div class="card ${!t.vehiculo||!t.conductor?'porasignar':cl}" data-id="${t.id}"><div class="hora">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div>
+ return `<div class="card ${!t.vehiculo||!t.conductor?'porasignar':cl}" data-id="${t.id}" ${t.nuevo?'style="background:#FDECEA;box-shadow:inset 5px 0 0 #C0392B"':''}>${t.nuevo?'<div style="color:#C0392B;font-weight:800;font-size:12px;letter-spacing:.04em;margin-bottom:4px">● NUEVO · entró por WhatsApp</div>':''}<div class="hora">${hm(t.inicio)}<small>a ${hm(t.fin)}</small></div>
  <div class="qui">${t.servicio?`<div class="serv">${esc(t.servicio)}</div>`:''}<b>${esc(t.cliente||'Cliente')}</b>${t.telefono?` · <a class="tel" href="https://wa.me/${esc(String(t.telefono).replace(/\D/g,''))}">${esc(t.telefono)}</a>`:''}</div>
  <div class="ruta">${esc(t.recogida||'Recogida por confirmar')} → ${esc(t.destino||'Destino por confirmar')}</div>
  <div class="meta"><span class="chip ${ch}">${esc(t.estado)}</span>${t.vehiculo?`<span class="chip">🚘 ${esc(t.vehiculo)}</span>`:'<span class="chip e">Sin vehículo</span>'}${t.conductor?`<span class="chip">👤 ${esc(t.conductor)}</span>`:'<span class="chip e">Sin conductor</span>'}${t.pasajeros?`<span class="chip">${esc(t.pasajeros)} pax</span>`:''}${t.precio?`<span class="chip c">Cobrar ${pesos(t.precio)}</span>`:(D.quien==='equipo'?'<span class="chip e">Sin precio</span>':'')}${D.quien==='equipo'&&t.medio?`<span class="chip ${cuadra(t)?'h':'e'}">Cobró ${t.medio==='Ya pagado a Marquis'?'· ya pagado':pesos(t.cobrado)+' · '+esc(t.medio)}</span>`:''}</div>
@@ -245,6 +245,7 @@ function entrar(modo){
 const SERV=[['Aeropuerto',1],['Traslado en la ciudad',1],['Conductor por horas',4],['Fuera de Cartagena',3],['Evento o cena',3]];
 const hLabel=h=>{ const x=h%24, s=x<12?'am':'pm', y=x%12||12; return y+':00 '+s };
 function editar(t){
+ if(t&&t.nuevo){ t.nuevo=false; rpc('agenda_visto',{p_id:t.id}).catch(()=>{}) }
  const nuevo=!t; t=t||{inicio:new Date(Date.parse(dia+'T09:00:00-05:00')).toISOString(),fin:new Date(Date.parse(dia+'T10:00:00-05:00')).toISOString(),estado:'Agendado',servicio:'Traslado en la ciudad'};
  let conductores=[...new Set([...(D.conductores||[]).map(c=>c.nombre),...D.traslados.map(x=>x.conductor).filter(Boolean)])], vehs=[...new Set([...D.vehiculos,...D.traslados.map(x=>x.vehiculo).filter(Boolean)])];
  const h0=+hm24(t.inicio).slice(0,2), m0=+hm24(t.inicio).slice(3), dur0=Math.max(1,Math.round((new Date(t.fin)-new Date(t.inicio))/36e5));
