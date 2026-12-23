@@ -118,7 +118,7 @@ function pintar(){
  const sin=activos.filter(t=>!t.vehiculo||!t.conductor||t.estado==='Por asignar'), conV=activos.filter(t=>!sin.includes(t));
  const porV={}; conV.forEach(t=>(porV[t.vehiculo]??=[]).push(t));
  const fecha=new Date(dia+'T12:00:00').toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
- $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Agenda de traslados<small>${eq?'Equipo Marquis':'Conductores'}</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'En vivo · '+hora:'Sin conexión'}</span></div></header>
+ $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Agenda de traslados<small>${eq?'Equipo Marquis':'Conductores'}</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'En vivo · '+hora:'Sin conexión'}</span></div>${eq?'':'<div class="top" style="margin-top:10px"><button class="btn s" id="soyeq" style="margin:0">🔑 Entrar como equipo para editar</button></div>'}</header>
  <nav class="dias">${[...Array(15)].map((_,i)=>{ const f=mas(hoy(),i), n=D.traslados.filter(t=>diaDe(t.inicio)===f&&t.estado!=='Cancelado').length, d=new Date(f+'T12:00:00');
   return `<button class="dia ${f===dia?'si':''}" data-dia="${f}"><span>${i===0?'Hoy':i===1?'Mañana':d.toLocaleDateString('es-CO',{weekday:'short'}).replace('.','')}</span><b>${d.getDate()}</b><em>${n?n+(n>1?' viajes':' viaje'):''}</em></button>` }).join('')}</nav>
  <main class="${eq?'eq':''}"><h2 style="margin-top:12px;text-transform:capitalize">${esc(fecha)} <span class="n">${activos.length} ${activos.length===1?'traslado':'traslados'}</span></h2>
@@ -131,6 +131,7 @@ function pintar(){
  document.querySelectorAll('.dia').forEach(b=>b.onclick=()=>{ dia=b.dataset.dia; pintar() });
  if(eq){ $('#nuevo').onclick=()=>editar(); document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{ if(!e.target.closest('a')) editar(D.traslados.find(t=>t.id===c.dataset.id)) }) }
  $('#salir').onclick=()=>{ localStorage.removeItem('mq-agenda'); clave=''; pintar() };
+ if(!eq) $('#soyeq').onclick=()=>{ localStorage.removeItem('mq-agenda'); clave=''; pintar() };
 }
 function card(t){
  const cl={'Por asignar':'porasignar','En curso':'curso','Hecho':'hecho','Cancelado':'cancelado'}[t.estado]||'';
