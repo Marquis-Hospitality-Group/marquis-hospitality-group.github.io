@@ -214,7 +214,9 @@ p{max-width:44ch;text-wrap:pretty}
 /* isla */
 .isla{height:330vh;position:relative;background:#7FC7C4}
 .isla canvas,.isla .tapa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.isla .tapa{clip-path:circle(var(--abre,0%) at 47% 52%)}
+/* foto real fija de la isla en lugar del vuelo animado */
+.isla .tapa{clip-path:none}
+.isla canvas{display:none}
 .isla .fija::after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,rgba(3,48,62,.62))}
 .isla .fin,.isla h2{z-index:1}
 .isla .fija::before{content:"";position:absolute;inset:0 0 72%;z-index:1;background:linear-gradient(rgba(3,48,72,.55),transparent)}
@@ -1040,7 +1042,7 @@ function coleccion(){
   $$('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
 }
 /* ---------- tienda en la portada: sale sola de PLAN. data-fila = una categoria o una lista de claves ---------- */
-const CARA = {Islands:'pedidos/9131f7d1-f7ce-4551-8876-b79da02b682a-1',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'pedidos/1c5d6ac0-2afa-4b63-85fa-a727985a40c1-1','On the water':'pedidos/power-marfil-2',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
+const CARA = {Islands:'pedidos/isla-mopion-caribe',Dinner:'pedidos/1f6f65d5-e978-4d36-8176-3c959bb39f70-1',Cars:'pedidos/1c5d6ac0-2afa-4b63-85fa-a727985a40c1-1','On the water':'pedidos/power-marfil-2',Nightlife:'pedidos/1ef1c2f5-c28d-4dac-afcb-4a3e3319c94a-1',Hotels:'pedidos/914a1913-4bc4-49f5-9d6b-ac9f4f57f6a8-1','Beach clubs':'pedidos/88e35dea-7b66-4a3b-aa10-e59cc7aeb013-1'};
 const de = c => Object.keys(PLAN).filter(k => PLAN[k][4] === c);
 $('#portadas').innerHTML = CATS.slice(1).map(c => `<li><a href="#/collection" data-cat="${c}"><figure><img src="https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/${CARA[c] || 'v/' + de(c)[0]}.jpg" alt="${c}" loading="lazy"></figure><span>${c}</span></a></li>`).join('');
 $$('.fila').forEach(f => {
@@ -1211,7 +1213,7 @@ $$('#lista button').forEach(b => ['pointerenter','focus','click'].forEach(t => b
 /* ---------- recorrido de la isla ---------- */
 const N = 96, cuadros = [], lienzo = $('#lienzo'), pincel = lienzo.getContext('2d'); let ultimo = -1, cargada = false;
 function cargarIsla(){
-  if (cargada) return; cargada = true;
+  if (cargada) return; cargada = true; return; /* el vuelo animado ya no se usa: no descargar sus cuadros */
   /* primero uno de cada ocho, luego el resto: siempre hay algo que mostrar */
   const orden = [...Array(N).keys()].sort((a,b) => (a%8 ? 1 : 0) - (b%8 ? 1 : 0) || a - b);
   orden.forEach(i => { const im = new Image(); im.onload = () => { cuadros[i] = im; ultimo = -1; mover(); }; const u = `https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/isla/${String(i+1).padStart(3,'0')}.jpg`; let n = 0; im.onerror = () => { if (n++ < 3) setTimeout(() => im.src = u + '?r=' + n, 600*n); }; im.src = u; });
