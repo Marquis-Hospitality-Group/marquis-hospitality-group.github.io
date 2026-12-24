@@ -48,7 +48,7 @@ function pdfImprenta(titulo,caras,{sangre=3,tinta='PANTONE 2766 C',cmyk=[1,.88,.
 const CONTACTO={ empresa:'Marquis Hospitality Group', nombre:'Mateo', cargo:'Your concierge in Cartagena', tel:'+57 300 132 6118', correo:'info@grupomonarc.com', mensaje:'The evening is yours.' };
 const waDe=t=>'https://wa.me/'+String(t).replace(/\D/g,'');
 /* El QR abre /w/: escribe el saludo en el idioma del celular (Colombia en español) y pasa a WhatsApp. */
-const qrDe=t=>{ const n=String(t).replace(/\D/g,''); return 'https://marquis-hospitality-group.github.io/w/'+(n==='573001326118'?'':'?n='+n); };
+const qrDe=t=>{ const n=String(t).replace(/\D/g,''); return 'https://marquishospitalitygroup.com/w/'+(n==='573001326118'?'':'?n='+n); };
 const partir=(s,max)=>{ const w=s.trim().split(/\s+/); if(w.length<3||s.length<=max) return [s.trim()]; let best=[s,''],dif=1e9; for(let i=1;i<w.length;i++){ const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length); if(d<dif){dif=d;best=[a,b]} } return best; };
 function tarjeta(d){ const w=90,h=50,m=7;
   /* Reverso estilo editorial: marfil, monograma pequeño arriba a la derecha, datos abajo a la izquierda y QR abajo a la derecha. Todo en azul y en Hanken Grotesk. */
