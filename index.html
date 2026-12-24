@@ -1259,13 +1259,12 @@ coleccion(); pintar(); sesion(); medir(); ruta();
 <style>
 #wa-flota{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:2147482000;display:flex;align-items:center;gap:9px;height:52px;padding:0 20px 0 16px;border-radius:26px;background:#14204A;color:#F3F0E9;font-size:.95rem;font-weight:500;letter-spacing:.02em;text-decoration:none;box-shadow:0 8px 24px #14204A40;transition:transform .2s}
 #wa-flota:hover{transform:translateY(-2px)}
-#wa-flota.oculto{opacity:0;pointer-events:none;transform:translateY(12px)}
 #wa-flota{transition:opacity .3s,transform .3s}
 #wa-flota svg{width:22px;height:22px}
+/* que el botón de WhatsApp no tape "View the collection" en la portada */
+@media(min-width:861px){.bajada .mas{margin-right:150px}}
+@media(max-width:860px){.bajada .mas{width:auto;align-self:stretch;margin-right:64px}}
 @media(max-width:860px){#wa-flota{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:52px;padding:0;justify-content:center}#wa-flota span{display:none}}
 </style>
-<script>/* en la portada aparece al bajar, para no tapar el botón de la foto; en las demás vistas, siempre */
-(() => { const b = document.getElementById('wa-flota'); const ver = () => b.classList.toggle('oculto', !/^#\/./.test(location.hash) && scrollY < innerHeight * .6); addEventListener('scroll', ver, {passive:true}); addEventListener('hashchange', ver); ver(); })();</script>
-<script id="mq-agente">/* "Pedir un cambio" solo sale al equipo (con su código guardado o el link #editar); el público ve el botón de WhatsApp */try{for(const a of["agente-config.js","agente.js"]){const s=document.createElement("script");s.src=""+a+"?6";s.async=false;document.head.append(s)}}catch{}</script>
 </body>
 </html>
