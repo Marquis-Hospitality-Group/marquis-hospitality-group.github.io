@@ -1046,6 +1046,8 @@ $$('.fila').forEach(f => {
   const c = f.dataset.fila, l = (CATS.includes(c) ? de(c) : c.split(',').filter(k => PLAN[k])).slice(0, +f.dataset.max || 8);
   f.innerHTML = l.map(pieza).join(''); const auto = f.querySelector('[data-k="cadillac"] .que'); if (auto) auto.textContent = PLAN.cadillac[1].split('.')[0];
   /* en "On the road" Premium Transportation lleva su propia foto */
+  /* en "Start here" lleva la Explorer con la puerta abierta */
+  if (c.startsWith('cadillac,')) { const i = f.querySelector('[data-k="cadillac"] img'); if (i) { i.removeAttribute('srcset'); i.src = 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/explorer-blanca-puerta.jpg'; i.style.objectPosition = '40% 50%'; i.alt = 'White Ford Explorer with its rear door open at a hotel entrance in Cartagena'; } }
   if (c === 'Cars') { const i = f.querySelector('[data-k="cadillac"] img'); if (i) { i.removeAttribute('srcset'); i.src = 'https://cdn.jsdelivr.net/gh/Marquis-Hospitality-Group/marquis-hospitality-group.github.io@main/fotos/pedidos/explorer-blanca-lado.jpg'; i.style.objectPosition = '10% 50%'; i.alt = 'White Ford Explorer parked under palm shadows at a hotel in Cartagena'; } }
   if (!f.classList.contains('cuadricula')) f.classList.toggle('dos', l.length < 3), f.classList.toggle('tres', l.length === 3);
   const h = f.parentElement.querySelector('.e-cabeza'); if (!h || l.length < 5) return;
