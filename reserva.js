@@ -224,7 +224,7 @@ function rvClic(e){
   }
   /* carros */
   if (que === 'cuando') { R.cuando = v; return vjHoja(); }
-  if (que === 'auto') { if (v === k) return; R.k = vistaArg = v; history.replaceState(null, '', '#/book/' + v); document.title = PLAN[v][0] + ' · Marquis Hospitality'; return vjHoja(); }
+  if (que === 'auto') { if (v === k) return; R.k = vistaArg = v; history.replaceState(null, '', enRides() ? location.pathname + location.search : '#/book/' + v); document.title = PLAN[v][0] + ' · Marquis Hospitality'; return vjHoja(); }
   if (que === 'tarifa') return vjBuscar();
   if (que === 'cambiar') { R.fase = 'pedir'; vjLimpia(); vjHoja(); return vjPuntos(true); }
   if (que === 'aceptar') { if (!vjVerif()) { R.fase = 'datos'; return vjHoja(); } return vjAceptar(); }

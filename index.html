@@ -820,7 +820,7 @@ svg.letras{display:block;width:100%!important;height:100%!important;animation:no
   </div>
 </section>
 
-<script src="reserva.js?v=7"></script>
+<script src="reserva.js?v=8"></script>
 <script>
 /* ===== CONTACTO DE MARQUIS =====
    WhatsApp con indicativo y sin signos, y correo. */
@@ -1105,13 +1105,18 @@ function pintar(){
 const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}${detalle[k] ? '<br><span class="suave chico">' + detalle[k].linea + '</span>' : ', ' + unidad(k,c).toLowerCase()}</dt><dd>${conPrecio(k) ? usd(precio(k)) : ''}</dd>`).join('') + (total() ? `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>` : '');
 
 /* ---------- vistas: #/collection, #/stay, #/login, #/checkout, #/receipt ---------- */
+/* pedir viaje vive en /rides (dirección limpia); /rides/index.html devuelve aquí y se recuerda en sessionStorage */
+const RIDES = '/rides', enRides = () => location.pathname.replace(/\/+$/, '') === RIDES;
+try { if (sessionStorage.getItem('mq_ir') === 'rides') { sessionStorage.removeItem('mq_ir'); history.replaceState(null, '', RIDES + location.search); } } catch {}
 const raiz = document.documentElement, principal = $('#inicio-pagina'), rutas = $$('.vista'); let vista = '', trasSesion = '', pedidoN = '';
 let vistaArg = '';
 function ruta(){
-  let [v, arg = ''] = location.hash.startsWith('#/') ? location.hash.slice(2).split('/') : [''];
+  let [v, arg = ''] = location.hash.startsWith('#/') ? location.hash.slice(2).split('/') : enRides() ? ['book', 'cadillac'] : [''];
   if (!rutas.some(x => x.dataset.ruta === v)) v = '';
   if (v === 'book' && !PLAN[arg]) v = 'collection';
   if (v !== 'book') arg = '';
+  if (v === 'book' && arg === 'cadillac' && !enRides()) history.replaceState(null, '', RIDES + location.search);
+  else if (enRides() && location.hash && v !== 'book') history.replaceState(null, '', '/' + location.search + location.hash);
   raiz.classList.toggle('sin-precio', !!arg && !conPrecio(arg));
   if (v === 'checkout' && !elegido.size) v = 'stay';
   if (v === 'receipt' && !pedidoN) v = 'stay';
@@ -1150,7 +1155,7 @@ document.addEventListener('click', e => {
   if (d.paso) { const k = b.closest('li').dataset.k, m = Math.max(1, Math.min(60, elegido.get(k) + +d.paso)); elegido.set(k, m); pintar(); const x = $(`#cosas [data-k="${k}"] [data-paso="${d.paso}"]`); if (!x.disabled) x.focus({preventScroll:true}); }
 });
 /* al volver al recorrido no se pierde el lugar */
-function ir(h){ if (h) location.hash = h; else { history.pushState(null, '', location.pathname + location.search); ruta(); } }
+function ir(h){ if (h) location.hash = h; else { history.pushState(null, '', (enRides() ? '/' : location.pathname) + location.search); ruta(); } }
 addEventListener('popstate', ruta);
 
 /* ---------- inicio de sesion DE MUESTRA: no verifica ni envia nada. Aqui se conecta el real ---------- */
