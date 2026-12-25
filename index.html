@@ -1105,9 +1105,9 @@ function pintar(){
 const cuentas = () => [...elegido].map(([k,c]) => `<dt>${PLAN[k][0]}${detalle[k] ? '<br><span class="suave chico">' + detalle[k].linea + '</span>' : ', ' + unidad(k,c).toLowerCase()}</dt><dd>${conPrecio(k) ? usd(precio(k)) : ''}</dd>`).join('') + (total() ? `<div class="raya"></div><dt>Total</dt><dd>${usd(total())}</dd><dt class="fuerte">Deposit, 50%</dt><dd class="fuerte">${usd(total()/2)}</dd><dt>Balance on arrival</dt><dd>${usd(total()/2)}</dd>` : '');
 
 /* ---------- vistas: #/collection, #/stay, #/login, #/checkout, #/receipt ---------- */
-/* pedir viaje vive en /rides (dirección limpia); /rides/index.html devuelve aquí y se recuerda en sessionStorage */
+/* pedir viaje vive en /rides (dirección limpia); /rides/index.html devuelve aquí con ?ir=rides (dirección distinta: nunca sale de la copia vieja del navegador) */
 const RIDES = '/rides', enRides = () => location.pathname.replace(/\/+$/, '') === RIDES;
-try { if (sessionStorage.getItem('mq_ir') === 'rides') { sessionStorage.removeItem('mq_ir'); history.replaceState(null, '', RIDES + location.search); } } catch {}
+{ const q = new URLSearchParams(location.search); if (q.get('ir') === 'rides') { q.delete('ir'); history.replaceState(null, '', RIDES + (q.size ? '?' + q : '') + location.hash); } }
 const raiz = document.documentElement, principal = $('#inicio-pagina'), rutas = $$('.vista'); let vista = '', trasSesion = '', pedidoN = '';
 let vistaArg = '';
 function ruta(){
