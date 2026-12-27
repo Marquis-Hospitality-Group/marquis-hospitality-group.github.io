@@ -251,7 +251,7 @@ function cashouts(r,ini,fin){
   <div id="cfw"></div><button class="btn" id="cnuevo" style="margin:6px 0 12px">+ Agregar cashout</button>
   ${enR.map(tarj).join('')||'<div class="vacio">No hay cashouts en estas fechas.</div>'}
   ${viejos.length?`<h2 class="alerta">De otras fechas, aún sin desembolsar <span class="n">${viejos.length}</span></h2>${viejos.map(tarj).join('')}`:''}`;
-  const abrir=c=>{ $('#cfw').innerHTML=form(c); $('#cnuevo').style.display='none'; $('#cm').focus();
+  const abrir=c=>{ $('#cfw').innerHTML=form(c||{}); $('#cnuevo').style.display='none'; $('#cm').focus();
    $('#cm').oninput=e=>{ const n=e.target.value.replace(/\D/g,''); e.target.value=n?'$'+Number(n).toLocaleString('es-CO'):'' };
    $('#cx').onclick=()=>pint();
    $('#cg').onclick=async()=>{ const p={id:c?.id||null,fecha:$('#cf').value,monto:num($('#cm').value),cuenta:$('#cc').value.trim(),conductor:$('#cn').value,en_principal:$('#cp').checked,desembolsado:$('#cd').checked,nota:$('#ct').value};
