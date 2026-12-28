@@ -271,13 +271,12 @@ function cashouts(r,ini,fin){
   <label style="display:flex;gap:8px;align-items:center;opacity:1;font-size:14px"><input type="checkbox" id="cp" style="width:auto" ${c.en_principal?'checked':''}> Ya se transfirió a la cuenta principal</label>
   <input id="ct" style="margin-top:8px" placeholder="Nota (opcional)" value="${esc(c.nota||'')}">
   <div class="err" id="ce"></div><div class="g2"><button class="btn s" id="cx">Cancelar</button><button class="btn" id="cg">Guardar</button></div></div>`;
- const S=r.saldo||{}, fu=num(S.uber_ganado)-num(S.uber_cashout), fd=num(S.didi_ganado)-num(S.didi_cashout), sg=n=>n<0?'−'+pesos(-n):pesos(n);
+ const S=r.saldo||{}, aju=Number(S.uber_ajuste||0), ajd=Number(S.didi_ajuste||0), fu=num(S.uber_ganado)-num(S.uber_cashout)+aju, fd=num(S.didi_ganado)-num(S.didi_cashout)+ajd, sg=n=>n<0?'−'+pesos(-n):pesos(n);
  const falta=`<h2 style="margin-top:6px">⏳ Falta por hacer cashout</h2>
   <div class="resumen" style="grid-template-columns:repeat(3,1fr)"><div><span>Total pendiente</span><b>${sg(fu+fd)}</b></div><div style="background:#fff;color:var(--azul)"><span>🚗 Uber</span><b>${sg(fu)}</b></div><div style="background:#fff;color:var(--azul)"><span>🟠 DiDi</span><b>${sg(fd)}</b></div></div>
-  <div class="tabla"><table><thead><tr><th></th><th>Ganado</th><th>Ya en cashout</th><th>Falta</th></tr></thead><tbody>
-  <tr><td><b>🚗 Uber</b></td><td>${pesos(S.uber_ganado)}</td><td>${pesos(S.uber_cashout)}</td><td class="${fu>0?'mal':'bien'}"><b>${sg(fu)}</b></td></tr>
-  <tr><td><b>🟠 DiDi</b></td><td>${pesos(S.didi_ganado)}</td><td>${pesos(S.didi_cashout)}</td><td class="${fd>0?'mal':'bien'}"><b>${sg(fd)}</b></td></tr></tbody></table></div>
-  <p class="g" style="font-size:13px;margin-top:6px">Acumulado desde ${S.desde?fch(S.desde):'el inicio'}: lo ganado (pestaña "Datos del día") menos los cashouts ya hechos. Es la plata que sigue dentro de Uber y DiDi.</p>`;
+  <div class="tabla"><table><thead><tr><th></th><th>Ganado</th><th>Ya en cashout</th><th>Ajuste manual</th><th>Falta</th><th></th></tr></thead><tbody>
+  ${[['Uber','🚗',S.uber_ganado,S.uber_cashout,aju,fu],['DiDi','🟠',S.didi_ganado,S.didi_cashout,ajd,fd]].map(([pl,ic,g,c,aj,f])=>`<tr><td><b>${ic} ${pl}</b></td><td>${pesos(g)}</td><td>${pesos(c)}</td><td class="g">${aj?(aj>0?'+':'−')+pesos(Math.abs(aj)):'—'}</td><td class="${f>0?'mal':'bien'}"><b>${sg(f)}</b></td><td><button class="op" data-sal="${pl}" data-v="${f}">✎ Editar</button></td></tr>`).join('')}</tbody></table></div><div id="salf"></div>
+  <p class="g" style="font-size:13px;margin-top:6px">Acumulado desde ${S.desde?fch(S.desde):'el inicio'}: lo ganado (pestaña "Datos del día") menos los cashouts ya hechos. Es la plata que sigue dentro de Uber y DiDi. Si el número real en la app es otro, toca ✎ Editar y escribe lo que de verdad falta: lo que se gane o retire después lo sigue actualizando.</p>`;
  const pint=()=>{ $('#cash').innerHTML=falta+`<h2 style="margin-top:26px">💸 Cashouts de Uber y DiDi <span class="n">${enR.length}</span></h2>
   <div class="resumen" style="grid-template-columns:repeat(2,1fr)"><div><span>Cashouts ${ini===fin?'del día':'de la semana'}</span><b>${pesos(su(enR))}</b></div><div><span>Falta pasar a la cuenta principal</span><b>${pesos(su(cs.filter(c=>!c.en_principal)))}</b></div></div>
   <div id="cfw"></div><button class="btn" id="cnuevo" style="margin:6px 0 12px">+ Agregar cashout</button>
@@ -288,14 +287,19 @@ function cashouts(r,ini,fin){
    $('#cx').onclick=()=>pint();
    $('#cg').onclick=async()=>{ const p={id:c?.id||null,fecha:$('#cf').value,monto:num($('#cm').value),cuenta:$('#cc').value.trim(),conductor:$('#cn').value,en_principal:$('#cp').checked,desembolsado:$('#cp').checked,plataforma:$('#cpl').value,nota:$('#ct').value};
     if(!p.fecha) return $('#ce').textContent='Pon la fecha.'; if(!p.monto) return $('#ce').textContent='Pon cuánto fue el cashout.'; if(!p.cuenta) return $('#ce').textContent='Pon a qué cuenta llegó.';
-    $('#cg').disabled=true; try{ const x=await rpc('agenda_cashout',{p_accion:'guardar',p_c:p}); if(x.error){ $('#ce').textContent='No se pudo guardar.'; $('#cg').disabled=false; return } delete cacheC[ini+fin]; pintar() }catch{ $('#ce').textContent='Sin conexión. Intenta de nuevo.'; $('#cg').disabled=false } } };
+    $('#cg').disabled=true; try{ const x=await rpc('agenda_cashout',{p_accion:'guardar',p_c:p}); if(x.error){ $('#ce').textContent='No se pudo guardar.'; $('#cg').disabled=false; return } delete cacheC[vista+ini]; pintar() }catch{ $('#ce').textContent='Sin conexión. Intenta de nuevo.'; $('#cg').disabled=false } } };
   $('#cnuevo').onclick=()=>abrir(null);
+  document.querySelectorAll('[data-sal]').forEach(b=>b.onclick=()=>{ const pl=b.dataset.sal;
+   $('#salf').innerHTML=`<div class="card" style="grid-template-columns:1fr;cursor:default;margin-top:10px"><h3 style="margin:0">¿Cuánto falta por hacer cashout en ${pl}?</h3><input id="salv" inputmode="numeric" style="margin-top:8px" value="${pesos(Math.max(0,+b.dataset.v))}"><div class="err" id="sale"></div><div class="g2"><button class="btn s" id="salq">Volver al cálculo automático</button><button class="btn" id="salg">Guardar</button></div><button class="btn s" id="salx" style="margin-top:6px">Cancelar</button></div>`;
+   $('#salv').focus(); $('#salv').oninput=e=>{ const n=e.target.value.replace(/\D/g,''); e.target.value=n?'$'+Number(n).toLocaleString('es-CO'):'$0' };
+   const env=async v=>{ try{ const x=await rpc('agenda_saldo',{p_plataforma:pl,p_valor:v}); if(x.error) return $('#sale').textContent='No se pudo guardar.'; delete cacheC[vista+ini]; pintar() }catch{ $('#sale').textContent='Sin conexión. Intenta de nuevo.' } };
+   $('#salg').onclick=()=>env(num($('#salv').value)); $('#salq').onclick=()=>env(null); $('#salx').onclick=()=>{ $('#salf').innerHTML='' } });
   const marcar=async(b,campo)=>{ const c=cs.find(x=>x.id===b.dataset.pr); b.disabled=true;
    try{ const x=await rpc('agenda_cashout',{p_accion:'marcar',p_c:{id:c.id,en_principal:!c.en_principal,desembolsado:!c.en_principal}}); if(!x.error){ c.en_principal=c.desembolsado=!c.en_principal; pint(); cacheC[ini+fin]=$('#cierre').innerHTML; return } }catch{} b.disabled=false; b.textContent='Sin conexión' };
   document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>marcar(b,'en_principal'));
     document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>abrir(cs.find(x=>x.id===b.dataset.ed)));
   document.querySelectorAll('[data-bo]').forEach(b=>b.onclick=async()=>{ const c=cs.find(x=>x.id===b.dataset.bo); if(!confirm('¿Borrar el cashout de '+pesos(c.monto)+'?')) return;
-   try{ await rpc('agenda_cashout',{p_accion:'borrar',p_c:{id:c.id}}); delete cacheC[ini+fin]; pintar() }catch{ b.textContent='Sin conexión' } });
+   try{ await rpc('agenda_cashout',{p_accion:'borrar',p_c:{id:c.id}}); delete cacheC[vista+ini]; pintar() }catch{ b.textContent='Sin conexión' } });
  };
  pint() }
 function card(t){
