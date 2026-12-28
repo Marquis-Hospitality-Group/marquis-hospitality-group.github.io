@@ -132,8 +132,8 @@ async function cargar(forzar){ if(!tok) return pintar(); try{ D=await rpc('condu
 
 // cuenta de un día (solo lo del conductor)
 function cuenta(f){ const T=D.traslados.filter(t=>diaDe(t.inicio)===f), a=T.filter(t=>t.estado==='Hecho'), d=(D.dias||[]).find(x=>x.fecha===f)||{}, pct=Number(D.porcentaje||20);
- const viajes=a.reduce((s,t)=>s+valor(t),0), uber=Number(d.uber||0), didi=Number(d.didi||0), gas=Number(d.gasolina||0), neto=viajes+uber+didi-gas, m=k=>a.filter(t=>t.medio===k).reduce((s,t)=>s+Number(t.cobrado||0),0);
- return {T,a,d,viajes,uber,didi,gas,neto,pct,mia:Math.max(0,Math.round(neto*pct/100)),dat:m('Datáfono'),efe:m('Efectivo'),tra:m('Transferencia')} }
+ const md=Number(d.mq_datafono||0), mt=Number(d.mq_transferencia||0), me=Number(d.mq_efectivo||0), viajes=a.reduce((s,t)=>s+valor(t),0)+md+mt+me, uber=Number(d.uber||0), didi=Number(d.didi||0), gas=Number(d.gasolina||0), neto=viajes+uber+didi-gas, m=k=>a.filter(t=>t.medio===k).reduce((s,t)=>s+Number(t.cobrado||0),0);
+ return {T,a,d,viajes,uber,didi,gas,neto,pct,mia:Math.max(0,Math.round(neto*pct/100)),dat:m('Datáfono')+md,efe:m('Efectivo')+me,tra:m('Transferencia')+mt,md,mt,me} }
 
 function pintar(){
  if(!tok||D?.error) return $('#app').innerHTML=`<main><div class="vacio" style="margin-top:30vh">Este link no es válido.<br>Pídele a Marquis tu link de conductor.</div></main>`;
@@ -151,7 +151,7 @@ function pintar(){
  document.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{ diaC=mas(diaC,+b.dataset.dc); pintar() });
  document.querySelectorAll('input.din').forEach(e=>e.oninput=()=>{ const n=num(e.value); e.value=n?pesos(n):'' });
  const g=$('#gdia'); if(g) g.onclick=async()=>{ g.disabled=true; g.textContent='Guardando…';
-  try{ const r=await rpc('conductor_dia',{p_token:tok,p_fecha:diaC,p_uber:num($('#uber').value),p_gasolina:num($('#gas').value),p_didi:num($('#didi').value),p_nota:''}); if(r.error){ g.textContent=r.error==='fecha'?'Solo se pueden cambiar los últimos 7 días':'No se pudo guardar'; g.disabled=false; return } document.activeElement?.blur(); g.textContent='✓ Guardado'; setTimeout(()=>cargar(true),500) }catch{ g.textContent='Sin conexión. Intenta de nuevo'; g.disabled=false } };
+  try{ const r=await rpc('conductor_dia',{p_token:tok,p_fecha:diaC,p_uber:num($('#uber').value),p_gasolina:num($('#gas').value),p_nota:''}); const r2=r.error?r:await rpc('conductor_dia_marquis',{p_token:tok,p_fecha:diaC,p_datafono:num($('#md').value),p_transferencia:num($('#mt').value),p_efectivo:num($('#me').value)}); if(r2.error){ const r=r2; g.textContent=r.error==='fecha'?'Solo se pueden cambiar los últimos 7 días':'No se pudo guardar'; g.disabled=false; return } document.activeElement?.blur(); g.textContent='✓ Guardado'; setTimeout(()=>cargar(true),500) }catch{ g.textContent='Sin conexión. Intenta de nuevo'; g.disabled=false } };
 }
 function filaViaje(t,conFecha){ const [e,c]=ESTADO(t);
  return `<button class="viaje ${t.estado==='Hecho'?'hecho':''}" data-v="${t.id}"><div class="h">${hm(t.inicio)}<small>${conFecha?Cap(nomDia(diaDe(t.inicio))):'a '+hm(t.fin)}</small></div>
@@ -232,20 +232,24 @@ function vCierre(){ diaC=diaC||hoy();
  const seg=`<div class="seg">${[['dia','Cierre del día'],['semana','Últimos 7 días']].map(([k,n])=>`<button class="${modo===k?'si':''}" data-modo="${k}">${n}</button>`).join('')}</div>`;
  if(modo==='semana'){ const ds=[...Array(7)].map((_,i)=>mas(hoy(),-i)), cs=ds.map(cuenta), S=k=>cs.reduce((s,c)=>s+c[k],0), nv=cs.reduce((s,c)=>s+c.a.length,0);
   return `<div class="gana"><small>Tu ganancia · últimos 7 días</small><div class="big">${pesos(S('mia'))}</div><div class="sub">${nv} viaje${nv===1?'':'s'} terminado${nv===1?'':'s'}</div></div>${seg}
-  <div class="caja"><h4>Ingresos</h4><div class="linea"><span>Viajes Marquis</span><b>${pesos(S('viajes'))}</b></div><div class="linea"><span>🚗 Uber</span><b>${pesos(S('uber'))}</b></div><div class="linea"><span>🟠 DiDi</span><b>${pesos(S('didi'))}</b></div>
+  <div class="caja"><h4>Ingresos</h4><div class="linea"><span>Viajes Marquis</span><b>${pesos(S('viajes'))}</b></div><div class="linea"><span>🚗 Uber</span><b>${pesos(S('uber'))}</b></div>${S('didi')?`<div class="linea"><span>🟠 DiDi</span><b>${pesos(S('didi'))}</b></div>`:''}
   <h4>Gastos</h4><div class="linea menos"><span>⛽ Gasolina</span><b>−${pesos(S('gas'))}</b></div><div class="linea total"><span>Neto</span><b>${pesos(S('neto'))}</b></div></div>
-  <h2>Día por día</h2>${ds.map((d,i)=>{ const c=cs[i]; return `<div class="caja" style="padding:12px 18px"><div style="display:flex;justify-content:space-between"><b>${Cap(nomDia(d))}</b><b style="color:var(--verde)">${pesos(c.mia)}</b></div><div style="font-size:13px;color:var(--gris);margin-top:4px">${c.a.length} viaje${c.a.length===1?'':'s'} ${pesos(c.viajes)} · Uber ${pesos(c.uber)} · DiDi ${pesos(c.didi)} · Gasolina ${pesos(c.gas)}</div></div>` }).join('')}` }
+  <h2>Día por día</h2>${ds.map((d,i)=>{ const c=cs[i]; return `<div class="caja" style="padding:12px 18px"><div style="display:flex;justify-content:space-between"><b>${Cap(nomDia(d))}</b><b style="color:var(--verde)">${pesos(c.mia)}</b></div><div style="font-size:13px;color:var(--gris);margin-top:4px">${c.a.length} viaje${c.a.length===1?'':'s'} ${pesos(c.viajes)} · Uber ${pesos(c.uber)} ${c.didi?'· DiDi '+pesos(c.didi)+' ':''}· Gasolina ${pesos(c.gas)}</div></div>` }).join('')}` }
  const c=cuenta(diaC), edita=diaC>=mas(hoy(),-7);
  return `<div class="gana"><small>Tu ganancia · ${nomDia(diaC)}</small><div class="big">${pesos(c.mia)}</div><div class="sub">${c.a.length} viaje${c.a.length===1?'':'s'} terminado${c.a.length===1?'':'s'}</div></div>${seg}
  <div class="dianav"><button data-dc="-1" ${diaC<=mas(hoy(),-14)?'disabled':''}>‹</button><b>${Cap(nomDia(diaC))}</b><button data-dc="1" ${diaC>=hoy()?'disabled':''}>›</button></div>
  <div class="caja"><h4>Ingresos</h4>
  <div class="linea"><span>Viajes Marquis</span><b>${pesos(c.viajes)}</b></div>
  <div class="linea"><span>🚗 Uber</span>${edita?`<input class="din" id="uber" inputmode="numeric" placeholder="$0" value="${c.uber?pesos(c.uber):''}">`:`<b>${pesos(c.uber)}</b>`}</div>
- <div class="linea"><span>🟠 DiDi</span>${edita?`<input class="din" id="didi" inputmode="numeric" placeholder="$0" value="${c.didi?pesos(c.didi):''}">`:`<b>${pesos(c.didi)}</b>`}</div>
+ ${c.didi?`<div class="linea"><span>🟠 DiDi</span><b>${pesos(c.didi)}</b></div>`:''}
+ ${edita?`<div class="linea" style="margin-top:6px"><span><b>🧳 Viajes Marquis anotados</b></span><span></span></div>
+ <div class="linea"><span>💳 Datáfono</span><input class="din" id="md" inputmode="numeric" placeholder="$0" value="${c.md?pesos(c.md):''}"></div>
+ <div class="linea"><span>📲 Transferencia</span><input class="din" id="mt" inputmode="numeric" placeholder="$0" value="${c.mt?pesos(c.mt):''}"></div>
+ <div class="linea"><span>💵 Efectivo</span><input class="din" id="me" inputmode="numeric" placeholder="$0" value="${c.me?pesos(c.me):''}"></div>`:''}
  <h4>Gastos</h4>
  <div class="linea menos"><span>⛽ Gasolina</span>${edita?`<input class="din" id="gas" inputmode="numeric" placeholder="$0" value="${c.gas?pesos(c.gas):''}">`:`<b>−${pesos(c.gas)}</b>`}</div>
  <div class="linea total"><span>Neto del día</span><b>${pesos(c.neto)}</b></div>
- ${edita?'<button class="btn oro" id="gdia" style="margin:6px 0 14px">Guardar Uber, DiDi y gasolina</button>':''}</div>
+ ${edita?'<button class="btn oro" id="gdia" style="margin:6px 0 14px">Guardar Uber, viajes Marquis y gasolina</button>':''}</div>
  <div class="caja"><h4>Cómo cobraste los viajes</h4><div class="linea"><span>💳 Datáfono</span><b>${pesos(c.dat)}</b></div><div class="linea"><span>💵 Efectivo</span><b>${pesos(c.efe)}</b></div><div class="linea"><span>📲 Transferencia</span><b>${pesos(c.tra)}</b></div></div>
  <h2>Viajes terminados <span class="n">${c.a.length}</span></h2>${c.a.map(t=>filaViaje(t)).join('')||'<div class="vacio">No hay viajes terminados este día.</div>'}
  <p class="nota">Toca un viaje terminado si necesitas corregir el cobro.</p>` }
