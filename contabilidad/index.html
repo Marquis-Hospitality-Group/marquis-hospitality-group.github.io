@@ -103,7 +103,7 @@ const lunes=f=>mas(f,-((new Date(f+'T12:00:00Z').getUTCDay()+6)%7));
 const fcorta=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const CATS={ingreso:['Viajes Marquis','Uber','DiDi','Propinas','Otros ingresos'],
- gasto:['Gasolina','Mantenimiento','Lavado','Peajes y parqueaderos','Seguro y SOAT','Publicidad','Comisiones y bancos','Celular e internet','Software','Impuestos','Sueldos','Deducciones de la app','Otros gastos']};
+ gasto:['Gasolina','Mantenimiento','Lavado','Peajes y parqueaderos','Seguro y SOAT','Publicidad','Comisiones y bancos','Celular e internet','Software','Impuestos','Sueldos','Comida','Otros gastos']};
 async function rpc(f,b){ const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_clave:clave,...b})}); if(!r.ok) throw new Error(r.status); return r.json() }
 
 let clave=localStorage.getItem('mq-agenda')||'', R=null, ok=0, hora='', vista=localStorage.getItem('mq-conta-vista')||'resumen';
@@ -144,7 +144,7 @@ function libro(){
  }
  for(const t of R.traslados||[]){ const v=t.medio==='Ya pagado a Marquis'?num(t.precio):num(t.cobrado);
   if(v||AJ['tr:'+t.id]) push({ref:'tr:'+t.id,auto:1,fecha:t.fecha,tipo:'ingreso',cat:'Viajes Marquis',concepto:`Traslado · ${t.cliente||'cliente'}${t.servicio?' ('+t.servicio+')':''}`,monto:v,conductor:t.conductor||'',medio:t.medio||'',estado:t.estado,cuentaCond:1}) }
- for(const x of R.deducciones||[]) push({ref:'ded:'+x.id,auto:1,fecha:x.fecha,tipo:'gasto',cat:'Deducciones de la app',concepto:x.concepto+(x.conductor?' · '+x.conductor:''),monto:num(x.monto),conductor:x.conductor||'',cuentaCond:1});
+ for(const x of R.deducciones||[]) push({ref:'ded:'+x.id,auto:1,fecha:x.fecha,tipo:'gasto',cat:/uber|didi/i.test(x.concepto)?'Deducciones de la app':'Deducciones',concepto:x.concepto+(x.conductor?' · '+x.conductor:''),monto:num(x.monto),conductor:x.conductor||'',cuentaCond:1});
  for(const m of R.movs||[]) L.push({ref:'mov:'+m.id,id:m.id,fecha:m.fecha,tipo:m.tipo,cat:m.categoria,concepto:m.concepto,monto:num(m.monto),base:num(m.monto),conductor:m.conductor||'',medio:m.medio||'',personal:m.personal,nota:m.nota||'',cuentaCond:!!m.conductor});
  return L.sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0) }
 
