@@ -140,7 +140,7 @@ function libro(){
   if(num(d.didi)) push({ref:`didi:${f}:${c}`,auto:1,fecha:f,tipo:'ingreso',cat:'DiDi',concepto:`DiDi · ${c}`,monto:num(d.didi),conductor:c,cuentaCond:1});
   [['mq_datafono','Datáfono','mqd'],['mq_transferencia','Transferencia','mqt'],['mq_efectivo','Efectivo','mqe']].forEach(([k,m,r])=>{
    if(num(d[k])) push({ref:`${r}:${f}:${c}`,auto:1,fecha:f,tipo:'ingreso',cat:'Viajes Marquis',concepto:`Viajes Marquis (${m.toLowerCase()}) · ${c}`,monto:num(d[k]),conductor:c,medio:m,cuentaCond:1}) });
-  if(num(d.gasolina)) push({ref:`gas:${f}:${c}`,auto:1,fecha:f,tipo:'gasto',cat:'Gasolina',concepto:`Gasolina · ${c}`,monto:num(d.gasolina),conductor:c,personal:!!d.gasolina_personal,cuentaCond:1});
+  if(num(d.gasolina)) push({ref:`gas:${f}:${c}`,auto:1,fecha:f,tipo:'gasto',cat:'Gasolina',concepto:`Gasolina · ${c}`,monto:num(d.gasolina),conductor:c,personal:true,cuentaCond:1});
  }
  for(const t of R.traslados||[]){ const v=t.medio==='Ya pagado a Marquis'?num(t.precio):num(t.cobrado);
   if(v||AJ['tr:'+t.id]) push({ref:'tr:'+t.id,auto:1,fecha:t.fecha,tipo:'ingreso',cat:'Viajes Marquis',concepto:`Traslado · ${t.cliente||'cliente'}${t.servicio?' ('+t.servicio+')':''}`,monto:v,conductor:t.conductor||'',medio:t.medio||'',estado:t.estado,cuentaCond:1}) }
@@ -160,7 +160,7 @@ function pagos(L){ const G={};
 
 function cuentas(){ const [a,b]=rango(), L=libro(), P=pagos(L);
  const en=l=>l.fecha>=a&&l.fecha<=b, lin=L.filter(en), pag=P.filter(en), vivas=lin.filter(l=>!l.excl);
- const ing=vivas.filter(l=>l.tipo==='ingreso'), gas=vivas.filter(l=>l.tipo==='gasto'&&!l.personal), per_=vivas.filter(l=>l.tipo==='gasto'&&l.personal);
+ const ing=vivas.filter(l=>l.tipo==='ingreso'), gas=vivas.filter(l=>l.tipo==='gasto'), per_=vivas.filter(l=>l.tipo==='gasto'&&l.personal);
  const s=x=>x.reduce((t,l)=>t+l.monto,0), I=s(ing), G=s(gas), C=s(pag), GP=s(per_);
  return {a,b,L,P,lin,pag,ing,gas,per:per_,I,G,C,GP,neto:I-G-C} }
 
@@ -220,14 +220,14 @@ function tablaCat(tit,tipo,arr,total,extra=''){
 function resumen(K){
  const margen=K.I?Math.round(K.neto/K.I*100):0;
  const semanas={}; [...K.lin.filter(l=>!l.excl),...K.pag].forEach(l=>{ const s=lunes(l.fecha), w=semanas[s]??={i:0,g:0,c:0};
-  if(l.pago) w.c+=l.monto; else if(l.tipo==='ingreso') w.i+=l.monto; else if(!l.personal) w.g+=l.monto });
+  if(l.pago) w.c+=l.monto; else if(l.tipo==='ingreso') w.i+=l.monto; else w.g+=l.monto });
  const sk=Object.keys(semanas).sort();
  return `<div class="kpis"><div class="neto ${K.neto<0?'neg':''}"><span>💵 Neto ganado por Marquis · ${esc(titulo())}</span><b>${pesos(K.neto)}</b><em>Margen ${margen}% de lo que entró</em></div>
- <div><span>Ingresos</span><b class="bien">${pesos(K.I)}</b></div><div><span>Gastos</span><b class="mal">−${pesos(K.G)}</b></div><div><span>Pago conductores</span><b class="mal">−${pesos(K.C)}</b></div><div><span>Movimientos</span><b>${K.lin.length}</b><em>${K.lin.filter(l=>l.editado||l.excl).length} corregidos aquí</em></div></div>
+ <div><span>Ingresos</span><b class="bien">${pesos(K.I)}</b></div><div><span>Gastos</span><b class="mal">−${pesos(K.G)}</b></div><div><span>Pago conductores</span><b class="mal">−${pesos(K.C)}</b></div><div><span>⛽ Marquis te debe</span><b>${pesos(K.GP)}</b><em>Gasolina y gastos que pusiste tú</em></div></div>
  <h2>Cómo se llega al neto</h2><div class="tabla"><table><tbody>
- <tr><td>Ingresos</td><td>${pesos(K.I)}</td></tr><tr><td>− Gastos de Marquis</td><td class="mal">−${pesos(K.G)}</td></tr><tr><td>− Pago a conductores</td><td class="mal">−${pesos(K.C)}</td></tr></tbody>
+ <tr><td>Ingresos</td><td>${pesos(K.I)}</td></tr><tr><td>− Gastos (incluye la gasolina que prestaste)</td><td class="mal">−${pesos(K.G)}</td></tr><tr><td>− Pago a conductores</td><td class="mal">−${pesos(K.C)}</td></tr></tbody>
  <tfoot><tr><td>= Neto ganado</td><td class="${K.neto<0?'mal':'bien'}">${pesos(K.neto)}</td></tr></tfoot></table></div>
- ${K.GP?`<div class="aviso">💳 <b>${pesos(K.GP)}</b> en gastos pagados con tu tarjeta personal. Se restan para calcular el pago del conductor, pero <b>no</b> se restan del neto de Marquis.</div>`:''}
+ ${K.GP?`<div class="aviso">⛽ <b>Marquis te debe ${pesos(K.GP)}</b>: es la gasolina (y otros gastos) que pagaste con tu dinero. Es un préstamo a la empresa: ya está restado del neto y se te devuelve a ti.<div class="tabla" style="margin-top:10px;box-shadow:none"><table><tbody>${K.per.map(l=>`<tr><td>${fcorta(l.fecha)} · ${esc(l.concepto)}</td><td>${pesos(l.monto)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total a devolverte</td><td>${pesos(K.GP)}</td></tr></tfoot></table></div></div>`:''}
  <div class="dos">${tablaCat('Ingresos','ingreso',K.ing,K.I)}${tablaCat('Gastos','gasto',K.gas,K.G)}</div>
  ${sk.length>1?`<h2>Semana por semana</h2><div class="tabla"><table><thead><tr><th>Semana</th><th>Ingresos</th><th>Gastos</th><th>Conductores</th><th>Neto</th></tr></thead><tbody>
   ${sk.map(s=>{ const w=semanas[s], n=w.i-w.g-w.c; return `<tr><td>${fcorta(s)} – ${fcorta(mas(s,6))}</td><td>${pesos(w.i)}</td><td>${pesos(w.g)}</td><td>${pesos(w.c)}</td><td class="${n<0?'mal':'bien'}">${pesos(n)}</td></tr>` }).join('')}</tbody></table></div>`:''}
@@ -237,15 +237,15 @@ function movs(K){
  const todas=[...K.lin,...K.pag].sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0);
  const q=filtro.q.toLowerCase(), x=todas.filter(l=>(!filtro.tipo||l.tipo===filtro.tipo)&&(!filtro.cat||l.cat===filtro.cat)&&(!q||(l.concepto+' '+l.cat+' '+(l.nota||'')+' '+(l.medio||'')).toLowerCase().includes(q)));
  const cats=[...new Set(todas.filter(l=>!filtro.tipo||l.tipo===filtro.tipo).map(l=>l.cat))].sort();
- const sI=x.filter(l=>!l.excl&&l.tipo==='ingreso').reduce((t,l)=>t+l.monto,0), sG=x.filter(l=>!l.excl&&l.tipo==='gasto'&&!l.personal).reduce((t,l)=>t+l.monto,0);
+ const sI=x.filter(l=>!l.excl&&l.tipo==='ingreso').reduce((t,l)=>t+l.monto,0), sG=x.filter(l=>!l.excl&&l.tipo==='gasto').reduce((t,l)=>t+l.monto,0);
  return `<div class="filtros"><input id="q" placeholder="🔎 Buscar concepto, nota, medio…" value="${esc(filtro.q)}">
  <select id="ft"><option value="">Ingresos y gastos</option><option value="ingreso" ${filtro.tipo==='ingreso'?'selected':''}>Solo ingresos</option><option value="gasto" ${filtro.tipo==='gasto'?'selected':''}>Solo gastos</option></select>
  <select id="fc"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${c===filtro.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
  <button class="btn s chico" id="csv">⬇︎ Excel (CSV)</button></div>
  ${x.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th style="text-align:left">Concepto</th><th style="text-align:left">Categoría</th><th>Valor</th></tr></thead><tbody>
- ${x.map(l=>`<tr class="clic ${l.excl?'tachado':''}" data-ref="${esc(l.ref)}"><td>${fcorta(l.fecha)}</td><td style="text-align:left;white-space:normal;min-width:200px">${esc(l.concepto)}${l.auto?'<span class="chip a">Agenda</span>':''}${l.editado?'<span class="chip e">Corregido</span>':''}${l.excl?'<span class="chip e">No cuenta</span>':''}${l.personal?'<span class="chip p">💳 Tarjeta personal</span>':''}${l.estado&&l.estado!=='Hecho'?`<span class="chip">${esc(l.estado)}</span>`:''}${l.nota||l.notaAj?`<div class="g" style="font-size:12px">${esc(l.notaAj||l.nota)}</div>`:''}</td>
+ ${x.map(l=>`<tr class="clic ${l.excl?'tachado':''}" data-ref="${esc(l.ref)}"><td>${fcorta(l.fecha)}</td><td style="text-align:left;white-space:normal;min-width:200px">${esc(l.concepto)}${l.auto?'<span class="chip a">Agenda</span>':''}${l.editado?'<span class="chip e">Corregido</span>':''}${l.excl?'<span class="chip e">No cuenta</span>':''}${l.personal?'<span class="chip p">⛽ Préstamo tuyo</span>':''}${l.estado&&l.estado!=='Hecho'?`<span class="chip">${esc(l.estado)}</span>`:''}${l.nota||l.notaAj?`<div class="g" style="font-size:12px">${esc(l.notaAj||l.nota)}</div>`:''}</td>
  <td style="text-align:left">${esc(l.cat)}</td><td class="${l.tipo==='ingreso'?'bien':'mal'}">${l.tipo==='ingreso'?'+':'−'}${pesos(l.monto)}</td></tr>`).join('')}</tbody>
- <tfoot><tr><td colspan="3">Ingresos ${pesos(sI)} · Gastos ${pesos(sG)}${filtro.tipo!=='ingreso'?' (sin tarjeta personal)':''}</td><td>${pesos(sI-sG)}</td></tr></tfoot></table></div>`:'<div class="vacio">No hay movimientos con ese filtro en este período.</div>'}
+ <tfoot><tr><td colspan="3">Ingresos ${pesos(sI)} · Gastos ${pesos(sG)}</td><td>${pesos(sI-sG)}</td></tr></tfoot></table></div>`:'<div class="vacio">No hay movimientos con ese filtro en este período.</div>'}
  <p class="g" style="font-size:13px;margin-top:12px">Toca cualquier fila para corregirla. Las de la agenda se corrigen solo aquí.</p>` }
 
 function conductores(K){
@@ -309,7 +309,7 @@ function editarMov(m){ const nuevo=!m; m=m||{tipo:'gasto',fecha:hoy(),categoria:
  <div class="g2"><div><label>Medio de pago</label><input id="me" list="medios" value="${esc(m.medio||'')}" placeholder="Efectivo, transferencia…"><datalist id="medios"><option>Efectivo<option>Transferencia<option>Datáfono<option>Tarjeta de Marquis<option>Tarjeta personal</datalist></div>
  <div><label>Conductor (opcional)</label><select id="cd"><option value="">Ninguno</option>${cs.map(c=>`<option ${c===m.conductor?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
  <p class="g" style="font-size:12px;margin-top:4px">Si eliges conductor, entra en la cuenta de su porcentaje de esa semana.</p>
- <label class="chk" id="pl"><input type="checkbox" id="p" ${m.personal?'checked':''}> 💳 Lo pagué con mi tarjeta personal (no se resta del neto de Marquis)</label>
+ <label class="chk" id="pl"><input type="checkbox" id="p" ${m.personal?'checked':''}> 🤝 Lo pagué con mi dinero: préstamo a la empresa (se resta del neto y Marquis me lo devuelve)</label>
  <label>Nota (opcional)</label><input id="n" value="${esc(m.nota||'')}">
  <div class="err" id="er"></div><button class="btn" id="ok" type="button">${nuevo?'Agregar':'Guardar cambios'}</button>
  ${nuevo?'':'<button class="borrar" id="del" type="button">Borrar este movimiento</button>'}<button class="btn s" type="button" id="cerrar">Cancelar</button>`;
@@ -327,7 +327,7 @@ function mascara(i){ i.oninput=()=>{ const v=leeNum(i.value); i.value=v==null?''
 function alertaRed(){ ok=0; marcaVivo(); setTimeout(()=>cargar(true),3000) }
 
 function csv(K){ const filas=[['Fecha','Tipo','Categoría','Concepto','Valor','Conductor','Medio','Origen','Estado','Nota']];
- [...K.lin,...K.pag].sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(l=>filas.push([l.fecha,l.tipo,l.cat,l.concepto,(l.tipo==='gasto'?-1:1)*Math.round(l.monto),l.conductor||'',l.medio||'',l.pago?'Calculado':l.auto?'Agenda':'Manual',l.excl?'No cuenta':l.personal?'Tarjeta personal':l.editado?'Corregido':'',l.notaAj||l.nota||'']));
+ [...K.lin,...K.pag].sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(l=>filas.push([l.fecha,l.tipo,l.cat,l.concepto,(l.tipo==='gasto'?-1:1)*Math.round(l.monto),l.conductor||'',l.medio||'',l.pago?'Calculado':l.auto?'Agenda':'Manual',l.excl?'No cuenta':l.personal?'Préstamo de Mateo':l.editado?'Corregido':'',l.notaAj||l.nota||'']));
  const t='\ufeff'+filas.map(r=>r.map(v=>/[";\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\n');
  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); a.download=`contabilidad-marquis-${K.a.slice(0,4)==='2000'?'todo':K.a+'_'+K.b}.csv`; a.click() }
 
