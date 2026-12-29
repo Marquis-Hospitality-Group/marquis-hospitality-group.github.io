@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14204A">
+<title>Contabilidad · Marquis</title>
+<link rel="icon" href="../marca/icono.png">
+<link rel="apple-touch-icon" href="../marca/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#14204A;--noche:#0B1230;--hueso:#F3F0E9;--alba:#C8D3DE;--oro:#B89B5E;--rojo:#9E3B33;--verde:#3F6B4E;--gris:#6B7084}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--hueso);color:var(--azul);min-height:100vh;padding-bottom:90px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--azul);color:var(--hueso);padding:calc(14px + env(safe-area-inset-top)) 18px 12px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:auto}
+.top img{width:34px;height:34px;border-radius:8px}
+h1{font:400 17px/1.1 Cinzel,serif;letter-spacing:.12em;flex:1}
+h1 small{display:block;font:12px/1.4 -apple-system,sans-serif;letter-spacing:0;opacity:.7;margin-top:3px}
+.vivo{font-size:12px;opacity:.8;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.vivo i{width:8px;height:8px;border-radius:50%;background:#7BC38F}
+.vivo.mal i{background:#E08A7E}
+.tabs{margin-top:12px;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tab{background:transparent;border:1px solid #F3F0E955;color:var(--hueso);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab.si{background:var(--hueso);color:var(--azul);border-color:var(--hueso);font-weight:600}
+main{max-width:960px;margin:auto;padding:10px 18px}
+h2{font:400 15px Cinzel,serif;letter-spacing:.1em;margin:24px 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 12px -apple-system,sans-serif;background:#14204A14;border-radius:20px;padding:2px 9px;letter-spacing:0}
+.periodo{background:#fff;border-radius:14px;padding:12px;margin-top:12px;box-shadow:0 1px 2px #14204A12}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{border:1px solid #14204A2E;background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;cursor:pointer}
+.op.si{background:var(--azul);color:var(--hueso);border-color:var(--azul)}
+.rango{display:flex;align-items:center;gap:8px;margin-top:10px}
+.rango input{flex:1;min-width:0}
+.flecha{border:1px solid #14204A2E;background:#fff;border-radius:10px;width:40px;height:42px;cursor:pointer;font-size:18px;flex:0 0 auto}
+.rango b{font-size:14px;text-align:center;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpis div{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px #14204A12}
+.kpis span{display:block;font-size:12px;opacity:.7}.kpis b{font-size:20px;display:block}
+.kpis em{font-style:normal;font-size:12px;opacity:.7}
+.kpis .neto{background:var(--azul);color:var(--hueso);grid-column:1/-1;padding:18px}
+.kpis .neto b{font-size:32px;font-weight:600}
+.kpis .neto.neg b{color:#F0A89E}
+.tabla{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 1px 2px #14204A12}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #14204A12}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;font-weight:600;opacity:.7}
+tfoot td{font-weight:700;background:#14204A08}
+.mal{color:var(--rojo)}.bien{color:var(--verde)}
+td.mal,td.bien{font-weight:600}
+.barra{height:6px;border-radius:4px;background:#14204A12;margin-top:4px;overflow:hidden;min-width:80px}
+.barra i{display:block;height:100%;background:var(--oro)}
+tr.clic{cursor:pointer}tr.clic:hover{background:#14204A06}
+.chip{font-size:11px;border-radius:20px;padding:2px 8px;background:#14204A0F;font-weight:600;margin-left:6px}
+.chip.a{background:#B89B5E22;color:#7A6230}.chip.e{background:#9E3B3318;color:var(--rojo)}.chip.p{background:#3F6B4E1C;color:var(--verde)}
+.tachado td{opacity:.45;text-decoration:line-through}
+.filtros{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.filtros input,.filtros select{flex:1;min-width:140px}
+.aviso{background:#fff;border-radius:14px;padding:14px 16px;margin-top:12px;border-left:4px solid var(--oro);box-shadow:0 1px 2px #14204A12;font-size:14px}
+.vacio{background:#fff;border-radius:14px;padding:26px;text-align:center;color:var(--gris)}
+.mas{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--azul);color:var(--hueso);border:0;border-radius:30px;padding:15px 22px;font-weight:600;box-shadow:0 6px 20px #14204A55;cursor:pointer}
+.entrar{max-width:380px;margin:12vh auto;padding:28px;text-align:center}
+.entrar img{width:64px;border-radius:14px;margin-bottom:16px}
+.entrar h1{color:var(--azul);font-size:20px;margin-bottom:8px}
+.entrar p{color:var(--gris);margin-bottom:18px}
+input,select,textarea{width:100%;border:1px solid #14204A33;border-radius:10px;padding:11px 12px;background:#fff}
+input[type=checkbox]{width:auto}
+.btn{background:var(--azul);color:var(--hueso);border:0;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+.btn.s{background:#fff;color:var(--azul);border:1px solid #14204A33}
+.btn.chico{width:auto;padding:8px 14px;margin:0;font-size:13px}
+.err{color:var(--rojo);font-size:14px;margin-top:10px;min-height:20px}
+dialog{margin:auto;border:0;border-radius:18px;padding:0;width:min(520px,94vw);max-height:92vh;color:var(--azul)}
+dialog::backdrop{background:#0B1230aa}
+form{padding:22px}
+form h3{font:400 17px Cinzel,serif;letter-spacing:.1em;margin-bottom:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;margin:10px 0 4px;opacity:.75}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;opacity:1;font-weight:400;margin-top:14px}
+.borrar{background:none;border:0;color:var(--rojo);font-size:13px;margin-top:14px;text-decoration:underline;cursor:pointer;width:100%}
+.g{color:var(--gris)}
+.salir{background:none;border:0;color:var(--gris);font-size:12px;text-decoration:underline;cursor:pointer}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}.dos{grid-template-columns:1fr}.kpis b{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<datalist id="cats-ingreso"></datalist><datalist id="cats-gasto"></datalist>
+<script>
+const URL_='https://ozebooomlicmblrvvaxg.supabase.co/rest/v1/rpc/', KEY='sb_publishable_XMV_1ZHPon6B-FBxFeJouQ_0P79JnZj', TZ='America/Bogota';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v)||0, pesos=n=>(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('es-CO');
+const hoy=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+const mas=(f,n)=>new Date(Date.parse(f+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const lunes=f=>mas(f,-((new Date(f+'T12:00:00Z').getUTCDay()+6)%7));
+const fcorta=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const CATS={ingreso:['Viajes Marquis','Uber','DiDi','Propinas','Otros ingresos'],
+ gasto:['Gasolina','Mantenimiento','Lavado','Peajes y parqueaderos','Seguro y SOAT','Publicidad','Comisiones y bancos','Celular e internet','Software','Impuestos','Sueldos','Deducciones de la app','Otros gastos']};
+async function rpc(f,b){ const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_clave:clave,...b})}); if(!r.ok) throw new Error(r.status); return r.json() }
+
+let clave=localStorage.getItem('mq-agenda')||'', R=null, ok=0, hora='', vista=localStorage.getItem('mq-conta-vista')||'resumen';
+let per=JSON.parse(localStorage.getItem('mq-conta-per')||'null')||{tipo:'semana'}, filtro={q:'',tipo:'',cat:''};
+const guardaPer=()=>localStorage.setItem('mq-conta-per',JSON.stringify(per));
+
+/* ---------- período ---------- */
+function rango(){ const h=hoy();
+ if(per.tipo==='semana'){ const l=per.ref||lunes(h); return [l,mas(l,6)] }
+ if(per.tipo==='mes'){ const m=per.ref||h.slice(0,7); const [y,mm]=m.split('-').map(Number); const fin=new Date(Date.UTC(y,mm,0)).toISOString().slice(0,10); return [m+'-01',fin] }
+ if(per.tipo==='año'){ const y=per.ref||h.slice(0,4); return [y+'-01-01',y+'-12-31'] }
+ if(per.tipo==='rango') return [per.desde||h,per.hasta||h];
+ return ['2000-01-01','2999-12-31'] }
+function titulo(){ const [a,b]=rango();
+ if(per.tipo==='semana') return `Semana ${fcorta(a)} – ${fcorta(b)}`;
+ if(per.tipo==='mes'){ const [y,m]=a.split('-'); return MES[m-1][0].toUpperCase()+MES[m-1].slice(1)+' '+y }
+ if(per.tipo==='año') return 'Año '+a.slice(0,4);
+ if(per.tipo==='rango') return `${fcorta(a)} – ${fcorta(b)}`;
+ return 'Todo el historial' }
+function mover(n){ const [a]=rango();
+ if(per.tipo==='semana') per.ref=mas(a,7*n);
+ else if(per.tipo==='mes'){ let [y,m]=a.split('-').map(Number); m+=n; if(m<1){m=12;y--} if(m>12){m=1;y++} per.ref=y+'-'+String(m).padStart(2,'0') }
+ else if(per.tipo==='año') per.ref=String(Number(a.slice(0,4))+n);
+ guardaPer(); pintar() }
+
+/* ---------- libro: todas las líneas, con correcciones aplicadas ---------- */
+function libro(){
+ const L=[], AJ=R.ajustes||{};
+ const push=o=>{ const a=AJ[o.ref]; o.base=o.monto; o.editado=false; o.excl=false; o.nota=o.nota||'';
+  if(a){ if(a.monto!=null){ o.monto=num(a.monto); o.editado=o.monto!==o.base } if(a.excluir) o.excl=true; if(a.nota) o.notaAj=a.nota }
+  L.push(o) };
+ for(const d of R.dias||[]){ const c=d.conductor, f=d.fecha;
+  if(num(d.uber)) push({ref:`uber:${f}:${c}`,auto:1,fecha:f,tipo:'ingreso',cat:'Uber',concepto:`Uber · ${c}`,monto:num(d.uber),conductor:c,cuentaCond:1});
+  if(num(d.didi)) push({ref:`didi:${f}:${c}`,auto:1,fecha:f,tipo:'ingreso',cat:'DiDi',concepto:`DiDi · ${c}`,monto:num(d.didi),conductor:c,cuentaCond:1});
+  [['mq_datafono','Datáfono','mqd'],['mq_transferencia','Transferencia','mqt'],['mq_efectivo','Efectivo','mqe']].forEach(([k,m,r])=>{
+   if(num(d[k])) push({ref:`${r}:${f}:${c}`,auto:1,fecha:f,tipo:'ingreso',cat:'Viajes Marquis',concepto:`Viajes Marquis (${m.toLowerCase()}) · ${c}`,monto:num(d[k]),conductor:c,medio:m,cuentaCond:1}) });
+  if(num(d.gasolina)) push({ref:`gas:${f}:${c}`,auto:1,fecha:f,tipo:'gasto',cat:'Gasolina',concepto:`Gasolina · ${c}`,monto:num(d.gasolina),conductor:c,personal:!!d.gasolina_personal,cuentaCond:1});
+ }
+ for(const t of R.traslados||[]){ const v=t.medio==='Ya pagado a Marquis'?num(t.precio):num(t.cobrado);
+  if(v||AJ['tr:'+t.id]) push({ref:'tr:'+t.id,auto:1,fecha:t.fecha,tipo:'ingreso',cat:'Viajes Marquis',concepto:`Traslado · ${t.cliente||'cliente'}${t.servicio?' ('+t.servicio+')':''}`,monto:v,conductor:t.conductor||'',medio:t.medio||'',estado:t.estado,cuentaCond:1}) }
+ for(const x of R.deducciones||[]) push({ref:'ded:'+x.id,auto:1,fecha:x.fecha,tipo:'gasto',cat:'Deducciones de la app',concepto:x.concepto+(x.conductor?' · '+x.conductor:''),monto:num(x.monto),conductor:x.conductor||'',cuentaCond:1});
+ for(const m of R.movs||[]) L.push({ref:'mov:'+m.id,id:m.id,fecha:m.fecha,tipo:m.tipo,cat:m.categoria,concepto:m.concepto,monto:num(m.monto),base:num(m.monto),conductor:m.conductor||'',medio:m.medio||'',personal:m.personal,nota:m.nota||'',cuentaCond:!!m.conductor});
+ return L.sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0) }
+
+const pctDe=c=>{ const a=(R.ajustes||{})['pct:'+c]; return a&&a.monto!=null?num(a.monto):num(R.porcentaje||20) };
+/* pago de conductores: por semana (lun–dom) y conductor, igual que la agenda */
+function pagos(L){ const G={};
+ for(const l of L){ if(l.excl||!l.conductor||!l.cuentaCond) continue; const k=lunes(l.fecha)+'|'+l.conductor; const g=G[k]??={sem:lunes(l.fecha),c:l.conductor,ing:0,gas:0,ded:0,otros:0};
+  if(l.tipo==='ingreso') g.ing+=l.monto; else if(l.cat==='Gasolina') g.gas+=l.monto; else if(l.cat==='Deducciones de la app') g.ded+=l.monto; else g.otros+=l.monto }
+ return Object.values(G).map(g=>{ const base=g.ing-g.gas-g.ded-g.otros, pct=pctDe(g.c), calc=Math.max(0,Math.round(base*pct/100)), ref=`pago:${g.sem}:${g.c}`, a=(R.ajustes||{})[ref];
+  const monto=a&&a.monto!=null?num(a.monto):calc;
+  return {...g,base,pct,calc,ref,monto,editado:monto!==calc,fecha:mas(g.sem,6),tipo:'gasto',cat:'Pago conductores',concepto:`Pago ${g.c} (${pct}%) · semana ${fcorta(g.sem)} – ${fcorta(mas(g.sem,6))}`,auto:1,pago:1,notaAj:a&&a.nota}
+ }).sort((a,b)=>a.sem<b.sem?-1:a.sem>b.sem?1:a.c<b.c?-1:1) }
+
+function cuentas(){ const [a,b]=rango(), L=libro(), P=pagos(L);
+ const en=l=>l.fecha>=a&&l.fecha<=b, lin=L.filter(en), pag=P.filter(en), vivas=lin.filter(l=>!l.excl);
+ const ing=vivas.filter(l=>l.tipo==='ingreso'), gas=vivas.filter(l=>l.tipo==='gasto'&&!l.personal), per_=vivas.filter(l=>l.tipo==='gasto'&&l.personal);
+ const s=x=>x.reduce((t,l)=>t+l.monto,0), I=s(ing), G=s(gas), C=s(pag), GP=s(per_);
+ return {a,b,L,P,lin,pag,ing,gas,per:per_,I,G,C,GP,neto:I-G-C} }
+
+/* ---------- pantalla ---------- */
+const TABS=[['resumen','📊 Resumen'],['movs','📒 Movimientos'],['conductores','🚘 Conductores'],['dinero','💰 Dinero']];
+function entrar(){
+ $('#app').innerHTML=`<div class="entrar"><img src="../marca/icono.png" alt=""><h1>Contabilidad Marquis</h1><p>Escribe la clave del equipo.</p>
+ <input id="cl" type="password" autocomplete="current-password" placeholder="Clave del equipo"><button class="btn" id="ent">Entrar</button><div class="err" id="er"></div></div>`;
+ const ir=async()=>{ clave=$('#cl').value.trim(); if(!clave) return; $('#er').textContent='';
+  try{ const r=await rpc('conta_leer',{}); if(r.error){ clave=''; $('#er').textContent='Clave incorrecta.'; return } localStorage.setItem('mq-agenda',clave); R=r; ok=1; marcaHora(); pintar() }catch{ $('#er').textContent='Sin conexión. Intenta de nuevo.' } };
+ $('#ent').onclick=ir; $('#cl').onkeydown=e=>{ if(e.key==='Enter') ir() } }
+const marcaHora=()=>hora=new Date().toLocaleTimeString('es-CO',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+
+async function cargar(fondo){
+ try{ const r=await rpc('conta_leer',{}); if(r.error){ clave=''; localStorage.removeItem('mq-agenda'); return pintar() } const cambio=JSON.stringify(r)!==JSON.stringify(R); R=r; ok=1; marcaHora();
+  if(fondo&&(!cambio||$('#dlg').open||escribiendo())) return marcaVivo() }
+ catch{ ok=0; if(fondo||R) return marcaVivo(); }
+ pintar(fondo) }
+const escribiendo=()=>{ const a=document.activeElement; return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#app')) };
+function marcaVivo(){ const v=$('.vivo'); if(v){ v.className='vivo'+(ok?'':' mal'); v.lastChild.textContent=ok?' Al día · '+hora:' Sin conexión' } }
+
+function pintar(quieto){
+ if(!clave) return entrar();
+ if(!R) return $('#app').innerHTML='<div class="entrar"><p>Cargando…</p></div>';
+ const y=scrollY, K=cuentas();
+ $('#app').innerHTML=`<header><div class="top"><img src="../marca/icono.png" alt=""><h1>Contabilidad<small>Marquis Hospitality · todo en pesos</small></h1><span class="vivo${ok?'':' mal'}"><i></i> ${ok?'Al día · '+hora:'Sin conexión'}</span></div>
+ <div class="top tabs">${TABS.map(([k,n])=>`<button class="tab ${vista===k?'si':''}" data-v="${k}">${n}</button>`).join('')}</div></header>
+ <main>${vista==='dinero'?'':barraPeriodo()}${({resumen,movs,conductores,dinero})[vista](K)}
+ <p style="text-align:center;margin-top:30px"><button class="salir" id="salir">Salir</button></p></main>
+ ${vista!=='dinero'?'<button class="mas" id="nuevo">+ Agregar ingreso o gasto</button>':''}`;
+ if(quieto) scrollTo(0,y);
+ $$('.tab').forEach(b=>b.onclick=()=>{ vista=b.dataset.v; localStorage.setItem('mq-conta-vista',vista); pintar(); scrollTo(0,0) });
+ $$('[data-per]').forEach(b=>b.onclick=()=>{ const t=b.dataset.per; per={tipo:t}; if(t==='rango') per={tipo:'rango',desde:mas(hoy(),-30),hasta:hoy()}; guardaPer(); pintar() });
+ $('#ant')&&($('#ant').onclick=()=>mover(-1)); $('#sig')&&($('#sig').onclick=()=>mover(1));
+ $('#ds')&&($('#ds').onchange=e=>{ per.desde=e.target.value; guardaPer(); pintar() }); $('#hs')&&($('#hs').onchange=e=>{ per.hasta=e.target.value; guardaPer(); pintar() });
+ $('#salir').onclick=()=>{ localStorage.removeItem('mq-agenda'); clave=''; R=null; pintar() };
+ $('#nuevo')&&($('#nuevo').onclick=()=>editarMov());
+ $$('tr[data-ref]').forEach(tr=>tr.onclick=()=>abrir(tr.dataset.ref));
+ $$('[data-cat]').forEach(tr=>tr.onclick=()=>{ filtro={q:'',tipo:tr.dataset.tipo,cat:tr.dataset.cat}; vista='movs'; localStorage.setItem('mq-conta-vista',vista); pintar(); scrollTo(0,0) });
+ $$('[data-pct]').forEach(b=>b.onclick=()=>editarPct(b.dataset.pct));
+ if(vista==='movs'){
+  const ref=()=>{ const p=$('#q').selectionStart; pintar(true); const q=$('#q'); q.focus(); q.setSelectionRange(p,p) };
+  $('#q').oninput=e=>{ filtro.q=e.target.value; ref() }; $('#ft').onchange=e=>{ filtro.tipo=e.target.value; filtro.cat=''; pintar(true) }; $('#fc').onchange=e=>{ filtro.cat=e.target.value; pintar(true) };
+  $('#csv').onclick=()=>csv(K) }
+}
+function barraPeriodo(){ const t=per.tipo, [a,b]=rango();
+ return `<div class="periodo"><div class="ops">${[['semana','Semana'],['mes','Mes'],['año','Año'],['todo','Todo'],['rango','Elegir fechas']].map(([k,n])=>`<button class="op ${t===k?'si':''}" data-per="${k}">${n}</button>`).join('')}</div>
+ ${t==='rango'?`<div class="rango"><input type="date" id="ds" value="${a}"><span class="g">a</span><input type="date" id="hs" value="${b}"></div>`
+  :t==='todo'?`<div class="rango"><b>${titulo()}</b></div>`:`<div class="rango"><button class="flecha" id="ant">‹</button><b>${titulo()}</b><button class="flecha" id="sig">›</button></div>`}</div>` }
+
+function porCat(x){ const m={}; x.forEach(l=>m[l.cat]=(m[l.cat]||0)+l.monto); return Object.entries(m).sort((a,b)=>b[1]-a[1]) }
+function tablaCat(tit,tipo,arr,total,extra=''){
+ const filas=porCat(arr);
+ return `<div><h2>${tit}</h2><div class="tabla"><table><tbody>${filas.map(([c,v])=>`<tr class="clic" data-cat="${esc(c)}" data-tipo="${tipo}"><td>${esc(c)}<div class="barra"><i style="width:${total?Math.round(v/total*100):0}%"></i></div></td><td>${pesos(v)}<div class="g" style="font-size:12px">${total?Math.round(v/total*100):0}%</div></td></tr>`).join('')||`<tr><td class="g" colspan="2">Nada en este período</td></tr>`}${extra}</tbody>
+ <tfoot><tr><td>Total</td><td>${pesos(total)}</td></tr></tfoot></table></div></div>` }
+
+function resumen(K){
+ const margen=K.I?Math.round(K.neto/K.I*100):0;
+ const semanas={}; [...K.lin.filter(l=>!l.excl),...K.pag].forEach(l=>{ const s=lunes(l.fecha), w=semanas[s]??={i:0,g:0,c:0};
+  if(l.pago) w.c+=l.monto; else if(l.tipo==='ingreso') w.i+=l.monto; else if(!l.personal) w.g+=l.monto });
+ const sk=Object.keys(semanas).sort();
+ return `<div class="kpis"><div class="neto ${K.neto<0?'neg':''}"><span>💵 Neto ganado por Marquis · ${esc(titulo())}</span><b>${pesos(K.neto)}</b><em>Margen ${margen}% de lo que entró</em></div>
+ <div><span>Ingresos</span><b class="bien">${pesos(K.I)}</b></div><div><span>Gastos</span><b class="mal">−${pesos(K.G)}</b></div><div><span>Pago conductores</span><b class="mal">−${pesos(K.C)}</b></div><div><span>Movimientos</span><b>${K.lin.length}</b><em>${K.lin.filter(l=>l.editado||l.excl).length} corregidos aquí</em></div></div>
+ <h2>Cómo se llega al neto</h2><div class="tabla"><table><tbody>
+ <tr><td>Ingresos</td><td>${pesos(K.I)}</td></tr><tr><td>− Gastos de Marquis</td><td class="mal">−${pesos(K.G)}</td></tr><tr><td>− Pago a conductores</td><td class="mal">−${pesos(K.C)}</td></tr></tbody>
+ <tfoot><tr><td>= Neto ganado</td><td class="${K.neto<0?'mal':'bien'}">${pesos(K.neto)}</td></tr></tfoot></table></div>
+ ${K.GP?`<div class="aviso">💳 <b>${pesos(K.GP)}</b> en gastos pagados con tu tarjeta personal. Se restan para calcular el pago del conductor, pero <b>no</b> se restan del neto de Marquis.</div>`:''}
+ <div class="dos">${tablaCat('Ingresos','ingreso',K.ing,K.I)}${tablaCat('Gastos','gasto',K.gas,K.G)}</div>
+ ${sk.length>1?`<h2>Semana por semana</h2><div class="tabla"><table><thead><tr><th>Semana</th><th>Ingresos</th><th>Gastos</th><th>Conductores</th><th>Neto</th></tr></thead><tbody>
+  ${sk.map(s=>{ const w=semanas[s], n=w.i-w.g-w.c; return `<tr><td>${fcorta(s)} – ${fcorta(mas(s,6))}</td><td>${pesos(w.i)}</td><td>${pesos(w.g)}</td><td>${pesos(w.c)}</td><td class="${n<0?'mal':'bien'}">${pesos(n)}</td></tr>` }).join('')}</tbody></table></div>`:''}
+ <p class="g" style="font-size:13px;margin-top:14px">Toca una categoría para ver sus movimientos. Los datos de Uber, DiDi, viajes, gasolina y deducciones llegan solos desde la agenda de traslados; si corriges algo aquí, la agenda no cambia.</p>` }
+
+function movs(K){
+ const todas=[...K.lin,...K.pag].sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0);
+ const q=filtro.q.toLowerCase(), x=todas.filter(l=>(!filtro.tipo||l.tipo===filtro.tipo)&&(!filtro.cat||l.cat===filtro.cat)&&(!q||(l.concepto+' '+l.cat+' '+(l.nota||'')+' '+(l.medio||'')).toLowerCase().includes(q)));
+ const cats=[...new Set(todas.filter(l=>!filtro.tipo||l.tipo===filtro.tipo).map(l=>l.cat))].sort();
+ const sI=x.filter(l=>!l.excl&&l.tipo==='ingreso').reduce((t,l)=>t+l.monto,0), sG=x.filter(l=>!l.excl&&l.tipo==='gasto'&&!l.personal).reduce((t,l)=>t+l.monto,0);
+ return `<div class="filtros"><input id="q" placeholder="🔎 Buscar concepto, nota, medio…" value="${esc(filtro.q)}">
+ <select id="ft"><option value="">Ingresos y gastos</option><option value="ingreso" ${filtro.tipo==='ingreso'?'selected':''}>Solo ingresos</option><option value="gasto" ${filtro.tipo==='gasto'?'selected':''}>Solo gastos</option></select>
+ <select id="fc"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${c===filtro.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+ <button class="btn s chico" id="csv">⬇︎ Excel (CSV)</button></div>
+ ${x.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th style="text-align:left">Concepto</th><th style="text-align:left">Categoría</th><th>Valor</th></tr></thead><tbody>
+ ${x.map(l=>`<tr class="clic ${l.excl?'tachado':''}" data-ref="${esc(l.ref)}"><td>${fcorta(l.fecha)}</td><td style="text-align:left;white-space:normal;min-width:200px">${esc(l.concepto)}${l.auto?'<span class="chip a">Agenda</span>':''}${l.editado?'<span class="chip e">Corregido</span>':''}${l.excl?'<span class="chip e">No cuenta</span>':''}${l.personal?'<span class="chip p">💳 Tarjeta personal</span>':''}${l.estado&&l.estado!=='Hecho'?`<span class="chip">${esc(l.estado)}</span>`:''}${l.nota||l.notaAj?`<div class="g" style="font-size:12px">${esc(l.notaAj||l.nota)}</div>`:''}</td>
+ <td style="text-align:left">${esc(l.cat)}</td><td class="${l.tipo==='ingreso'?'bien':'mal'}">${l.tipo==='ingreso'?'+':'−'}${pesos(l.monto)}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td colspan="3">Ingresos ${pesos(sI)} · Gastos ${pesos(sG)}${filtro.tipo!=='ingreso'?' (sin tarjeta personal)':''}</td><td>${pesos(sI-sG)}</td></tr></tfoot></table></div>`:'<div class="vacio">No hay movimientos con ese filtro en este período.</div>'}
+ <p class="g" style="font-size:13px;margin-top:12px">Toca cualquier fila para corregirla. Las de la agenda se corrigen solo aquí.</p>` }
+
+function conductores(K){
+ const cs=[...new Set([...(R.conductores||[]),...K.pag.map(p=>p.c)])];
+ const T=K.pag.reduce((t,p)=>({ing:t.ing+p.ing,gas:t.gas+p.gas+p.ded+p.otros,base:t.base+p.base,m:t.m+p.monto}),{ing:0,gas:0,base:0,m:0});
+ return `<h2>Porcentaje de cada conductor</h2><div class="ops">${cs.map(c=>`<button class="op" data-pct="${esc(c)}">${esc(c)} · <b>${pctDe(c)}%</b> ✎</button>`).join('')}</div>
+ <h2>Pagos por semana <span class="n">${K.pag.length}</span></h2>
+ ${K.pag.length?`<div class="tabla"><table><thead><tr><th>Semana</th><th>Conductor</th><th>Trabajado</th><th>Gasolina y descuentos</th><th>Neto</th><th>%</th><th>Pago</th></tr></thead><tbody>
+ ${K.pag.map(p=>`<tr class="clic" data-ref="${esc(p.ref)}"><td>${fcorta(p.sem)} – ${fcorta(mas(p.sem,6))}</td><td>${esc(p.c)}</td><td>${pesos(p.ing)}</td><td>−${pesos(p.gas+p.ded+p.otros)}</td><td>${pesos(p.base)}</td><td>${p.pct}%</td><td><b>${pesos(p.monto)}</b>${p.editado?'<span class="chip e">Corregido</span>':''}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td colspan="2">Total</td><td>${pesos(T.ing)}</td><td>−${pesos(T.gas)}</td><td>${pesos(T.base)}</td><td></td><td>${pesos(T.m)}</td></tr></tfoot></table></div>`:'<div class="vacio">No hay pagos a conductores en este período.</div>'}
+ <p class="g" style="font-size:13px;margin-top:12px">El pago es el % del neto de cada semana (lunes a domingo): lo trabajado menos gasolina y deducciones. Toca una fila para cambiar el valor a mano.</p>` }
+
+function dinero(){
+ const L=libro().filter(l=>!l.excl), su=(x,f)=>x.reduce((t,l)=>t+f(l),0), co=R.cashouts||[];
+ const gan=p=>su(L.filter(l=>l.cat===p&&l.auto),l=>l.monto), ded=p=>su(L.filter(l=>l.cat==='Deducciones de la app'&&l.concepto.toLowerCase().includes(p.toLowerCase())),l=>l.monto);
+ const cash=p=>su(co.filter(c=>c.plataforma===p),c=>num(c.monto));
+ const fu=gan('Uber')-ded('Uber')-cash('Uber')+num(R.uber_ajuste), fd=gan('DiDi')-ded('DiDi')-cash('DiDi')+num(R.didi_ajuste);
+ const pend=co.filter(c=>!c.en_principal||!c.desembolsado);
+ const medios={}; L.filter(l=>l.cat==='Viajes Marquis').forEach(l=>{ const m=l.medio||'Sin medio'; medios[m]=(medios[m]||0)+l.monto });
+ return `<div class="kpis"><div><span>Falta cashout Uber</span><b>${pesos(fu)}</b></div><div><span>Falta cashout DiDi</span><b>${pesos(fd)}</b></div>
+ <div><span>Cashouts por pasar a la cuenta principal</span><b>${pesos(su(pend,c=>num(c.monto)))}</b><em>${pend.length} pendientes</em></div><div><span>Viajes Marquis (todo)</span><b>${pesos(su(Object.values(medios).map(v=>({monto:v})),l=>l.monto))}</b></div></div>
+ ${pend.length?`<h2>Cashouts pendientes</h2><div class="tabla"><table><thead><tr><th>Fecha</th><th>Plataforma</th><th>Cuenta</th><th>Valor</th></tr></thead><tbody>${pend.map(c=>`<tr><td>${fcorta(c.fecha)}</td><td>${esc(c.plataforma)}</td><td>${esc(c.cuenta)}</td><td>${pesos(num(c.monto))}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <h2>Cómo se cobraron los viajes Marquis</h2><div class="tabla"><table><tbody>${Object.entries(medios).map(([m,v])=>`<tr><td>${esc(m)}</td><td>${pesos(v)}</td></tr>`).join('')||'<tr><td class="g" colspan="2">Todavía no hay viajes Marquis</td></tr>'}</tbody></table></div>
+ <p class="g" style="font-size:13px;margin-top:12px">Esta pestaña muestra todo el historial. "Falta cashout" usa los mismos datos y ajustes que la agenda.</p>` }
+
+/* ---------- edición ---------- */
+const dlg=()=>$('#dlg'), frm=()=>$('#frm');
+function abrir(ref){ if(ref.startsWith('mov:')) return editarMov(R.movs.find(m=>'mov:'+m.id===ref));
+ const K=cuentas(), l=[...K.L,...K.P].find(x=>x.ref===ref); if(!l) return; editarAuto(l) }
+function editarAuto(l){ const orig=l.pago?l.calc:l.base;
+ frm().innerHTML=`<h3>Corregir</h3><p class="g" style="font-size:14px">${esc(l.concepto)} · ${fcorta(l.fecha)}</p>
+ <p style="font-size:13px;margin-top:8px">${l.pago?'Valor calculado':'Valor en la agenda'}: <b>${pesos(orig)}</b>. Lo que cambies aquí <b>no</b> cambia la agenda.</p>
+ <label>Valor para la contabilidad</label><input id="m" inputmode="numeric" value="${Math.round(l.monto).toLocaleString('es-CO')}">
+ ${l.pago?'':`<label class="chk"><input type="checkbox" id="x" ${l.excl?'checked':''}> No contar este movimiento en la contabilidad</label>`}
+ <label>Nota (opcional)</label><input id="n" value="${esc(l.notaAj||'')}" placeholder="Por qué se corrigió">
+ <div class="err" id="er"></div><button class="btn" id="ok" type="button">Guardar</button>
+ ${l.editado||l.excl||l.notaAj?`<button class="btn s" id="vuelve" type="button">Volver al valor ${l.pago?'calculado':'de la agenda'}</button>`:''}<button class="btn s" type="button" id="cerrar">Cancelar</button>`;
+ mascara($('#m')); dlg().showModal();
+ $('#cerrar').onclick=()=>dlg().close();
+ $('#ok').onclick=()=>{ const v=leeNum($('#m').value), x=!!$('#x')?.checked, n=$('#n').value.trim(); if(v==null) return $('#er').textContent='Escribe un valor.';
+  guardarAj(l.ref,v===orig?null:v,x,n) };
+ $('#vuelve')&&($('#vuelve').onclick=()=>guardarAj(l.ref,null,false,'')) }
+async function guardarAj(ref,monto,excluir,nota){
+ const A=R.ajustes=R.ajustes||{}; if(monto==null&&!excluir&&!nota) delete A[ref]; else A[ref]={monto,excluir,nota};
+ dlg().close(); pintar(true);
+ try{ const r=await rpc('conta_ajuste',{p_ref:ref,p_monto:monto,p_excluir:!!excluir,p_nota:nota||null}); if(r.error) throw 0; cargar(true) }catch{ alertaRed() } }
+function editarPct(c){
+ frm().innerHTML=`<h3>Porcentaje de ${esc(c)}</h3><p class="g" style="font-size:14px">Porcentaje del neto semanal que se le paga. El general de la agenda es ${num(R.porcentaje||20)}%.</p>
+ <label>Porcentaje</label><input id="m" inputmode="decimal" value="${pctDe(c)}"><div class="err" id="er"></div>
+ <button class="btn" id="ok" type="button">Guardar</button><button class="btn s" type="button" id="cerrar">Cancelar</button>`;
+ dlg().showModal(); $('#cerrar').onclick=()=>dlg().close();
+ $('#ok').onclick=()=>{ const v=Number($('#m').value.replace(',','.')); if(!(v>=0&&v<=100)) return $('#er').textContent='Entre 0 y 100.'; guardarAj('pct:'+c,v===num(R.porcentaje||20)?null:v,false,'') } }
+function editarMov(m){ const nuevo=!m; m=m||{tipo:'gasto',fecha:hoy(),categoria:'',concepto:'',monto:'',conductor:'',medio:'',personal:false,nota:''};
+ const cs=R.conductores||[];
+ frm().innerHTML=`<h3>${nuevo?'Agregar':'Editar'} movimiento</h3>
+ <div class="ops" style="margin-top:10px"><button type="button" class="op ${m.tipo==='gasto'?'si':''}" data-t="gasto">➖ Gasto</button><button type="button" class="op ${m.tipo==='ingreso'?'si':''}" data-t="ingreso">➕ Ingreso</button></div>
+ <div class="g2"><div><label>Fecha</label><input type="date" id="f" value="${m.fecha}"></div><div><label>Valor (pesos)</label><input id="m" inputmode="numeric" value="${m.monto!==''?Math.round(num(m.monto)).toLocaleString('es-CO'):''}" placeholder="0"></div></div>
+ <label>Categoría</label><input id="c" list="cats-${m.tipo}" value="${esc(m.categoria)}" placeholder="Elige o escribe una">
+ <div class="ops" id="sug" style="margin-top:6px"></div>
+ <label>Concepto</label><input id="co" value="${esc(m.concepto)}" placeholder="Ej: Cambio de aceite, anuncio Meta…">
+ <div class="g2"><div><label>Medio de pago</label><input id="me" list="medios" value="${esc(m.medio||'')}" placeholder="Efectivo, transferencia…"><datalist id="medios"><option>Efectivo<option>Transferencia<option>Datáfono<option>Tarjeta de Marquis<option>Tarjeta personal</datalist></div>
+ <div><label>Conductor (opcional)</label><select id="cd"><option value="">Ninguno</option>${cs.map(c=>`<option ${c===m.conductor?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
+ <p class="g" style="font-size:12px;margin-top:4px">Si eliges conductor, entra en la cuenta de su porcentaje de esa semana.</p>
+ <label class="chk" id="pl"><input type="checkbox" id="p" ${m.personal?'checked':''}> 💳 Lo pagué con mi tarjeta personal (no se resta del neto de Marquis)</label>
+ <label>Nota (opcional)</label><input id="n" value="${esc(m.nota||'')}">
+ <div class="err" id="er"></div><button class="btn" id="ok" type="button">${nuevo?'Agregar':'Guardar cambios'}</button>
+ ${nuevo?'':'<button class="borrar" id="del" type="button">Borrar este movimiento</button>'}<button class="btn s" type="button" id="cerrar">Cancelar</button>`;
+ let tipo=m.tipo; mascara($('#m'));
+ const sug=()=>{ $('#sug').innerHTML=CATS[tipo].map(c=>`<button type="button" class="op" style="padding:4px 10px;font-size:12px">${c}</button>`).join(''); $$('#sug .op').forEach(b=>b.onclick=()=>{ $('#c').value=b.textContent }); $('#c').setAttribute('list','cats-'+tipo); $('#pl').style.display=tipo==='gasto'?'':'none' };
+ sug(); $$('[data-t]').forEach(b=>b.onclick=()=>{ tipo=b.dataset.t; $$('[data-t]').forEach(x=>x.classList.toggle('si',x===b)); sug() });
+ dlg().showModal(); $('#cerrar').onclick=()=>dlg().close();
+ $('#ok').onclick=async()=>{ const v=leeNum($('#m').value); if(v==null) return $('#er').textContent='Escribe el valor.'; if(!$('#co').value.trim()) return $('#er').textContent='Escribe el concepto.'; if(!$('#f').value) return $('#er').textContent='Elige la fecha.';
+  const d={id:m.id||null,tipo,fecha:$('#f').value,categoria:$('#c').value.trim()||(tipo==='gasto'?'Otros gastos':'Otros ingresos'),concepto:$('#co').value.trim(),monto:v,medio:$('#me').value.trim(),conductor:$('#cd').value,personal:tipo==='gasto'&&$('#p').checked,nota:$('#n').value.trim()};
+  $('#ok').disabled=true;
+  try{ const r=await rpc('conta_mov',{p_accion:'guardar',p_d:d}); if(r.error) throw 0; dlg().close(); await cargar() }catch{ $('#ok').disabled=false; $('#er').textContent='No se pudo guardar. Revisa la conexión.' } };
+ $('#del')&&($('#del').onclick=async()=>{ if(!confirm('¿Borrar este movimiento?')) return; try{ await rpc('conta_mov',{p_accion:'borrar',p_d:{id:m.id}}); dlg().close(); await cargar() }catch{ $('#er').textContent='No se pudo borrar.' } }) }
+const leeNum=s=>{ const t=String(s).replace(/[^\d-]/g,''); return t===''||t==='-'?null:Number(t) };
+function mascara(i){ i.oninput=()=>{ const v=leeNum(i.value); i.value=v==null?'':v.toLocaleString('es-CO') } }
+function alertaRed(){ ok=0; marcaVivo(); setTimeout(()=>cargar(true),3000) }
+
+function csv(K){ const filas=[['Fecha','Tipo','Categoría','Concepto','Valor','Conductor','Medio','Origen','Estado','Nota']];
+ [...K.lin,...K.pag].sort((a,b)=>a.fecha<b.fecha?-1:1).forEach(l=>filas.push([l.fecha,l.tipo,l.cat,l.concepto,(l.tipo==='gasto'?-1:1)*Math.round(l.monto),l.conductor||'',l.medio||'',l.pago?'Calculado':l.auto?'Agenda':'Manual',l.excl?'No cuenta':l.personal?'Tarjeta personal':l.editado?'Corregido':'',l.notaAj||l.nota||'']));
+ const t='\ufeff'+filas.map(r=>r.map(v=>/[";\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\n');
+ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); a.download=`contabilidad-marquis-${K.a.slice(0,4)==='2000'?'todo':K.a+'_'+K.b}.csv`; a.click() }
+
+$('#cats-ingreso').innerHTML=CATS.ingreso.map(c=>`<option>${c}</option>`).join(''); $('#cats-gasto').innerHTML=CATS.gasto.map(c=>`<option>${c}</option>`).join('');
+pintar(); if(clave) cargar();
+setInterval(()=>{ if(clave&&!document.hidden) cargar(true) },30000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&clave) cargar(true) });
+</script>
+</body>
+</html>
